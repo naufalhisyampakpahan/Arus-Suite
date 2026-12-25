@@ -1,0 +1,12 @@
+ARUS SUITE 0.4.1-alpha — cloud/Linux regression, 25 Dec 2026
+Interactive Chromium CAD test: draw 5-vertex concave polygon with five mouse clicks,
+close profile, save draft, extrude 180 mm using CadQuery/OpenCascade, mesh in
+Arus Mesh, solve in Arus Flow, render real velocity and traces in Post.
+Area 8,775 mm²; exact analytical volume 1,579,500 mm³.
+Also drew circle (R=35 mm), extruded exact cylinder 150 mm, and drew rectangle
+100 x 60 mm, tested undo, extruded 120 mm. All volume checks passed.
+Backend: invalid profile rejects self-intersections/duplicate points/out-of-bounds,
+validates three independent CAD shapes, saves draft without touching existing result,
+and verifies that committing new geometry invalidates mesh and results.
+New sketch and draft/solve workflow verified on Linux. Native Windows v0.4.1
+still awaits laptop-side test. No claimed complete CAD or ANSYS equivalence.

@@ -1,0 +1,24 @@
+Arus Suite 0.5.1 alpha / Arus Mesh, original FoehnCraft v2.3.0.
+Structured native mesh: 96 hex and 576 tetra cells for 6x4x4 base.
+Mixed mesh trial (288 cells) failed native point-location check: 9 mismatches.
+Not offered by graphical native resolution editor; no check bypass.
+Grading ratio and symmetric clustering produced actual aspect ratio contours.
+Native mesh histogram counts sum to exact cell count; report distinguishes face metrics.
+Quality fields retrieved from actual matching preview/VTKHDF after solve.
+CAD remesh retained density=1.4 and inlet velocity=0.055 m/s; immutable old revisions.
+Example HXT elbow at 18 mm: approx. 5,900 base cells, 7,900 with inlet sizing
+ratio 0.5 and 35 mm transition. Counts vary by mesher run.
+Delaunay 20 mm: approx. 4,200 cells. Isotropic sizing, not inflation layers.
+Native steady regular hex sweep: 192/1536/12288 cells; 23/29/57 iterations.
+Check estimate 85.3 MB; three converged results stored independently.
+Native mean pressure at xmin: 0.0225225735, 0.0300952860, 0.0332619737 Pa
+(gauge in case format 0.6). Fine GCI = 0.0855313927 (8.55313927%),
+fine-medium relative change = 0.0952044442. Native observed p=1.257835541,
+extrapolation=0.0355379280 Pa, monotonic. Not mesh independent by assertion.
+Original pressure, mass flow, GCI and raw solver result preserved.
+Budget overrun, stale study result, invalid type, and active-study guard tested.
+33 unit/integration tests (10 modules) and four real Chromium smoke workflows
+passed: mesh quality/resolution/GCI CSV, CAD local setup/remesh, separate modules,
+native transient Post. Windows-specific v0.5.1 launch not yet verified.
+No physical validation claim. CAD unstructured automated sweeps, boundary-layer
+prisms, and polyhedral visualization are future work.

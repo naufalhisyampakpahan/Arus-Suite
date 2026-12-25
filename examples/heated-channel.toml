@@ -1,0 +1,38 @@
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 3
+upper = [0.2,0.04,0.04]
+cells = [24,8,8]
+[fluid]
+material = "air"
+temperature = 300.0
+operating_pressure = 101325.0
+[energy]
+initial = 300.0
+temperature_dependent = false
+[boundary.xmin]
+type = "velocity-inlet"
+normal_velocity = 0.005
+[boundary.xmin.energy]
+temperature = 300.0
+[boundary.xmax]
+type = "static-pressure-outlet"
+pressure = 0.0
+[boundary.ymin]
+type = "wall"
+[boundary.ymax]
+type = "wall"
+[boundary.ymax.energy]
+temperature = 330.0
+[boundary.zmin]
+type = "wall"
+[boundary.zmax]
+type = "wall"
+[solver]
+algorithm = "simplec"
+tolerance = 1e-5
+max_iterations = 1500
+[solver.momentum]
+scheme = "upwind"
+relaxation = 0.7

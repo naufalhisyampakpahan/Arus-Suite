@@ -1,0 +1,17 @@
+ARUS SUITE v0.4.2-alpha — 25 Dec 2026 cloud/Linux
+CadQuery/OpenCascade kernel tests: true revolve, cylindrical through-hole,
+box cut, connected box union, selected-edge fillet, selected-edge chamfer.
+Six valid solids passed, analytical volumes checked where defined. Invalid
+operations (disconnected union, no-intersection cut, invalid edge and
+negative-X revolve) were rejected without replacing original geometry.
+Backend revision restore, new face mapping, mesh and original solver passed.
+A hole-volume flow test converged (2,437 cells, 58 iterations in one test).
+Chromium tests: hole creation and remapping -> real mesh -> flow -> Post;
+select and restore prior revision; pick actual edge and fillet; draw positive-X
+rectangle and revolve 180°; previous results become outdated.
+Dedicated app UI test: Workbench and CAD/Mesh have no solver residual dock,
+Flow has it, Post has no generic navigation; properties collapse and analysis
+panel toggle verified, including viewport and cross-module updates.
+Prior sketch, parametric CAD, STEP import, bundle, single-engine and separate
+module workflows regression-tested. Windows GUI for this new release remains
+untested. The backend is deliberately shared to reduce memory use.

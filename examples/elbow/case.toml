@@ -1,0 +1,26 @@
+# Demonstration setup attached to the CAD fluid domain. Check physical assumptions.
+case_format = "0.6"
+[mesh]
+file = "fluid.msh"
+format = "gmsh"
+renumber = "rcm"
+[fluid]
+density = 1.2
+viscosity = 1.8e-5
+[boundary.inlet]
+type = "velocity-inlet"
+normal_velocity = 0.075
+[boundary.outlet]
+type = "static-pressure-outlet"
+pressure = 0.0
+[boundary.wall]
+type = "wall"
+[solver]
+algorithm = "simple"
+tolerance = 1e-5
+max_iterations = 1000
+[solver.momentum]
+scheme = "upwind"
+relaxation = 0.6
+[solver.pressure]
+relaxation = 0.3

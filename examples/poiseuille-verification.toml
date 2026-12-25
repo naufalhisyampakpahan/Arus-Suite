@@ -1,0 +1,41 @@
+# Fully developed laminar plane Poiseuille: 12 mu U L/H^2 = 0.06 Pa.
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 2
+upper = [0.5,0.1,0.01]
+cells = [40,16,1]
+[fluid]
+density = 1.0
+viscosity = 0.001
+[analytic]
+type = "poiseuille"
+lower = 0.0
+upper = 0.1
+mean_velocity = 0.1
+x_outlet = 0.5
+pressure_outlet = 0.0
+[boundary.xmin]
+type = "velocity-inlet"
+profile = "analytic"
+[boundary.xmax]
+type = "static-pressure-outlet"
+pressure = 0.0
+[boundary.ymin]
+type = "wall"
+[boundary.ymax]
+type = "wall"
+[boundary.zmin]
+type = "symmetry"
+[boundary.zmax]
+type = "symmetry"
+[solver]
+algorithm = "simplec"
+tolerance = 1e-8
+max_iterations = 2500
+[solver.momentum]
+scheme = "upwind"
+relaxation = 0.75
+[verification]
+require_convergence = true
+max_error = 0.03

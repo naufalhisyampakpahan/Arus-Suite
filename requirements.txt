@@ -1,0 +1,5 @@
+# Use a currently supported Python 3.12 or 3.13.
+numpy>=1.26,<3
+vtk>=9.3,<10
+h5py>=3.11,<4
+tomlkit>=0.13,<1

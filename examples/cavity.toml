@@ -1,0 +1,32 @@
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 2
+upper = [1.0,1.0,0.015625]
+cells = [64,64,1]
+[fluid]
+density = 1.0
+viscosity = 0.01
+[boundary.ymax]
+type = "wall"
+velocity = [1.0,0.0,0.0]
+[boundary.xmin]
+type = "wall"
+[boundary.xmax]
+type = "wall"
+[boundary.ymin]
+type = "wall"
+[boundary.zmin]
+type = "symmetry"
+[boundary.zmax]
+type = "symmetry"
+[solver]
+tolerance = 1e-8
+max_iterations = 3000
+[solver.momentum]
+relaxation = 0.9
+[verification]
+reference = "ghia-re100"
+reference_tolerance = 0.02
+lid_velocity = 1.0
+require_convergence = true

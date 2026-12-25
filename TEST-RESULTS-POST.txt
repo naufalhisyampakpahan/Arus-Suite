@@ -1,0 +1,21 @@
+Arus Suite 0.5.0 alpha / Arus Post
+Original FoehnCraft v2.3.0, cloud Linux, Chromium headless WebGL.
+Native heated-channel transient: 1,536 cells, BDF1/PISO, dt 0.05 s,
+8 solved steps, 4 native VTKHDF snapshots at 0.1, 0.2, 0.3, 0.4 s.
+series.json used for exact times; no fabricated step or interpolation.
+Global temperature range 300.00000000237816–312.95898804959745 K.
+Wall-near sample (x=0.1, y=0.039, z=0.02 m) 304.4529272518633 K
+at 0.1 s, 312.93410464040545 K at 0.4 s.
+Native pressure and speed contours also changed and used fixed legends;
+32 streamline seeds produced lines in both first and final frames.
+Probe line 21/21 valid; outside-domain probe returns null.
+Confirmed restoration of native saved frame list/data, invalid-index rejection,
+case invalidation, unsafe series path rejection, bounded frame cache.
+Regression: 30 unit/integration tests across 9 test modules passed.
+Chromium: Post timeline, CSV probe chart, WebM download, Flow thermal
+manager and five-window integration passed. Preconfigured transient
+demo separately solved. Video decoded; last frame displays step 8.
+Time-axis chart uses actual transient history.csv; steady traces separate.
+Windows 0.5.0 not tested; this release is source-based and not installer.
+Physical validation and mesh/time-step independence still outstanding.
+Viewer limit 250,000 cells; single-block non-polyhedral VTKHDF.

@@ -1,0 +1,141 @@
+ARUS SUITE 0.5.2 ALPHA — MULAI DI SINI
+
+Pakai Windows yang sudah diperiksa dan bersih.
+1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
+2. Pastikan Python 3.12 dan FoehnCraft resmi 2.3.0 tersedia.
+   Jika paket inti belum ada, jalankan Setup-Arus.bat sekali pada komputer bersih, atau buka terminal di folder proyek:
+   python -m pip install -r requirements.txt
+3. Buka Launch-Arus.bat. Biarkan jendela terminal tetap terbuka.
+   Jika mesin FoehnCraft belum ditemukan, pilih "Pilih FoehnCraft"
+   dan isi lokasi foehn.exe yang resmi.
+4. Workbench menjadi halaman awal. Tiap blok CAD, Mesh, Flow,
+   Post membuka jendela aplikasi terpisah namun satu engine lokal.
+   Bisa juga dari Launch-Arus-CAD.bat, Launch-Arus-Mesh.bat,
+   Launch-Arus-Flow.bat, Launch-Arus-Post.bat.
+   Buka Proyek > Contoh siap pakai > BUKA CONTOH.
+   Model CAD langsung muncul. Putar dengan mouse, zoom dengan scroll.
+   Di Workbench buka CAD untuk melihat geometri, atau langsung Mesh.
+   Pilih volume fluida/dinding pipa. Selanjutnya Jaring > Pratinjau mesh
+   yang ada > Fisika > Hitung. Tidak perlu mencari file TOML atau MSH.
+
+SATU PROYEK, EMPAT MODUL
+- CAD: bentuk dan pemilihan muka STEP, simpan pemetaan sebelum Mesh.
+- Mesh: pembuatan/pratinjau jaring dan kualitas.
+- Flow: setup fisika, pemeriksaan dan solver FoehnCraft.
+- Post: tampilan numerik, snapshot waktu asli, probe/garis, CSV, video, laporan.
+Jika satu modul mengubah input, modul lain melihat perubahan dan
+hasil yang kadaluarsa diblokir. Status SIAP/PERLU DIPERBARUI berasal
+dari data nyata. Duplikasi Kasus membuat input salinan tanpa hasil lama.
+Workbench mengendalikan proyek aktif seluruh modul. Tutup jendela
+yang tidak dipakai untuk menghemat RAM.
+
+MENGGAMBAR CAD SENDIRI
+- Buka Arus CAD > Gambar Sketsa 2D.
+- Pilih Poligon, Persegi panjang, atau Lingkaran.
+  Poligon: klik titik-titik lalu Tutup Sketsa, atau klik titik awal.
+  Persegi: klik dua sudut berlawanan. Lingkaran: klik pusat dan radius.
+- Atur snapping mm, geser pegangan titik untuk menyesuaikan bentuk.
+  EDIT TITIK & DIMENSI memungkinkan mengisi koordinat/radius presisi.
+  Scroll untuk zoom, klik kanan-drag untuk pan, Pas untuk menyesuaikan.
+- Tinggi ekstrusi 10–1000 mm, lalu Ekstrusi → CAD 3D.
+  Mesin CAD menghitung volume solid sebenarnya. Lanjut ke Mesh.
+- Simpan Draf tidak mengubah hasil sebelumnya hingga ekstrusi baru dibuat.
+  Versi ini masih satu profil tertutup; belum ada solver constraint
+  lengkap, loft dan multiple bodies.
+
+OPERASI LANJUTAN & REVISI
+- Untuk revolve, buat poligon/persegi tertutup di sisi X positif.
+  Buka REVOLVE, sudut 30–360°, putar pada sumbu Y.
+- Model 3D > Operasi 3D: lubang tembus Z (pusat dan radius),
+  cut/union kotak (sudut minimum + ukuran XYZ), fillet/chamfer
+  (pilih tepi asli; garis kuning menandai tepi terpilih).
+- Riwayat Revisi menampilkan model sebelumnya. Operasi yang gagal
+  tidak mengganti model aktif. Setelah fitur berhasil, tentukan ulang
+  muka fluida sebelum generate mesh.
+- Antarmuka berbeda: CAD dengan Model Tree, Mesh dengan Inspector,
+  Flow dengan monitor solver, Post dengan viewport besar; Workbench
+  tidak lagi menampilkan residual. Tombol panel pada CAD/Mesh/Post
+  menyembunyikan pengaturan kanan. ANALISIS di Post membuka monitor
+  hanya ketika diperlukan.
+
+ARUS FLOW MANAGER
+Buka Flow > Kondisi Fisika, gunakan tombol Material, Batas, Energi,
+Panas, Numerik, Waktu di atas. Simpan setiap bagian.
+- Material: database FoehnCraft aktual atau manual rho, mu, Cp, k.
+  Evaluasi properti pada temperatur K dan tekanan Pa yang diinginkan.
+- Batas: normal/XYZ velocity, mass flow, tekanan statik/total,
+  wall/slip/simetri, convective outlet hanya untuk transient.
+- Energi: hidupkan persamaan energi; atur temperatur awal dan sumber
+  panas volume. Batas panas: temperatur tetap atau heat flux dinding.
+- Numerik: algoritme, skema momentum, toleransi, model turbulensi.
+- Waktu: transient PISO dengan relaksasi 1,0, langkah waktu dan jumlah
+  langkah. Nonaktifkan transient untuk steady; outlet konvektif perlu
+  diganti dahulu. Lihat data akhir di Post, bukan animasi waktu fisik.
+- Contoh cepat: buat proyek baru dengan template Saluran dipanaskan.
+  Ini contoh numerik; jangan gunakan hasil untuk desain nyata tanpa validasi.
+- Post: pilih Suhu (K), dan Laporan menampilkan first-law ledger asli.
+  Peringatan y+ atau model tetap ditampilkan, meski konvergen.
+
+IMPOR MODEL SENDIRI
+- ZIP kasus: pilih satu ZIP. Paket Arus terbaru dan ZIP Elbow lama
+  didukung; model/mesh dipertahankan bila paket berisi metadata CAD.
+- TOML dan mesh: pilih kedua file BERSAMA dalam satu pemilihan.
+  Nama mesh harus cocok dengan yang dirujuk TOML. Mesh asli akan
+  dipratinjau otomatis bila FoehnCraft tersedia.
+- MSH tunggal: pilih satu file Gmsh MSH. Pratinjau mesh otomatis.
+  Di Fisika, pilih jenis untuk setiap grup batas yang dibaca dari
+  solver, masukkan nilai dan properti fluida, simpan, lalu Hitung.
+  Tidak perlu menulis TOML manual untuk konfigurasi laminar dasar.
+- STL tunggal: pilih satu file dan satuan mm/cm/m. Model 3D muncul;
+  STL adalah permukaan, BUKAN mesh volume untuk CFD.
+- STEP tunggal: perlu worker CAD opsional (lihat di bawah), model dapat
+  dipratinjau 3D. Untuk satu solid tertutup, klik muka 3D dan pilih
+  grup inlet, outlet, dinding, atau simetri. Konfirmasi bahwa solid
+  menggambarkan volume FLUIDA (bukan dinding), tetapkan semua muka,
+  lalu Jaring > Generate Mesh CAD > Fisika > Hitung.
+  Contoh independen: examples/transition.step, 6 muka. Pilih muka
+  luas 8400 mm2 sebagai inlet, 4000 mm2 sebagai outlet, sisanya dinding.
+  Gunakan 12 mm untuk mesh dan 0,06 m/s untuk contoh inlet.
+  Assembly, permukaan terbuka dan STL belum dapat di-mesh otomatis.
+- Batas impor: 17,5 MB per pemilihan agar RAM tidak terlalu terbebani.
+  Pesan kesalahan menjelaskan file yang kurang atau format belum cocok.
+  Format mesh eksternal lainnya perlu diverifikasi per jenis/versi.
+- Proyek menyimpan data lokal; ekspor paket ZIP menyertakan kasus dan
+  file pendukung. STEP/STL model-only diekspor langsung sebagai model.
+
+MEMBUAT CAD BARU (OPSIONAL)
+Lakukan setelah laptop bersih dan ruang penyimpanan mencukupi.
+python -m pip install -r requirements-cad.txt
+Restart Arus. Pilih Bentuk, template kotak/pipa/elbow/tangki/halangan/
+ekstrusi poligon, isi dimensi, BUAT MODEL CAD, lanjut Jaring.
+Pilih ukuran elemen dan batas jumlah sel, buat mesh, lalu atur Fisika.
+Paket CAD bisa besar; tidak diperlukan untuk contoh, STL, atau mesh
+yang kompatibel dengan solver. Disarankan lingkungan Python terpisah
+(ARUS_CAD_PYTHON) bila ingin menghindari konflik paket.
+
+STATUS: versi alpha. Diuji di cloud Linux dengan FoehnCraft asli.
+Windows v0.3 hotfix telah diuji; fitur STEP v0.3.1 dan modular v0.4 diuji di cloud.
+CAD kompleks dan seluruh fitur solver belum diverifikasi. Jangan gunakan hasil tanpa validasi teknik.
+
+ARUS POST 0.5.0
+- Contoh cepat: Proyek Baru > Pemanasan transient (4 snapshot), buka Flow > Hitung > Post.
+- Flow > Waktu: aktifkan transient, isi dt, langkah, simpan medan tiap N langkah (0 = akhir saja).
+- Post: slider waktu, maju/mundur, putar/jeda, kecepatan target. Warna sama di semua snapshot.
+- Probe/garis: XYZ dalam meter, nilai konstan sel yang berisi titik; ekspor CSV.
+- Rekam frame (WebM) menampilkan cap waktu solver. Kecepatan aktual tergantung proses render.
+- Jaga ruang disk: frekuensi tinggi menyimpan banyak file VTKHDF. Tidak ada interpolasi waktu.
+
+ARUS MESH 0.5.1
+- Mesh > Pengaturan Resolusi: sel, jenis hex/tet, level, grading, batas sel.
+- CAD: HXT / Delaunay, ukuran target lokal pada grup muka. Bukan prism layer.
+- Setelah pratinjau mesh, pilih besaran kualitas, potongan, histogram dan CSV.
+- Studi Indep. Mesh: tiga level kasus steady hex terstruktur.
+  Periksa konvergensi dan GCI besaran relevan; 8,55% bukan klaim independen.
+  Studi tersimpan terpisah dari hasil utama.
+
+ARUS MESH CAD 0.5.2
+- Mesh > Studi Mesh CAD: tiga ukuran global berbeda untuk STEP asli yang sama.
+- Bandingkan metrik native, volume, jumlah sel, tekanan, dan konvergensi.
+- ZIP studi memuat mesh dan kasus tiap level untuk reproduksi. Unduh medan VTKHDF terpisah.
+- Proyek Baru > Verifikasi Poiseuille (analitik), lalu Flow > Hitung > Post > Laporan.
+- GCI formal tidak dilaporkan untuk tiga mesh CAD independen.

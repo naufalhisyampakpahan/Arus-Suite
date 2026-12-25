@@ -1,0 +1,15 @@
+ARUS STUDIO 0.3.1 ALPHA — Cloud Linux regression, 25 Dec 2026
+FoehnCraft v2.3.0, CadQuery 2.7, Gmsh 5.0.
+15 backend tests: 5 core, 3 CAD, 5 bundles/import, 2 independent STEP tests.
+New browser end-to-end test: external offset transition STEP, raycast pick + list
+selection, all six face groups, explicit fluid domain confirmation, Gmsh volume
+mesh, physical BC wizard, original FoehnCraft solve, actual 3D post-processing.
+Screenshot run: 3,809 cells, 100 iterations, converged, mass imbalance 3.147e-9 kg/s.
+Additional independent backend mesh/solve: 3,825 cells, 97 iterations, converged;
+mesher cell count may vary between runs. ZIP roundtrip preserves topology/groups.
+Multi-solid input stays preview-only. Missing face mapping or fluid confirmation
+blocks generation. GUI prevents solving until physics is specified.
+Prior v0.3 Windows hotfix: actual 7,029 fresh cells and converged flow;
+existing 7,056-cell result recovered and displayed in Edge app mode.
+This release includes launch preflight and UTF-8 fix. New v0.3.1 features
+have not been rerun on Windows (laptop turned off).

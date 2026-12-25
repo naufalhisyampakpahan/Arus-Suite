@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.deps/
+.tools/
+projects/
+build/
+runs/
+*.vtkhdf
+*.vtu
+*.webm
+*.log
+studies/
+dist/
+*.mp4

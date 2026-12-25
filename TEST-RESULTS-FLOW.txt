@@ -1,0 +1,19 @@
+ARUS SUITE v0.4.3-alpha — 25 Dec 2026
+Verified cloud/Linux, FoehnCraft 2.3.0, actual schema and materials CLI.
+- Air database evaluation at 300 K/101325 Pa and water lookup, material
+  out-of-range rejected; scalar overrides removed for native database forms.
+- Ten flow boundary types pass native check in the corresponding modes.
+  Convective outlet is blocked in steady; native transient check passes.
+- GUI mass-flow inlet + air + energy + wall 330 K at inlet 300 K:
+  1,536 cells, 64 iterations, converged; cell temperatures
+  300.0499–328.9208 K; first-law relative 1.046e-7 in verified run.
+- Heat flux (5 W/m²): converged with temperature range 300.0027–306.4169 K.
+- Transient BDF1/PISO with unit relaxation: 5 steps of 0.05 s, 0.25 s final,
+  true solver temperature data loaded. Physical-time animation not implemented.
+- SST numerical smoke: 64 iterations, converged, k and omega fields present.
+  Solver y+ and single mesh warnings retained; do NOT claim physical validation.
+- Browser: actual material lookup, type change, energy, wall temperature,
+  numerics, convergence, temperature contour, first-law report.
+- Revision filenames no longer grow with successive edits (Windows path safety).
+Previous CAD and modular flow preserved. New v0.4.3 Windows launch/regression
+not yet rerun; user laptop off. No full CFD/ANSYS feature equivalence claimed.

@@ -1,0 +1,13 @@
+ARUS SUITE v0.4.0-alpha — 25 Dec 2026
+Verified in cloud/Linux:
+* Five Chromium module windows: Workbench -> CAD imported STEP and face mapping ->
+  Mesh tetrahedra -> Flow boundary/physics and original FoehnCraft -> Post.
+* Workbench marked all dependencies ready after a genuine converged calculation.
+* Editing density in Flow invalidated old Post/Flow in the other windows while
+  preserving verified mesh. Geometry edit invalidates mesh and results.
+* Second CLI startup reused the same engine. Workspace lock prevents duplicates.
+* API rejects stale revision writes. Separate duplicate case has no old runs.
+* Legacy combined Studio, parametric CAD, external STEP, raw mesh and ZIP import
+  workflows remain supported. Native Windows independent app windows require
+  laptop-side test; laptop is offline. Prior v0.3 Windows solver/mesh/view verified.
+No claims of full ANSYS feature parity; local module windows share a Python backend.

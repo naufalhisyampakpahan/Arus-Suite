@@ -1,0 +1,19 @@
+Arus Suite 0.5.2 alpha, original FoehnCraft 2.3.0.
+CAD native elbow 26/18/12 mm, approximately 2,400/5,900/18,300 cells:
+three converged. Medium→fine mean pressure drop relative change around 23%;
+not independent. CAD volume approximation errors around 2.85/1.50/0.68%.
+Imported transition STEP: 1,328/3,753/10,978 cells; all converged.
+Case text hashes and STEP hash identical across levels, native boundary
+groups validated; current case, CAD selection, main result unchanged.
+Separate comparison, per-grid native result and original fields retained;
+CSV and reproducible mesh/case ZIP validated; individual VTKHDF downloaded.
+Three-grid comparison does not claim formal GCI. Near-zero relative error
+not reported; absolute difference preserved. Mesh cell counts vary by mesher.
+Verification example plane Poiseuille, expected 0.06 Pa, native 0.0595934169 Pa.
+Velocity relative L2 = 0.00166777957, 640 cells, 54 iterations, converged.
+Native Ghia Re100 cavity 4,096 cells, 439 iterations, native max deviations
+U 0.00438256, V 0.00932803 of lid speed. Numerical verification, not physical validation.
+Cloud Linux: 37 unit/integration tests including CAD and analytic tests;
+native Chromium CAD study, mesh GCI, suite, post playback tests passed.
+GH Actions configured; GitHub build status needs separate verification.
+Windows runner core verification does not include optional CAD worker.

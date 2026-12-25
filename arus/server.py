@@ -1,0 +1,888 @@
+"""Offline-only workbench service. Never listens on a non-loopback address."""
+from __future__ import annotations
+import argparse, base64, csv, hashlib, html, json, mimetypes, os, secrets, shutil, signal, subprocess, sys, threading, time, uuid, webbrowser
+from collections import deque
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from pathlib import Path
+from urllib.parse import urlparse,parse_qs
+from .core import *
+from .viewer import load_data,meta,geometry
+from .post import PostSeries,probe
+from .mesh_tools import mesh_config,plan as mesh_plan,quality_histogram,read_study
+from .cad_study import cad_plan,mesh_row,compare as cad_compare,sha_file
+from .cad import cad_available,worker_args,surface_preview,cad_case,import_surface
+from .cad_worker import dimensions
+from .bundle import imported_zip,export_bundle,migrate_elbow_bundle
+from .suite import MODULES,NAMES,module_url,native_open,SuiteLock
+from .flow_config import catalogue,material_at,apply_config,number as flow_number
+
+TOKEN=secrets.token_urlsafe(24)
+WEB=ROOT/"web"
+MAX_BODY=25_000_000
+def safe_name(name):
+    if not name or Path(name).name!=name or name.startswith(".") or not re.fullmatch(r"[A-Za-z0-9_. -]{1,120}",name):raise ValueError("Invalid file name")
+    return name
+
+def available_mb():
+    if sys.platform.startswith("linux"):
+        try:
+            s=Path("/proc/meminfo").read_text();return int(re.search(r"MemAvailable:\s+(\d+)",s)[1])/1024
+        except:pass
+    if os.name=="nt":
+        try:
+            import ctypes
+            class M(ctypes.Structure):_fields_=[("length",ctypes.c_ulong),("load",ctypes.c_ulong)]+[(n,ctypes.c_ulonglong) for n in ("total","avail","page","availpage","virtual","availvirtual","extended")]
+            m=M();m.length=ctypes.sizeof(m)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):return m.avail/1024**2
+        except:pass
+    return None
+
+def validate_case(path,folder):
+    c=Case(path)
+    if not c.value("mesh","file",default=None) and not c.value("mesh","generate",default=None) and not c.value("mesh","block",default=None):raise ValueError("Case needs a mesh file or generated mesh")
+    mesh_file=c.value("mesh","file",default=None)
+    if mesh_file and not (Path(path).parent/mesh_file).is_file():raise ValueError(f"File mesh tidak ditemukan / Mesh file not found: {mesh_file}. Sertakan file tersebut bersama TOML / Include it with the TOML.")
+    # Known file-bearing keys are constrained to the imported project's directory.
+    base=Path(folder).resolve()
+    def walk(o):
+        if isinstance(o,dict):
+            for k,v in o.items():
+                if isinstance(v,str) and k in ("file","table","path","include","restart","directory"):
+                    p=(Path(path).parent/v).resolve()
+                    if not p.is_relative_to(base):raise ValueError(f"Referenced path leaves the local project: {k}")
+                if k=="include" and isinstance(v,list):
+                    for e in v:
+                        if isinstance(e,str) and not (Path(path).parent/e).resolve().is_relative_to(base):raise ValueError("Include outside project")
+                walk(v)
+        elif isinstance(o,list):
+            for a in o:walk(a)
+    walk(c.doc.unwrap())
+
+class Workbench:
+    def __init__(self,root,exe):
+        self.root=Path(root).resolve();self.root.mkdir(parents=True,exist_ok=True)
+        self.exe=Path(exe).resolve() if exe else find_solver()
+        self.project=None;self.grid=None;self.grid_path=None;self.result=None;self.out=None;self.quality_report={};self.logs=deque(maxlen=1800);self.phase="idle";self.process=None;self.lock=threading.RLock();self.cancel=False;self.check_estimate=None
+        self.post=None;self._post_key=None;self.study_task=None;self.study_process=None;self.study_cancel=False;self._inspection_cache=None;self.cad_ref=None;self.cad_status=cad_available();self._mesh_cache={};self.open_default()
+    def open_default(self):
+        p=self.root/"channel-demo"
+        selection=self.root/"last-project.json"
+        if selection.is_file():
+            try:
+                key=json.loads(selection.read_text(encoding="utf-8"))["id"];candidate=self.root/safe_name(key)
+                if (candidate/"project.arus.json").is_file():p=candidate
+            except Exception:pass
+        if (p/"project.arus.json").is_file():self.project=Project.open(p/"project.arus.json")
+        else:self.project=Project.create(p,"3D rectangular channel",ROOT/"examples/channel.toml")
+        self.read_cad_selection();self.restore_latest()
+    def case_digest(self):return hashlib.sha256(self.project.case.read_bytes()).hexdigest()
+    def sketch_draft(self):
+        p=self.project.folder/"sketch-draft.json"
+        try:return json.loads(p.read_text(encoding="utf-8"))
+        except (OSError,ValueError):return None
+    def save_sketch(self,data):
+        self.guard_idle()
+        mode=data.get("mode")
+        if mode not in ("polygon","rectangle","circle"):raise ValueError("Unsupported sketch tool")
+        def point(v):
+            if not isinstance(v,list) or len(v)!=2:raise ValueError("Invalid sketch position")
+            xy=[float(x) for x in v]
+            if not all(math.isfinite(x) and abs(x)<=1000 for x in xy):raise ValueError("Sketch position outside 1000 mm limit")
+            return xy
+        pts=data.get("points",[])
+        if not isinstance(pts,list) or len(pts)>20:raise ValueError("Sketch limit: 20 vertices")
+        center=data.get("center")
+        r=float(data.get("radius",0));h=float(data.get("height",150));step=float(data.get("snap",5))
+        if not all(math.isfinite(x) for x in (r,h,step)) or not 0<=r<=500 or not 10<=h<=1000 or step not in (0,1,2,5,10,20):raise ValueError("Invalid sketch dimensions")
+        d={"mode":mode,"points":[point(v) for v in pts],"center":point(center) if center is not None else None,"radius":r,"height":h,"snap":step,"closed":bool(data.get("closed"))}
+        if mode=="rectangle" and len(d["points"])>2:raise ValueError("Rectangle needs two corners")
+        if mode=="circle" and len(d["points"])!=0:raise ValueError("Circle does not use polygon vertices")
+        atomic_write(self.project.folder/"sketch-draft.json",json.dumps(d,indent=2))
+    def mesh_digest(self):
+        if self.cad_ref is not None and not self.cad_meta().get("mesh_ready"):return None
+        c=Case(self.project.case);m=c.value("mesh",default={})
+        if not m:return None
+        raw=json.dumps(m,sort_keys=True,default=str).encode("utf-8")
+        f=m.get("file") if isinstance(m,dict) else None
+        if f:
+            p=(self.project.case.parent/f).resolve()
+            try:
+                st=p.stat();key=(str(p),st.st_size,st.st_mtime_ns)
+                h=self._mesh_cache.get(key)
+                if h is None:
+                    h=hashlib.sha256(p.read_bytes()).hexdigest();self._mesh_cache={key:h}
+                raw+=h.encode("ascii")
+            except OSError:return None
+        return hashlib.sha256(raw).hexdigest()
+    def revision(self):
+        m=self.cad_meta() or {};raw=[self.project.folder.name,self.case_digest(),self.mesh_digest(),str(self.cad_ref),m.get("draft_assignments"),self.phase,str(self.out),self.project.language,self.project.quality]
+        return hashlib.sha256(json.dumps(raw).encode()).hexdigest()
+    def pipeline(self):
+        c=Case(self.project.case);cad=self.cad_meta();mh=self.mesh_digest();casehash=self.case_digest();history=self.history()
+        any_mesh=any(h.get("kind") in ("mesh","flow") and h.get("status")=="done" for h in history)
+        any_result=any(h.get("kind")=="flow" and h.get("status")=="done" for h in history)
+        matches=[h for h in history if h.get("status")=="done" and mh is not None and (h.get("mesh_hash")==mh if h.get("mesh_hash") is not None else h.get("case_hash")==casehash)]
+        mesh_ok=any(h.get("kind") in ("mesh","flow") for h in matches)
+        source_ok=mh is not None
+        geo=bool(cad or c.value("mesh",default=None))
+        phys=bool(c.value("fluid",default=None) and c.value("boundary",default=None))
+        current_runs=[h for h in matches if h.get("kind")=="flow" and h.get("case_hash")==casehash]
+        current_loaded=bool(self.out and any(h["id"]==self.out.name for h in current_runs))
+        flow_ok=bool(self.result and current_loaded)
+        result_ok=bool(flow_ok and self.grid is not None)
+        converged=bool(flow_ok and self.result.get("solves",[]) and self.result["solves"][-1].get("converged"))
+        return {"cad":{"state":"ready" if geo else "missing"},"mesh":{"state":"ready" if mesh_ok else "stale" if any_mesh else "pending" if source_ok else "missing","source":source_ok},"flow":{"state":"ready" if flow_ok and converged else "warning" if flow_ok else "saved" if current_runs else "stale" if any_result else "pending" if phys and source_ok else "missing","configured":phys and source_ok},"post":{"state":"ready" if result_ok else "warning" if flow_ok else "saved" if current_runs else "stale" if any_result else "missing"}}
+    def history(self):
+        result=[]
+        for path in sorted((self.project.folder/"runs").glob("*/arus-run.json"),key=lambda q:q.stat().st_mtime,reverse=True):
+            try:
+                d=json.loads(path.read_text());d["id"]=path.parent.name;result.append(d)
+            except (OSError,ValueError):continue
+        return result[:100]
+    def restore_latest(self):
+        if self.cad_ref is not None and not self.cad_meta()['mesh_ready']:return
+        for d in sorted(self.history(),key=lambda r:r.get("kind")!="flow"):
+            if d.get("case_hash")!=self.case_digest() or (d.get("mesh_hash") is not None and d.get("mesh_hash")!=self.mesh_digest()) or d.get("status")!="done" or d.get("kind") not in ("flow","mesh"):continue
+            try:self.restore(d["id"]);break
+            except (OSError,ValueError):continue
+    def restore(self,run_id):
+        self.guard_idle();out=self.project.folder/"runs"/safe_name(run_id);d=json.loads((out/"arus-run.json").read_text())
+        if d.get("case_hash")!=self.case_digest() or (d.get("mesh_hash") is not None and d.get("mesh_hash")!=self.mesh_digest()) or d.get("status")!="done":raise ValueError("Run belongs to a different case revision or did not finish")
+        self.post=None;self._post_key=None;self.grid=None;self.grid_path=None;self.result=None;self.quality_report={};self.logs.clear();self.out=out;self.check_estimate=d.get("estimate_mb")
+        if d.get("kind")=="flow":
+            self.result=read_summary(out);p=out/"fields.vtkhdf"
+            if not p.is_file():
+                cand=sorted(out.glob("fields_*.vtkhdf"));p=cand[-1] if cand else p
+        elif d.get("kind")=="mesh":
+            p=out/"mesh.vtkhdf";self.quality_report=json.loads((out/"mesh_report.json").read_text())
+        else:raise ValueError("No result dataset in this run")
+        if p.is_file():
+            try:self.grid=load_data(p);self.grid_path=p
+            except Exception as e:self.logs.append("Viewer limitation: "+str(e))
+        self.phase="done";self.logs.append("Restored run: "+run_id)
+    def read_cad_selection(self):
+        self.cad_ref=None
+        p=self.project.folder/"cad-selection.json"
+        if p.is_file():
+            try:
+                q=(self.project.folder/json.loads(p.read_text())["folder"]).resolve()
+                if q.is_relative_to(self.project.folder.resolve()) and (q/"cad-meta.json").is_file():self.cad_ref=q
+            except (OSError,ValueError,KeyError):pass
+    def cad_meta(self):
+        if self.cad_ref is None:return None
+        d=json.loads((self.cad_ref/"cad-meta.json").read_text(encoding="utf-8"))
+        if not d.get("edges") and (self.cad_ref/"edge-info.json").is_file():
+            try:d.update(json.loads((self.cad_ref/"edge-info.json").read_text(encoding="utf-8")))
+            except (OSError,ValueError):pass
+        d["mesh_ready"]=self.project.case.parent==self.cad_ref and (self.cad_ref/"fluid.msh").is_file()
+        if d.get("meshable"):
+            draft=self.project.folder/"face-mapping.json"
+            try:
+                dd=json.loads(draft.read_text(encoding="utf-8"))
+                if dd.get("geometry_hash")==d["geometry_hash"]:
+                    d["draft_assignments"]=dd["assignments"];d["draft_confirmed"]=dd["fluid_confirmed"]
+                    if dd["assignments"]!=d.get("assignments"):d["mesh_ready"]=False
+            except (OSError,ValueError,KeyError):pass
+        return d
+    def save_face_map(self,d):
+        self.guard_idle();m=self.cad_meta()
+        if not m or not m.get("meshable"):raise ValueError("Import a meshing-capable STEP solid first")
+        assign=d.get("assignments",{})
+        if set(assign)!=set(str(f["id"]) for f in m["faces"]) or set(assign.values())-{"wall","inlet","outlet","symmetry"}:raise ValueError("Assign every face")
+        if not d.get("fluid_confirmed") or not {"inlet","outlet"}.issubset(set(assign.values())):raise ValueError("Confirm fluid volume and select inlet/outlet")
+        atomic_write(self.project.folder/"face-mapping.json",json.dumps({"geometry_hash":m["geometry_hash"],"assignments":assign,"fluid_confirmed":True},sort_keys=True))
+        if assign!=m.get("assignments"):self.clear()
+
+    def cad_download(self,name):
+        if self.cad_ref is None or name not in ("fluid.step","fluid.stl","wall.step","wall.stl","fluid.msh","case.toml","cad-meta.json"):
+            raise ValueError("Unknown CAD file")
+        p=self.cad_ref/name
+        if not p.is_file():raise ValueError("File has not been generated")
+        return p.read_bytes()
+    def cad_edges(self):
+        self.guard_idle()
+        if not self.cad_ref or not (self.cad_ref/"fluid.step").is_file():raise ValueError("Create or import a valid STEP solid first")
+        m=self.cad_meta()
+        if m.get("edges"):return m["edges"]
+        if not self.cad_status:raise ValueError("CAD worker unavailable")
+        cfg=self.cad_ref/"edge-input.json";atomic_write(cfg,"{}")
+        r=subprocess.run(worker_args("edges",self.cad_ref,cfg),capture_output=True,text=True,timeout=45)
+        if r.returncode:raise ValueError("Could not inspect CAD edges")
+        return self.cad_meta().get("edges",[])
+    def cad_history(self):
+        root=self.project.folder/"geometry";rows=[]
+        for p in sorted(root.glob("*/cad-meta.json"),key=lambda q:q.stat().st_mtime,reverse=True)[:80]:
+            try:
+                m=json.loads(p.read_text(encoding="utf-8"));rows.append({"id":str(p.parent.relative_to(self.project.folder)).replace(os.sep,"/"),"name":m.get("operation") or m.get("parameters",{}).get("shape","CAD"),"volume_m3":m.get("volume_m3"),"active":p.parent==self.cad_ref,"has_mesh":(p.parent/"fluid.msh").is_file(),"valid":bool(m.get("cad_valid"))})
+            except (OSError,ValueError):pass
+        return rows
+    def select_cad_revision(self,revision):
+        self.guard_idle();root=(self.project.folder/"geometry").resolve();p=(self.project.folder/revision).resolve()
+        if not p.is_relative_to(root) or p.parent!=root or not (p/"cad-meta.json").is_file():raise ValueError("Unknown CAD revision")
+        self.cad_ref=p;atomic_write(self.project.folder/"cad-selection.json",json.dumps({"folder":str(p.relative_to(self.project.folder))}))
+        meta=json.loads((p/"cad-meta.json").read_text(encoding="utf-8"))
+        if meta.get("meshable") and meta.get("assignments") and (p/"fluid.msh").is_file():
+            atomic_write(self.project.folder/"face-mapping.json",json.dumps({"geometry_hash":meta["geometry_hash"],"assignments":meta["assignments"],"fluid_confirmed":True},sort_keys=True))
+        if (p/"case.toml").is_file() and (p/"fluid.msh").is_file():
+            candidates=sorted(p.glob("*-edited-*.toml"),key=lambda q:q.stat().st_mtime,reverse=True)+[p/"case.toml"]
+            for c in candidates:
+                try:validate_case(c,self.project.folder);self.project.case=c;self.project.persist();break
+                except Exception:pass
+        self.clear();self.restore_latest()
+    def cad_start(self,kind,data):
+        with self.lock:
+            self.guard_idle();preserve_case=None
+            if kind not in ("build","mesh","feature"):raise ValueError("Unknown CAD action")
+            if not self.cad_status:raise ValueError("Optional CadQuery/Gmsh worker unavailable. Install optional dependencies or set ARUS_CAD_PYTHON.")
+            if kind=="build":
+                data=dimensions(data)
+                folder=self.project.folder/"geometry"/("cad-"+uuid.uuid4().hex[:8]);folder.mkdir(parents=True,exist_ok=False)
+            elif kind=="feature":
+                op=data.get("operation")
+                if op not in ("hole","cut","union","fillet","chamfer","revolve"):raise ValueError("Unsupported CAD feature")
+                folder=self.project.folder/"geometry"/("feature-"+uuid.uuid4().hex[:8]);folder.mkdir(parents=True,exist_ok=False)
+                if op!="revolve":
+                    if self.cad_ref is None or not (self.cad_ref/"fluid.step").is_file() or not self.cad_meta().get("cad_valid"):raise ValueError("Create a valid STEP solid first")
+                    if op in ("fillet","chamfer"):self.cad_edges()
+                    shutil.copy2(self.cad_ref/"fluid.step",folder/"source.step");atomic_write(folder/"source-cad.json",json.dumps(self.cad_meta(),indent=2))
+            else:
+                if self.cad_ref is None:raise ValueError("Build CAD first")
+                m=self.cad_meta()
+                if m.get("preview_only") and not m.get("meshable"):raise ValueError("Imported surface needs a valid closed fluid solid and explicit boundary assignment before meshing.")
+                if m.get("meshable"):
+                    if not data.get("fluid_confirmed"):raise ValueError("Confirm solid is the fluid domain")
+                    if set(data.get("assignments",{}))!=set(str(f["id"]) for f in m["faces"]):raise ValueError("Assign every imported face")
+                if not self.exe:raise ValueError("Select FoehnCraft before mesh generation")
+                # Remeshing the same fluid solid and unchanged groups must retain configured physics.
+                if m.get("mesh_ready") and (not m.get("meshable") or data.get("assignments")==m.get("assignments")):
+                    old_case=Case(self.project.case);raw=old_case.doc.unwrap()
+                    if raw.get("mesh",{}).get("file")=="fluid.msh":
+                        def has_dependencies(obj,skip_mesh=False):
+                            if isinstance(obj,dict):
+                                return any((k in ("file","table","path","include","restart","directory") and isinstance(v,(str,list))) or has_dependencies(v) for k,v in obj.items() if not (skip_mesh and k=="mesh"))
+                            return isinstance(obj,list) and any(has_dependencies(v) for v in obj)
+                        if has_dependencies(raw,True):raise ValueError("Remesh of a case with external dependencies needs explicit TOML migration; original case preserved")
+                        preserve_case=self.project.case.read_text(encoding="utf-8-sig")
+                # clone CAD to a new immutable revision; do not overwrite a successful mesh or case.
+                folder=self.cad_ref.parent/("mesh-"+uuid.uuid4().hex[:8]);folder.mkdir(exist_ok=False)
+                for name in ("fluid.step","fluid.stl","wall.step","wall.stl","cad-meta.json","face-preview.json","edge-info.json"):
+                    old=self.cad_ref/name
+                    if old.is_file():shutil.copy2(old,folder/name)
+            config=folder/"cad-input.json" if kind in ("build","feature") else folder/"mesh-input.json"
+            atomic_write(config,json.dumps(data,indent=2))
+            self.phase="running";self.cancel=False;self.logs.clear();self.check_estimate=None
+            def invoke(cmd,cwd):
+                with self.lock:
+                    if self.cancel:raise RuntimeError("Cancelled")
+                    self.logs.append("> "+subprocess.list2cmdline(cmd))
+                    kw={"creationflags":subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW} if os.name=="nt" else {"start_new_session":True}
+                    proc=subprocess.Popen(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace",**kw);self.process=proc
+                with proc.stdout:
+                    for line in proc.stdout:
+                        with self.lock:self.logs.append(line.rstrip())
+                code=proc.wait()
+                if code or self.cancel:raise RuntimeError(f"CAD/mesh operation stopped or failed (exit {code})")
+            def work():
+                try:
+                    invoke(worker_args(kind,folder,config),folder)
+                    if kind in ("build","feature"):
+                        data=json.loads((folder/"cad-meta.json").read_text())
+                        if not data.get("cad_valid"):raise ValueError("CAD validation failed")
+                        with self.lock:
+                            self.grid=None;self.grid_path=None;self.result=None;self.out=None;self.quality_report={}
+                            self.cad_ref=folder;atomic_write(self.project.folder/"cad-selection.json",json.dumps({"folder":str(folder.relative_to(self.project.folder))}))
+                            self.phase="done"
+                    else:
+                        m=json.loads((folder/"cad-meta.json").read_text(encoding="utf-8"))
+                        if preserve_case is not None:
+                            case=folder/"case.toml";atomic_write(case,preserve_case)
+                        elif m.get("meshable"):
+                            case=folder/"case.toml";atomic_write(case,'case_format = "0.6"\n[mesh]\nfile = "fluid.msh"\nformat = "gmsh"\n')
+                        else:case=cad_case(folder)
+                        validate_case(case,self.project.folder)
+                        out=self.project.run_folder("mesh")
+                        invoke([str(self.exe),"mesh",str(folder/"fluid.msh"),"--out",str(out),"--vtu"],folder)
+                        g=load_data(out/"mesh.vtkhdf");q=json.loads((out/"mesh_report.json").read_text())
+                        with self.lock:
+                            self.project.case=case;self.project.persist();self.cad_ref=folder
+                            if m.get("meshable"):atomic_write(self.project.folder/"face-mapping.json",json.dumps({"geometry_hash":m["geometry_hash"],"assignments":m["assignments"],"fluid_confirmed":True},sort_keys=True))
+                            atomic_write(self.project.folder/"cad-selection.json",json.dumps({"folder":str(folder.relative_to(self.project.folder))}))
+                            self.grid=g;self.grid_path=out/"mesh.vtkhdf";self.out=out;self.result=None;self.quality_report=q
+                            atomic_write(out/"arus-run.json",json.dumps({"kind":"mesh","case":case.name,"case_hash":self.case_digest(),"mesh_hash":self.mesh_digest(),"status":"done","estimate_mb":None}))
+                            self.phase="done"
+                except Exception as e:
+                    with self.lock:self.logs.append("ERROR: "+str(e));self.phase="cancelled" if self.cancel else "error"
+                finally:self.process=None
+            threading.Thread(target=work,daemon=True).start()
+    def guard_idle(self):
+        if self.phase=="running" or self.study_task is not None:raise ValueError("Wait for or stop the current run/study")
+    def clear(self):
+        self._inspection_cache=None;self.post=None;self._post_key=None;self.grid=None;self.grid_path=None;self.result=None;self.out=None;self.quality_report={};self.logs.clear();self.check_estimate=None;self.phase="idle"
+    def project_list(self):
+        return [{"id":p.parent.name,"name":json.loads(p.read_text()).get("name",p.parent.name)} for p in self.root.glob("*/project.arus.json") if p.is_file()]
+    def change_project(self,d):
+        with self.lock:
+            self.guard_idle()
+            action=d["action"]
+            if action=="duplicate":
+                if self.cad_ref is not None and not self.cad_meta().get("mesh_ready"):raise ValueError("Prepare the CAD mesh before duplicating this case")
+                old=self.project;label=str(d.get("name") or old.label+" — Copy").strip()[:100]
+                bundle=export_bundle(old.case)
+                self.change_project({"action":"import","files":[{"name":"copy.zip","data":base64.b64encode(bundle).decode()}]})
+                self.project.label=label;self.project.language=old.language;self.project.quality=old.quality;self.project.persist()
+                return
+            if action=="open":
+                key=safe_name(d["id"]);self.project=Project.open(self.root/key/"project.arus.json")
+            elif action=="new":
+                key="project-"+uuid.uuid4().hex[:10];template=d.get("template","channel")
+                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification"):raise ValueError("Unknown template")
+                if template=="elbow":
+                    folder=self.root/key;cad=folder/"geometry"/"elbow-example"
+                    shutil.copytree(ROOT/"examples/elbow",cad)
+                    self.project=Project(folder,str(d.get("name","Elbow 90")),cad/"case.toml");self.project.persist()
+                    atomic_write(folder/"cad-selection.json",json.dumps({"folder":"geometry/elbow-example"}))
+                else:self.project=Project.create(self.root/key,str(d.get("name","New project")),ROOT/"examples"/(template+".toml") if template!="blank" else None)
+            elif action=="import":
+                key="project-"+uuid.uuid4().hex[:10];folder=self.root/key;folder.mkdir()
+                chosen=None;files=d.get("files",[])
+                if not 1<=len(files)<=20:raise ValueError("Choose 1–20 case or mesh files")
+                if len(files)==1 and files[0]["name"].lower().endswith(".zip"):
+                    chosen=imported_zip(base64.b64decode(files[0]["data"],validate=True),folder)
+                    validate_case(chosen,folder);migrate_elbow_bundle(chosen);self.project=Project.import_case(chosen,folder);self.project.persist()
+                    meta_path=chosen.parent/"cad-meta.json"
+                    if meta_path.is_file() and (chosen.parent/"fluid.step").is_file() and (chosen.parent/"fluid.stl").is_file() and (chosen.parent/"fluid.msh").is_file():
+                        m=json.loads(meta_path.read_text(encoding="utf-8"));
+                        if not m.get("meshable"):dimensions(m["parameters"])
+                        if m.get("cad_valid"):atomic_write(folder/"cad-selection.json",json.dumps({"folder":str(chosen.parent.relative_to(folder))}))
+                    atomic_write(self.root/"last-project.json",json.dumps({"id":self.project.folder.name}));self.clear();self.read_cad_selection();return
+                allowed={".toml",".msh",".su2",".cgns",".vtu",".vtkhdf",".vtk",".stl",".step",".stp",".csv"}
+                seen=set()
+                for spec in files:
+                    name=safe_name(spec["name"])
+                    if name.lower() in seen:raise ValueError("Duplicate filename")
+                    seen.add(name.lower())
+                    p=folder/name
+                    if p.suffix.lower() not in allowed:raise ValueError("Unsupported file extension")
+                    data=base64.b64decode(spec["data"],validate=True);p.write_bytes(data)
+                    if p.suffix.lower()==".toml" and chosen is None:chosen=p
+                if chosen is None and len(files)==1:
+                    ext=p.suffix.lower()
+                    if ext in (".msh",".su2",".cgns",".vtu",".vtkhdf",".vtk"):
+                        # No invented boundary conditions; mesh inspection only.
+                        fmt={".msh":"gmsh",".su2":"su2",".cgns":"cgns",".vtu":"vtu",".vtkhdf":"vtkhdf",".vtk":"vtk"}[ext]
+                        chosen=folder/"case.toml"
+                        atomic_write(chosen,"case_format = \"0.6\"\n[mesh]\nfile = "+json.dumps(p.name)+"\nformat = "+json.dumps(fmt)+"\n")
+                    elif ext in (".stl",".step",".stp"):
+                        geo=folder/"geometry"/"imported";geo.mkdir(parents=True)
+                        if ext==".stl":import_surface(p,geo,d.get("units","mm"))
+                        else:
+                            if not self.cad_status:raise ValueError("STEP requires optional CadQuery/Gmsh. STL or mesh can be previewed without CAD worker.")
+                            shutil.copy2(p,geo/"source.step");shutil.copy2(p,geo/"fluid.step")
+                            cfg=geo/"cad-input.json";atomic_write(cfg,"{}")
+                            r=subprocess.run(worker_args("import-step",geo,cfg),capture_output=True,text=True,timeout=45)
+                            if r.returncode:raise ValueError("STEP could not be imported: "+r.stderr[-600:])
+                            surface_preview(geo)
+                        self.project=Project.create(folder,p.stem)
+                        atomic_write(folder/"cad-selection.json",json.dumps({"folder":"geometry/imported"}))
+                        atomic_write(self.root/"last-project.json",json.dumps({"id":self.project.folder.name}));self.clear();self.read_cad_selection();return
+                if chosen is None:raise ValueError("Pilih ZIP kasus atau TOML + mesh, atau satu model/mesh untuk pratinjau / Choose a case ZIP, TOML + mesh, or a single model/mesh for preview.")
+                validate_case(chosen,folder)
+                self.project=Project.import_case(chosen,folder);self.project.persist()
+            else:raise ValueError("Unknown project action")
+            atomic_write(self.root/"last-project.json",json.dumps({"id":self.project.folder.name}));self.clear();self.read_cad_selection();self.restore_latest()
+    def set_exe(self,path):
+        p=Path(path).expanduser().resolve()
+        if not p.is_file() or p.name.lower() not in ("foehn","foehn.exe"):raise ValueError("Select a genuine FoehnCraft binary named foehn or foehn.exe")
+        self.guard_idle()
+        # User explicitly selects executable via local path; no downloads or shell.
+        r=subprocess.run([str(p),"info"],capture_output=True,text=True,timeout=10)
+        if r.returncode or "Foehncraft" not in r.stdout:raise ValueError("Could not identify FoehnCraft")
+        self.exe=p;return r.stdout
+    def edit(self,d):
+        with self.lock:
+            self.guard_idle();c=Case(self.project.case);action=d["action"]
+            if action=="dimensions":
+                if c.value("mesh","generate",default=None) is None:raise ValueError("Geometry imported: edit with CAD and remesh")
+                if c.value("mesh","generate","dimension",default=3)!=3:raise ValueError("This dimension editor is for 3D generated boxes")
+                L=[float(x) for x in d["lengths"]];N=[int(x) for x in d["cells"]];block_case(L,N) # validates
+                c.set(("mesh","generate","upper"),L);c.set(("mesh","generate","cells"),N)
+            elif action=="mesh_config":
+                mesh_config(c,d)
+            elif action=="configure_mesh":
+                if c.value("fluid",default=None) or c.value("boundary",default=None):raise ValueError("Use existing case editor for an already configured case")
+                names=[str(b[0]) for b in self.quality_report.get("quality",{}).get("boundaries",[])]
+                if not names:raise ValueError("Preview the mesh first to discover the real boundary groups")
+                rows=d.get("boundaries",{})
+                if set(rows)!=set(names):raise ValueError("Assign every boundary group")
+                density=float(d["density"]);viscosity=float(d["viscosity"])
+                if not all(math.isfinite(x) and x>0 for x in (density,viscosity)):raise ValueError("Positive finite fluid properties required")
+                c.doc["fluid"]={"density":density,"viscosity":viscosity}
+                table={}
+                for name,row in rows.items():
+                    typ=row["type"]
+                    if typ not in ("wall","symmetry","velocity-inlet","static-pressure-outlet"):raise ValueError("Select a type for every boundary")
+                    item={"type":typ}
+                    if typ in ("velocity-inlet","static-pressure-outlet"):
+                        val=float(row["value"])
+                        if not math.isfinite(val):raise ValueError("Finite boundary value required")
+                        item["normal_velocity" if typ=="velocity-inlet" else "pressure"]=val
+                    table[name]=item
+                c.doc["boundary"]=table
+                c.doc["solver"]={"algorithm":"simple","tolerance":1e-5,"max_iterations":1000,"momentum":{"scheme":"upwind","relaxation":0.6},"pressure":{"relaxation":0.3}}
+            elif action in ("material","energy","boundary_type","thermal_boundary","numerics","time"):
+                apply_config(c,d,self.exe)
+            elif action=="physics":
+                if "density" in d:
+                    density=float(d["density"]);viscosity=float(d["viscosity"])
+                    if not all(math.isfinite(x) and x>0 for x in (density,viscosity)):raise ValueError("Positive finite fluid properties required")
+                    c.set(("fluid","density"),density);c.set(("fluid","viscosity"),viscosity)
+                if d.get("boundary"):
+                    name=d["boundary"];old=c.value("boundary",name,default={});updates={}
+                    for k,v in d.get("values",{}).items():
+                        if k not in old or k=="type":raise ValueError("Unsupported edited boundary property")
+                        updates[k]=parse_typed(str(v),old[k])
+                    c.configure_boundary(name,updates)
+            elif action=="solve":
+                it=int(d["iterations"]);tol=float(d["tolerance"])
+                if not 1<=it<=1000000 or not math.isfinite(tol) or not 0<tol<1:raise ValueError("Invalid iterations or tolerance")
+                c.set(("solver","max_iterations"),it);c.set(("solver","tolerance"),tol)
+            elif action=="toml":
+                c.doc=tomlkit.parse(str(d["text"]))
+            else:raise ValueError("Unknown edit")
+            old=self.project.case;rev=c.save_copy();validate_case(rev,self.project.folder)
+            self.project.case=rev;self.project.persist();self.clear()
+            self.logs.append("Case revision saved: "+rev.name)
+            return rev.name
+    def post_series(self):
+        if self.grid is None or self.out is None or not self.result or self.phase!="done" or not self.result.get("solves") or not self.result["solves"][-1].get("transient"):
+            self.post=None;self._post_key=None;return None
+        key=(self.out,self.grid_path)
+        if self._post_key!=key:
+            try:self.post=PostSeries(self.out,self.grid,self.grid_path)
+            except (OSError,ValueError,KeyError,TypeError) as e:
+                self.post=None;self.logs.append("Time series unavailable: "+str(e))
+            self._post_key=key
+        return self.post
+    def snapshot(self):
+        with self.lock:
+            c=Case(self.project.case);d=c.doc.unwrap()
+            rr=residuals(self.out)[-2500:] if self.out and self.out.exists() else []
+            try:post=self.post_series();timeline=post.frames if post else []
+            except (OSError,ValueError,KeyError):timeline=[]
+            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
+    def study_snapshot(self):
+        root=self.project.folder/"studies"
+        for p in sorted(root.glob("*/study.json"),key=lambda p:p.stat().st_mtime,reverse=True):
+            try:
+                m=json.loads(p.read_text(encoding="utf-8"))
+                if m.get("case_hash")!=self.case_digest():continue
+                if m["status"]=="running" and self.study_task!=p.parent:m["status"]="interrupted"
+                if m.get("kind")=="cad":
+                    if not self.cad_ref or m.get("source_mesh_hash")!=self.mesh_digest() or not (self.cad_ref/"fluid.step").is_file() or m.get("geometry_hash")!=sha_file(self.cad_ref/"fluid.step"):continue
+                    m["result"]=json.loads((p.parent/"comparison.json").read_text(encoding="utf-8")) if m["status"]=="done" else None
+                else:m["result"]=read_study(p.parent,m) if m["status"]=="done" else None
+                return m
+            except (OSError,ValueError,KeyError):continue
+        return None
+    def start_study(self,d):
+        self.guard_idle()
+        if not self.exe:raise ValueError("Select FoehnCraft first")
+        case=self.project.case;validate_case(case,self.project.folder)
+        params=mesh_plan(Case(case),d.get("levels"),d.get("budget",180000))
+        threads=d.get("threads",2)
+        if type(threads) is not int or not 1<=threads<=max(1,os.cpu_count() or 2):raise ValueError("Invalid CPU threads")
+        out=self.project.folder/"studies"/("mesh-"+uuid.uuid4().hex[:10]);out.mkdir(parents=True)
+        m={"id":out.name,"case_hash":self.case_digest(),"status":"running","plan":params,"message":"Native FoehnCraft check","estimate_mb":None}
+        self.study_task=out;self.study_cancel=False;atomic_write(out/"study.json",json.dumps(m))
+        common=[str(self.exe),"flow",str(case),"--threads",str(threads),"--levels",",".join(map(str,params["levels"]))]
+        def invoke(cmd,name):
+            with self.lock:
+                if self.study_cancel:raise RuntimeError("Cancelled")
+                kw={"creationflags":subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW} if os.name=="nt" else {"start_new_session":True}
+                self.study_process=subprocess.Popen(cmd,cwd=case.parent,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace",**kw)
+                proc=self.study_process
+            with proc.stdout, (out/name).open("w",encoding="utf-8") as log:
+                for line in proc.stdout:
+                    log.write(line)
+                code=proc.wait()
+            if self.study_cancel:raise RuntimeError("Cancelled")
+            if code:raise RuntimeError("Native solver exit "+str(code)+"; inspect study logs")
+        def work():
+            try:
+                invoke(common+["--check"],"check.log")
+                t=(out/"check.log").read_text(encoding="utf-8")
+                estimate_match=re.search(r"estimate:\s+(\d+) cells \(levels \[([^]]+)\]\)",t)
+                if not estimate_match or [int(n.strip()) for n in estimate_match[2].split(",")]!=params["cells"]:raise ValueError("Native check does not match the proposed refinement counts")
+                est=ram_estimate(t);avail=available_mb()
+                if est is None:raise ValueError("Native study memory estimate not available")
+                if est is not None and avail and est>max(100,avail*.7):raise ValueError("Estimated memory exceeds safe headroom")
+                disk=re.search(r"output about\s+([\d.]+)\s*(KB|MB|GB)",t,re.I)
+                if disk:
+                    need=float(disk[1])*{"KB":1/1024,"MB":1,"GB":1024}[disk[2].upper()]
+                    if shutil.disk_usage(out).free/1024**2<max(50,need*2):raise ValueError("Insufficient storage for native results")
+                m.update(estimate_mb=est,message="Native refinement sweep running");atomic_write(out/"study.json",json.dumps(m))
+                invoke(common+["--out",str(out)],"solver.log")
+                r=read_study(out,m)
+                if not r or len(r["solves"])!=3:raise ValueError("Native result did not contain three solved grids")
+                if [s["cells"] for s in r["solves"]]!=params["cells"]:raise ValueError("Actual grid sizes differ from planned counts")
+                m.update(status="done",message="Native sweep completed; check convergence and GCI per quantity.")
+            except Exception as e:m.update(status="cancelled" if self.study_cancel else "error",message=str(e))
+            finally:
+                with self.lock:atomic_write(out/"study.json",json.dumps(m));self.study_process=None;self.study_task=None
+        threading.Thread(target=work,daemon=True).start()
+    def start_cad_study(self,d):
+        self.guard_idle()
+        if not self.exe or not self.cad_status:raise ValueError("Confirm native solver and optional CAD worker are installed")
+        case=self.project.case;validate_case(case,self.project.folder)
+        c=Case(case);meta=self.cad_meta();params=cad_plan(c,meta,d)
+        threads=d.get("threads",2)
+        if type(threads) is not int or not 1<=threads<=max(1,os.cpu_count() or 2):raise ValueError("Invalid CPU threads")
+        geometry_hash=sha_file(self.cad_ref/"fluid.step")
+        source_mesh_hash=self.mesh_digest()
+        source_text=case.read_text(encoding="utf-8-sig");source=self.cad_ref
+        out=self.project.folder/"studies"/("cad-"+uuid.uuid4().hex[:10]);out.mkdir(parents=True)
+        m={"id":out.name,"kind":"cad","case_hash":self.case_digest(),"geometry_hash":geometry_hash,"source_mesh_hash":source_mesh_hash,"status":"running","plan":params,"message":"Preparing geometry study","estimate_mb":None,"completed":[]}
+        atomic_write(out/"original-case.toml",source_text)
+        shutil.copy2(source/"fluid.step",out/"fluid.step");shutil.copy2(source/"cad-meta.json",out/"cad-meta.json")
+        self.study_task=out;self.study_cancel=False;atomic_write(out/"study.json",json.dumps(m))
+        def publish(**updates):
+            m.update(updates);atomic_write(out/"study.json",json.dumps(m))
+        def invoke(cmd,cwd,logpath):
+            with self.lock:
+                if self.study_cancel:raise RuntimeError("Cancelled")
+                kw={"creationflags":subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW} if os.name=="nt" else {"start_new_session":True}
+                proc=subprocess.Popen(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace",**kw);self.study_process=proc
+            with proc.stdout, logpath.open("w",encoding="utf-8") as log:
+                for line in proc.stdout:log.write(line)
+                code=proc.wait()
+            if self.study_cancel:raise RuntimeError("Cancelled")
+            if code:raise RuntimeError(f"Native stage failed (exit {code}); see {logpath.name} in study folder")
+        def work():
+            rows=[]
+            try:
+                for i,size in enumerate(params["sizes_mm"]):
+                    if self.study_cancel:raise RuntimeError("Cancelled")
+                    stage=out/("grid-"+str(i+1));stage.mkdir();(stage/"mesh").mkdir();(stage/"flow").mkdir()
+                    shutil.copy2(out/"fluid.step",stage/"fluid.step");shutil.copy2(out/"cad-meta.json",stage/"cad-meta.json")
+                    if sha_file(stage/"fluid.step")!=geometry_hash:raise ValueError("Geometry changed")
+                    args={"mesh_size":size,"max_cells":params["budget"],"algorithm":params["algorithm"],"local_group":"none"}
+                    if meta.get("meshable"):args.update(assignments=meta["assignments"],fluid_confirmed=True)
+                    cfg=stage/"mesh-input.json";atomic_write(cfg,json.dumps(args))
+                    publish(message=f"Grid {i+1}/3: CAD mesh {size:g} mm")
+                    invoke(worker_args("mesh",stage,cfg),stage,stage/"cad.log")
+                    native_meta=json.loads((stage/"cad-meta.json").read_text(encoding="utf-8"))
+                    if native_meta["mesh_cells"]>params["budget"]:raise ValueError("Actual mesh exceeds cell budget")
+                    casefile=stage/"case.toml";atomic_write(casefile,source_text);validate_case(casefile,self.project.folder)
+                    if sha_file(casefile)!=sha_file(out/"original-case.toml"):raise ValueError("Physics changed between grids")
+                    publish(message=f"Grid {i+1}/3: checking native mesh")
+                    invoke([str(self.exe),"mesh",str(stage/"fluid.msh"),"--out",str(stage/"mesh"),"--vtu"],stage,stage/"mesh.log")
+                    q=json.loads((stage/"mesh"/"mesh_report.json").read_text(encoding="utf-8"))["quality"]
+                    if q["cells"]!=native_meta["mesh_cells"] or q["cells"]>params["budget"] or q["negative_volumes"] or q["inverted_faces"]:raise ValueError("Mesh validation failed")
+                    if set(b[0] for b in q["boundaries"])!=set(c.doc["boundary"].keys()):raise ValueError("Native boundary groups do not match configured case exactly")
+                    common=[str(self.exe),"flow",str(casefile),"--threads",str(threads)]
+                    invoke(common+["--check"],stage,stage/"check.log")
+                    t=(stage/"check.log").read_text(encoding="utf-8")
+                    est=ram_estimate(t);avail=available_mb()
+                    if est is None:raise ValueError("No native memory estimate")
+                    if avail and est>max(100,avail*.7):raise ValueError("Native memory estimate exceeds safe headroom")
+                    disk=re.search(r"output about\s+([\d.]+)\s*(KB|MB|GB)",t,re.I)
+                    if disk:
+                        need=float(disk[1])*{"KB":1/1024,"MB":1,"GB":1024}[disk[2].upper()]
+                        if shutil.disk_usage(stage).free/1024**2<max(50,need*2):raise ValueError("Not enough free disk for study")
+                    publish(message=f"Grid {i+1}/3: solving {q['cells']:,} cells",estimate_mb=est)
+                    invoke(common+["--out",str(stage/"flow")],stage,stage/"solve.log")
+                    row=mesh_row(stage,size,est,params["cad_volume_m3"]);rows.append(row)
+                    publish(completed=[{k:r[k] for k in ("target_mm","cells","iterations","converged","mass_imbalance")} for r in rows])
+                result=cad_compare(rows,params,geometry_hash);atomic_write(out/"comparison.json",json.dumps(result,indent=2,allow_nan=False))
+                publish(status="done",message="Three independent CAD solves completed; inspect sensitivity and mesh quality.")
+            except Exception as e:publish(status="cancelled" if self.study_cancel else "error",message=str(e))
+            finally:
+                with self.lock:self.study_process=None;self.study_task=None
+        threading.Thread(target=work,daemon=True).start()
+    def study_archive(self):
+        import io,zipfile
+        m=self.study_snapshot()
+        if not m or m.get("kind")!="cad" or m["status"]!="done":raise ValueError("Complete the current CAD study first")
+        root=(self.project.folder/"studies"/safe_name(m["id"])).resolve()
+        if not root.is_relative_to(self.project.folder.resolve()):raise ValueError("Invalid study folder")
+        names=["study.json","comparison.json","original-case.toml","fluid.step","cad-meta.json"]
+        for i in range(1,4):
+            names += [f"grid-{i}/{name}" for name in ("case.toml","fluid.msh","cad-meta.json","mesh-input.json","mesh/mesh_report.json","flow/result.json","flow/flow.md","flow/case.resolved.toml")]
+        files=[root/n for n in names if (root/n).is_file()]
+        if any(not f.resolve().is_relative_to(root) for f in files):raise ValueError("Study contains an external file")
+        if sum(f.stat().st_size for f in files)>60*1024**2:raise ValueError("Study bundle exceeds 60 MB; use local study folders")
+        stream=io.BytesIO()
+        with zipfile.ZipFile(stream,"w",zipfile.ZIP_DEFLATED) as z:
+            for f in files:z.write(f,f.relative_to(root).as_posix())
+        return stream.getvalue()
+    def study_field(self,index):
+        m=self.study_snapshot()
+        if type(index) is not int or not 1<=index<=3 or not m or m.get("kind")!="cad" or m["status"]!="done":raise ValueError("Choose a completed grid")
+        root=(self.project.folder/"studies"/safe_name(m["id"])).resolve()
+        p=(root/f"grid-{index}"/"flow"/"fields.vtkhdf").resolve()
+        if not p.is_relative_to(root) or not root.is_relative_to(self.project.folder.resolve()) or not p.is_file():raise ValueError("Native field file unavailable")
+        if p.stat().st_size>60*1024**2:raise ValueError("Field exceeds 60 MB download; use the local study folder")
+        return p.read_bytes()
+    def stop_study(self):
+        if self.study_task is None:return
+        self.study_cancel=True;p=self.study_process
+        if p and p.poll() is None:
+            try:
+                if os.name=="nt":p.send_signal(signal.CTRL_BREAK_EVENT)
+                else:os.killpg(p.pid,signal.SIGINT)
+            except Exception:p.terminate()
+    def inspection_source(self):
+        digest=self.mesh_digest()
+        if digest is None:return None
+        for h in self.history():
+            if h["kind"]=="mesh" and h.get("status")=="done" and h.get("mesh_hash")==digest:
+                p=self.project.folder/"runs"/h["id"]
+                if (p/"mesh.vtkhdf").is_file() and (p/"mesh_report.json").is_file():return p
+        return None
+    def inspection(self,load=False):
+        p=self.inspection_source()
+        if p is None:return None,None
+        report=json.loads((p/"mesh_report.json").read_text(encoding="utf-8"))
+        if not load:return report,None
+        if self.grid_path and self.grid_path.resolve()==(p/"mesh.vtkhdf").resolve() and self.grid is not None:return report,self.grid
+        if not self._inspection_cache or self._inspection_cache[0]!=p:self._inspection_cache=(p,load_data(p/"mesh.vtkhdf"))
+        return report,self._inspection_cache[1]
+    def mesh_hist(self,d):
+        report,g=self.inspection(True)
+        if g is None:raise ValueError("Generate a native mesh preview first")
+        return quality_histogram(g,d["field"])
+    def start(self,kind,threads):
+        with self.lock:
+            self.guard_idle()
+            if kind not in ("check","mesh","flow"):raise ValueError("Unknown operation")
+            if self.cad_ref is not None and not self.cad_meta()["mesh_ready"]:raise ValueError("Mesh the newly built CAD solid before using the solver")
+            if kind in ("check","flow") and (not Case(self.project.case).value("fluid",default=None) or not Case(self.project.case).value("boundary",default=None)):raise ValueError("Mesh-only case: configure fluid and boundary conditions first / Atur fluida dan kondisi batas terlebih dahulu.")
+            if not self.exe:raise ValueError("Choose FoehnCraft executable")
+            if not 1<=int(threads)<=max(1,(os.cpu_count() or 2)):raise ValueError("Invalid thread count")
+            validate_case(self.project.case,self.project.folder)
+            self.phase="running";self.cancel=False;self.logs.clear();self.check_estimate=None
+            out=self.project.run_folder(kind);self.post=None;self._post_key=None;self.out=out;self.result=None;self.grid=None;self.grid_path=None;self.quality_report={}
+            s=Solver(self.exe);case=self.project.case
+            manifest={"kind":kind,"case":case.name,"case_hash":self.case_digest(),"mesh_hash":self.mesh_digest(),"status":"running","estimate_mb":None};atomic_write(out/"arus-run.json",json.dumps(manifest,indent=2))
+            def invoke(a):
+                preview=None
+                target=case
+                if a=="mesh":
+                    c=Case(case);mesh_doc=tomlkit.document()
+                    if "case_format" in c.doc:mesh_doc["case_format"]=c.doc["case_format"]
+                    mesh_doc["mesh"]=c.doc["mesh"]
+                    if "partition" in c.doc:mesh_doc["partition"]=c.doc["partition"]
+                    with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",suffix=".toml",prefix=".arus-mesh-",dir=case.parent,delete=False) as f:
+                        f.write(tomlkit.dumps(mesh_doc));preview=Path(f.name);target=preview
+                cmd=s.command(a,target,out,threads)
+                with self.lock:
+                    if self.cancel:
+                        if preview:preview.unlink(missing_ok=True)
+                        return 130,""
+                    self.logs.append("> "+subprocess.list2cmdline(cmd))
+                    kw={"creationflags":subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW} if os.name=="nt" else {"start_new_session":True}
+                    proc=subprocess.Popen(cmd,cwd=case.parent,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace",**kw);self.process=proc
+                lines=[]
+                try:
+                    with proc.stdout:
+                        for line in proc.stdout:
+                            lines.append(line)
+                            with self.lock:self.logs.append(line.rstrip())
+                            if len(lines)>3000:lines=lines[-2000:]
+                    return proc.wait(),"".join(lines)
+                finally:
+                    if preview:preview.unlink(missing_ok=True)
+            def work():
+                try:
+                    if kind in ("check","flow"):
+                        code,txt=invoke("check");self.check_estimate=ram_estimate(txt)
+                        if code!=0:raise RuntimeError("Solver case check failed")
+                        if self.cancel:raise RuntimeError("Cancelled")
+                        if kind=="flow":
+                            a=available_mb()
+                            if a and self.check_estimate and self.check_estimate>max(100,a*.7):raise RuntimeError(f"Estimated solver memory exceeds safe headroom: {self.check_estimate:.0f} MB")
+                            code,_=invoke("flow")
+                    else:code,_=invoke("mesh")
+                    if code!=0:raise RuntimeError(f"Solver exit code {code}")
+                    if kind=="mesh":
+                        self.grid_path=out/"mesh.vtkhdf";self.grid=load_data(self.grid_path)
+                        self.quality_report=json.loads((out/"mesh_report.json").read_text())
+                    if kind=="flow":
+                        self.result=read_summary(out)
+                        p=out/"fields.vtkhdf"
+                        if not p.exists():
+                            candidates=sorted(out.glob("fields_*.vtkhdf"))
+                            if candidates:p=candidates[-1]
+                        if p.exists():
+                            self.grid_path=p
+                            try:self.grid=load_data(p)
+                            except Exception as e:self.logs.append("Viewer limitation: "+str(e))
+                    self.phase="done" if not self.cancel else "cancelled"
+                except Exception as e:
+                    self.logs.append("ERROR: "+str(e));self.phase="cancelled" if self.cancel else "error"
+                finally:
+                    with self.lock:
+                        manifest.update(status=self.phase,estimate_mb=self.check_estimate)
+                        atomic_write(out/"arus-run.json",json.dumps(manifest,indent=2));self.process=None
+            threading.Thread(target=work,daemon=True).start()
+    def stop(self):
+        with self.lock:
+            if self.phase=="running":
+                self.cancel=True;p=self.process
+                if p and p.poll() is None:
+                    try:
+                        if os.name=="nt":p.send_signal(signal.CTRL_BREAK_EVENT)
+                        else:os.killpg(p.pid,signal.SIGINT)
+                    except Exception:p.terminate()
+                self.logs.append("Stop requested; checkpoint depends on solver")
+    def view(self,q):
+        with self.lock:
+            if q.get("mesh_inspection"):
+                report,g=self.inspection(True)
+                if g is None:raise ValueError("Generate a native mesh preview first")
+                return geometry(g,q.get("field") or None,q.get("mode","surface"),q.get("axis","z"),float(q.get("position",.5)),q.get("quality","low"),False)
+            if self.grid is None:raise ValueError("No preview data. Mesh or solve first.")
+            post=self.post_series();index=q.get("frame")
+            g=self.grid;extent=None;entry=None;field=q.get("field") or None
+            if index is not None:
+                if not post or not post.frames:raise ValueError("No saved transient frames")
+                g=post.grid(index);entry=post.frames[index]
+                if field and q.get("global_range",True):extent=post.scalar_range(field)
+            v=geometry(g,field,q.get("mode","surface"),q.get("axis","z"),float(q.get("position",.5)),q.get("quality","low"),bool(q.get("streams",False)),extent)
+            v["frame"]=entry;return v
+    def sample(self,q):
+        if not self.result or self.grid is None or self.pipeline()["post"]["state"]!="ready":raise ValueError("Load the current solved result first")
+        p=self.post_series();i=q.get("frame")
+        if i is not None and not p:raise ValueError("No native time series")
+        g=p.grid(i) if i is not None else self.grid
+        return {"samples":probe(g,q["field"],q["start"],q.get("end"),q.get("count",1)),"frame":p.frames[i] if i is not None else None,"method":"containing-cell constant"}
+    def report(self):
+        if not self.result or self.pipeline()["flow"]["state"] not in ("ready","warning"):raise ValueError("Run the current case first")
+        r=self.result
+        s=r.get("solves",[])
+        text="<meta charset='utf-8'><title>Arus Studio report</title><h1>Arus Studio — CFD report</h1>"
+        text+=f"<p>{html.escape(self.project.label)} | FoehnCraft original solver</p>"
+        for a in s:
+            text+="<h2>Solution</h2><pre>"+html.escape(json.dumps({k:a.get(k) for k in ('cells','iterations','converged','residuals','mass_imbalance')},indent=2))+"</pre>"
+            if a.get("errors"):text+="<h2>Native analytic verification</h2><pre>"+html.escape(json.dumps(a["errors"],indent=2))+"</pre>"
+            if a.get("reference"):text+="<h2>Native reference comparison</h2><pre>"+html.escape(json.dumps({k:v for k,v in a["reference"].items() if k not in ("u","v")},indent=2))+"</pre>"
+            if a.get("balance",{}).get("first_law"):text+="<h2>First-law energy balance (solver output)</h2><pre>"+html.escape(json.dumps(a["balance"]["first_law"],indent=2))+"</pre>"
+        text+="<h2>Limitations</h2><pre>"+html.escape(json.dumps(r.get("limitations",[]),indent=2))+"</pre><p>Numerical result; not validation of a physical system.</p>"
+        return text.encode("utf-8")
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def allowed(self):
+        return self.headers.get("Host")==f"127.0.0.1:{self.server.server_port}" and self.headers.get("Origin",f"http://127.0.0.1:{self.server.server_port}")==f"http://127.0.0.1:{self.server.server_port}"
+    def send_bytes(self,b,typ,status=200,download=None):
+        self.send_response(status);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(b)));self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","no-referrer");self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'")
+        if download:self.send_header("Content-Disposition",f'attachment; filename="{download}"')
+        try:self.end_headers();self.wfile.write(b)
+        except (BrokenPipeError,ConnectionResetError):pass
+    def reply(self,x,status=200):self.send_bytes(json.dumps(x,ensure_ascii=False,allow_nan=False).encode(),"application/json; charset=utf-8",status)
+    def do_GET(self):
+        try:
+            if not self.allowed():raise PermissionError("Local service only")
+            p=urlparse(self.path).path
+            if p=="/":
+                self.send_bytes((WEB/"index.html").read_text(encoding="utf-8").replace("__ARUS_TOKEN__",TOKEN).encode(),"text/html; charset=utf-8");return
+            if p=="/api/health":
+                self.reply({"suite":"arus","id":getattr(self.server,"instance_id","test")});return
+            if p=="/api/state":
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                self.reply(self.server.app.snapshot());return
+            if p.startswith(("/api/bundle","/api/cad/file/","/api/report","/api/study/archive","/api/study/field")):
+                expected=self.headers.get("X-Arus-Revision")
+                if expected and expected!=self.server.app.revision():return self.reply({"error":"Project changed in another module. Refresh first."},409)
+            if p=="/api/bundle":
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                self.server.app.guard_idle();
+                if self.server.app.cad_ref is not None and self.server.app.cad_meta().get("preview_only"):raise ValueError("Export imported geometry through STL/STEP, not case ZIP.")
+                self.send_bytes(export_bundle(self.server.app.project.case),"application/zip",download="Arus-Case-Bundle.zip");return
+            if p.startswith("/api/cad/file/"):
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                name=p.rsplit("/",1)[-1];self.send_bytes(self.server.app.cad_download(name),"application/octet-stream",download=name);return
+            if p=="/api/study/field":
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                index=int(parse_qs(urlparse(self.path).query).get("grid",["0"])[0])
+                with self.server.app.lock:self.send_bytes(self.server.app.study_field(index),"application/octet-stream",download=f"Arus-grid-{index}-fields.vtkhdf")
+                return
+            if p=="/api/study/archive":
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                with self.server.app.lock:self.send_bytes(self.server.app.study_archive(),"application/zip",download="Arus-CAD-study.zip")
+                return
+            if p=="/api/report":
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                self.send_bytes(self.server.app.report(),"text/html; charset=utf-8",download="Arus-CFD-Report.html");return
+            path=(WEB/p.lstrip("/")).resolve()
+            if not path.is_relative_to(WEB) or not path.is_file():self.reply({"error":"Not found"},404);return
+            typ=mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+            if path.suffix.lower() in (".js",".css",".html"):typ+="; charset=utf-8"
+            self.send_bytes(path.read_bytes(),typ)
+        except PermissionError as e:self.reply({"error":str(e)},403)
+        except Exception as e:self.reply({"error":str(e)},400)
+    def do_POST(self):
+        try:
+            if not self.allowed() or self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+            n=int(self.headers.get("Content-Length","0"))
+            if not 0<n<=MAX_BODY:raise ValueError("Request too large or empty")
+            d=json.loads(self.rfile.read(n));p=urlparse(self.path).path;a=self.server.app
+            if p=="/api/launch":
+                module=d.get("module");url=module_url(self.server.server_port,module)
+                native=bool(getattr(self.server,"native_windows",False) and native_open(self.server.server_port,module,a.root))
+                return self.reply({"url":url,"native":native})
+            with a.lock:
+                expected=self.headers.get("X-Arus-Revision")
+                if expected and expected!=a.revision():return self.reply({"error":"Project changed in another module. Refresh current state before saving."},409)
+                return self.dispatch(d,p,a)
+        except PermissionError as e:self.reply({"error":str(e)},403)
+        except Exception as e:self.reply({"error":str(e)},400)
+    def dispatch(self,d,p,a):
+            if p=="/api/project":a.change_project(d)
+            elif p=="/api/settings":
+                if d.get("language") in ("id","en"):a.project.language=d["language"]
+                if d.get("quality") in ("low","medium","high"):a.project.quality=d["quality"]
+                a.project.persist()
+            elif p=="/api/solver":return self.reply({"info":a.set_exe(d["path"])})
+            elif p=="/api/edit":return self.reply({"revision":a.edit(d)})
+            elif p=="/api/run":a.start(d["kind"],int(d.get("threads",2)))
+            elif p=="/api/stop":a.stop()
+            elif p=="/api/sketch":a.save_sketch(d)
+            elif p=="/api/flow/catalog":return self.reply(catalogue(a.exe))
+            elif p=="/api/flow/material":return self.reply(material_at(a.exe,d.get("name"),flow_number(d,"temperature",10,5000,293.15),flow_number(d,"pressure",1,1e9,101325)))
+            elif p=="/api/faces":a.save_face_map(d)
+            elif p=="/api/cad/edges":return self.reply({"edges":a.cad_edges()})
+            elif p=="/api/cad/history":return self.reply({"revisions":a.cad_history()})
+            elif p=="/api/cad/select":a.select_cad_revision(d["revision"])
+            elif p=="/api/cad":a.cad_start(d["kind"],d.get("parameters",{}))
+            elif p=="/api/cad/view":
+                if a.cad_ref is None:raise ValueError("No CAD selected")
+                return self.reply(surface_preview(a.cad_ref,d.get("solid","fluid")))
+            elif p=="/api/history":
+                with a.lock:a.restore(d["id"])
+            elif p=="/api/view":return self.reply(a.view(d))
+            elif p=="/api/post/probe":return self.reply(a.sample(d))
+            elif p=="/api/mesh/histogram":return self.reply(a.mesh_hist(d))
+            elif p=="/api/study/start":a.start_study(d)
+            elif p=="/api/study/cad":a.start_cad_study(d)
+            elif p=="/api/study/stop":a.stop_study()
+            else:return self.reply({"error":"Not found"},404)
+            self.reply({"ok":True})
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--solver");p.add_argument("--data",default=str(ROOT/"projects"));p.add_argument("--port",type=int,default=0);p.add_argument("--module",choices=MODULES,default="workbench");p.add_argument("--no-browser",action="store_true");a=p.parse_args()
+    lock=SuiteLock(a.data)
+    try:
+        if not lock.owned:
+            port=lock.existing();url=module_url(port,a.module);print("Arus shared engine: "+url,flush=True)
+            if not a.no_browser and not native_open(port,a.module,a.data):webbrowser.open_new(url)
+            return
+        srv=ThreadingHTTPServer(("127.0.0.1",a.port),Handler);srv.instance_id=secrets.token_hex(16);srv.native_windows=not a.no_browser and os.name=="nt"
+        srv.app=Workbench(a.data,a.solver);lock.publish(srv.server_port,srv.instance_id)
+        url=module_url(srv.server_port,a.module);print(NAMES[a.module]+": "+url,flush=True)
+        if not a.no_browser and not native_open(srv.server_port,a.module,a.data):webbrowser.open_new(url)
+        try:srv.serve_forever()
+        except KeyboardInterrupt:srv.app.stop()
+        finally:srv.server_close()
+    finally:lock.close()
+if __name__=="__main__":main()

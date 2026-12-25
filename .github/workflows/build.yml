@@ -1,0 +1,110 @@
+name: Arus Suite build and verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arus-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 'requirements*.txt'
+      - name: Install tested runtime and optional CAD dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libglu1-mesa libgl1
+          python -m pip install numpy==2.3.5 vtk==9.3.1 h5py==3.16.0 tomlkit==0.15.3 cadquery==2.7.0 gmsh==5.0.0
+      - name: Get pinned original solver and verify SHA256
+        shell: bash
+        run: |
+          mkdir -p .tools
+          curl --fail --location --retry 2 https://github.com/chiefenne/Foehncraft/releases/download/v2.3.0/foehncraft-2.3.0-linux-x86_64.tar.gz -o .tools/foehn.tar.gz
+          echo "0484700d0e289d370c9b11e977982cc7141cfec96542d26c9a54361d4f9c27fa  .tools/foehn.tar.gz" | sha256sum -c -
+          tar -xzf .tools/foehn.tar.gz -C .tools
+          echo "FOEHNCRAFT_EXE=$PWD/.tools/foehncraft-2.3.0-linux-x86_64/foehn" >> "$GITHUB_ENV"
+      - name: Run numerical and application regression tests
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          mkdir -p build
+          "$FOEHNCRAFT_EXE" info
+          set -o pipefail
+          python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee build/test-linux.log
+      - name: Package source distribution
+        run: python ci/package.py dist/Arus-Suite-Linux-source.zip
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Arus-Suite-Linux-source
+          path: dist/*.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Linux-test-log
+          path: build/test-linux.log
+          retention-days: 7
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 'requirements.txt'
+      - name: Install core runtime (CAD is optional)
+        run: python -m pip install numpy==2.3.5 vtk==9.3.1 h5py==3.16.0 tomlkit==0.15.3
+      - name: Get pinned original solver and verify SHA256
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .tools | Out-Null
+          Invoke-WebRequest -Uri 'https://github.com/chiefenne/Foehncraft/releases/download/v2.3.0/foehncraft-2.3.0-windows-x86_64.zip' -OutFile '.tools/foehn.zip'
+          if ((Get-FileHash '.tools/foehn.zip' -Algorithm SHA256).Hash.ToLower() -ne 'c7965ee7cb7600e5abe35386cf440a107f43ff93b3a4efa9902d05def4b8fbf7') { throw 'Solver checksum mismatch' }
+          Expand-Archive '.tools/foehn.zip' '.tools/native' -Force
+          $solver = Get-ChildItem '.tools/native' -Recurse -File -Filter 'foehn.exe' | Select-Object -First 1
+          if (-not $solver) { throw 'Official solver executable missing' }
+          "FOEHNCRAFT_EXE=$($solver.FullName)" >> $env:GITHUB_ENV
+      - name: Windows numerical and core application verification
+        shell: pwsh
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          PYTHONUTF8: '1'
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          & $env:FOEHNCRAFT_EXE info
+          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification')) {
+            python "tests/$test.py" 2>&1 | Tee-Object -FilePath build/test-windows.log -Append
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Build source-based Windows distribution including launchers
+        run: python ci/package.py dist/Arus-Suite-Windows-source.zip
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Arus-Suite-Windows-source
+          path: dist/*.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-test-log
+          path: build/test-windows.log
+          retention-days: 7

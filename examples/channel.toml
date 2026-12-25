@@ -1,0 +1,31 @@
+# Generic laminar 3D rectangular channel; demonstration only.
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 3
+upper = [2.0, 0.5, 0.5]
+cells = [24, 8, 8]
+[fluid]
+density = 1.2
+viscosity = 0.001
+[boundary.xmin]
+type = "velocity-inlet"
+normal_velocity = 0.1
+[boundary.xmax]
+type = "static-pressure-outlet"
+pressure = 0.0
+[boundary.ymin]
+type = "wall"
+[boundary.ymax]
+type = "wall"
+[boundary.zmin]
+type = "wall"
+[boundary.zmax]
+type = "wall"
+[solver]
+algorithm = "simplec"
+tolerance = 1e-5
+max_iterations = 1500
+[solver.momentum]
+scheme = "upwind"
+relaxation = 0.7

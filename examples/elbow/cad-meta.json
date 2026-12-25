@@ -1,0 +1,41 @@
+{
+  "parameters": {
+    "shape": "elbow",
+    "diameter": 100.0,
+    "radius": 150.0,
+    "inlet_length": 300.0,
+    "outlet_length": 300.0,
+    "wall": 5.0
+  },
+  "caps_mm": {
+    "inlet": [
+      0,
+      0
+    ],
+    "outlet": [
+      1,
+      450.0
+    ]
+  },
+  "volume_m3": 0.0065629398055889465,
+  "analytical_volume_m3": 0.006562939805588946,
+  "bounds_m": [
+    0.0,
+    0.5000000001,
+    -0.05000000010000003,
+    0.45,
+    -0.050000000100000004,
+    0.050000000100000004
+  ],
+  "cad_valid": true,
+  "cad_units": "mm",
+  "mesh_units": "m",
+  "wall_available": true,
+  "mesh_cells": 7056,
+  "mesh_size_mm": 17.0,
+  "boundaries": {
+    "inlet": 1,
+    "outlet": 1,
+    "wall": 3
+  }
+}
