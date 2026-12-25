@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import tomlkit
 
-VERSION="0.8.0-alpha"
+VERSION="0.8.5-alpha"
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT_SCHEMA=1
 
@@ -172,20 +172,23 @@ class Solver:
         cmd=self.command(kind,path,out,threads)
         return subprocess.run(cmd,cwd=Path(path).resolve().parent,capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=timeout)
 
-def residuals(folder):
+def residuals(folder,limit=None):
     import csv
+    from collections import deque
     p=Path(folder)/"residuals.csv"
     if not p.is_file():p=Path(folder)/"history.csv"
     if not p.is_file():return []
-    with p.open(encoding="utf-8",errors="replace") as f:
-        rows=list(csv.DictReader(l for l in f if l.strip() and not l.startswith("#")))
-    out=[]
-    for row in rows:
-        if not all(k in row for k in ("momentum_x","continuity")) or not ("iteration" in row or "step" in row):continue
-        try:
-            r={k:float(v) for k,v in row.items() if v not in (None,"") and k is not None};r.setdefault("iteration",r.get("step",0));out.append({k:v for k,v in r.items() if math.isfinite(v)})
-        except (TypeError,ValueError):continue
-    return out
+    # Stream native rows. GUI bounds retained memory rather than materializing full history.
+    out=deque(maxlen=limit) if limit is not None else []
+    try:
+        with p.open(encoding="utf-8",errors="replace") as f:
+            for row in csv.DictReader(l for l in f if l.strip() and not l.startswith("#")):
+                if not all(k in row for k in ("momentum_x","continuity")) or not ("iteration" in row or "step" in row):continue
+                try:
+                    r={k:float(v) for k,v in row.items() if v not in (None,"") and k is not None};r.setdefault("iteration",r.get("step",0));out.append({k:v for k,v in r.items() if math.isfinite(v)})
+                except (TypeError,ValueError):continue
+    except (OSError,csv.Error):pass
+    return list(out)
 
 def read_summary(folder):
     path=Path(folder)/"result.json"

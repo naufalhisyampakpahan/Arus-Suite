@@ -19,6 +19,7 @@ from .cht import native_zones,apply_cht,interfaces as cht_interfaces
 from .porous import apply_porous
 from .rotation import apply_mrf
 from .dispersed import apply_dispersed,two_fluid_summary
+from .parameter_study import available as parameter_options,parameter_plan,row as parameter_row
 from .flow_config import catalogue,material_at,apply_config,number as flow_number
 
 TOKEN=secrets.token_urlsafe(24)
@@ -520,10 +521,10 @@ class Workbench:
     def snapshot(self):
         with self.lock:
             c=Case(self.project.case);d=c.doc.unwrap()
-            rr=residuals(self.out)[-2500:] if self.out and self.out.exists() else []
+            rr=residuals(self.out,2500) if self.out and self.out.exists() else []
             try:post=self.post_series();timeline=post.frames if post else []
             except (OSError,ValueError,KeyError):timeline=[]
-            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"multizone_meta":self.multizone_meta(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
+            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"multizone_meta":self.multizone_meta(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"parameter_options":parameter_options(c),"files":self.out.name if self.out else None}
     def study_snapshot(self):
         root=self.project.folder/"studies"
         for p in sorted(root.glob("*/study.json"),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -533,6 +534,9 @@ class Workbench:
                 if m["status"]=="running" and self.study_task!=p.parent:m["status"]="interrupted"
                 if m.get("kind")=="cad":
                     if not self.cad_ref or m.get("source_mesh_hash")!=self.mesh_digest() or not (self.cad_ref/"fluid.step").is_file() or m.get("geometry_hash")!=sha_file(self.cad_ref/"fluid.step"):continue
+                    m["result"]=json.loads((p.parent/"comparison.json").read_text(encoding="utf-8")) if m["status"]=="done" else None
+                elif m.get("kind")=="parameter":
+                    if m.get("source_mesh_hash")!=self.mesh_digest():continue
                     m["result"]=json.loads((p.parent/"comparison.json").read_text(encoding="utf-8")) if m["status"]=="done" else None
                 else:m["result"]=read_study(p.parent,m) if m["status"]=="done" else None
                 return m
@@ -583,6 +587,56 @@ class Workbench:
             except Exception as e:m.update(status="cancelled" if self.study_cancel else "error",message=str(e))
             finally:
                 with self.lock:atomic_write(out/"study.json",json.dumps(m));self.study_process=None;self.study_task=None
+        threading.Thread(target=work,daemon=True).start()
+    def start_parameter_study(self,d):
+        self.guard_idle()
+        if not self.exe:raise ValueError("Select FoehnCraft first")
+        case=self.project.case;validate_case(case,self.project.folder)
+        plan=parameter_plan(Case(case),d);threads=d.get("threads",2)
+        if type(threads) is not int or not 1<=threads<=max(1,os.cpu_count() or 2):raise ValueError("Invalid CPU thread count")
+        baseline_hash=self.case_digest();mesh_hash=self.mesh_digest()
+        out=self.project.folder/"studies"/("parameter-"+uuid.uuid4().hex[:10]);out.mkdir(parents=True)
+        m={"id":out.name,"kind":"parameter","case_hash":baseline_hash,"source_mesh_hash":mesh_hash,"status":"running","plan":plan,"message":"Preparing native parameter study","estimate_mb":None,"completed":[]}
+        atomic_write(out/"original-case.toml",case.read_text(encoding="utf-8-sig"))
+        (out/"source-case.zip").write_bytes(export_bundle(case))
+        self.study_task=out;self.study_cancel=False;atomic_write(out/"study.json",json.dumps(m))
+        def publish(**updates):
+            m.update(updates);atomic_write(out/"study.json",json.dumps(m))
+        def invoke(cmd,log):
+            with self.lock:
+                if self.study_cancel:raise RuntimeError("Cancelled")
+                kw={"creationflags":subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW} if os.name=="nt" else {"start_new_session":True}
+                proc=subprocess.Popen(cmd,cwd=case.parent,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace",**kw);self.study_process=proc
+            with proc.stdout,log.open("w",encoding="utf-8") as f:
+                for line in proc.stdout:f.write(line)
+                code=proc.wait()
+            if self.study_cancel:raise RuntimeError("Cancelled")
+            return code
+        def work():
+            rows=[]
+            try:
+                for i,value in enumerate(plan["values"],1):
+                    if self.case_digest()!=baseline_hash or self.mesh_digest()!=mesh_hash:raise ValueError("Active input or mesh changed; study not comparable")
+                    stage=out/f"point-{i}";stage.mkdir();override=f"{plan['parameter']}={value:.17g}"
+                    cmd=[str(self.exe),"flow",str(case),"--threads",str(threads),"--set",override]
+                    publish(message=f"Point {i}/{len(plan['values'])}: native precheck")
+                    if invoke(cmd+["--check"],stage/"check.log"):raise ValueError("Native precheck failed; inspect point check log")
+                    text=(stage/"check.log").read_text(encoding="utf-8");mem=ram_estimate(text);avail=available_mb()
+                    if mem is None or (avail and mem>avail*.7):raise ValueError("Native memory estimate unavailable or above 70% of free RAM")
+                    if shutil.disk_usage(stage).free<100*1024**2:raise ValueError("Insufficient free disk")
+                    publish(message=f"Point {i}/{len(plan['values'])}: solving {override}",estimate_mb=mem)
+                    tic=time.perf_counter();code=invoke(cmd+["--out",str(stage),"--no-vtkhdf"],stage/"solve.log");secs=time.perf_counter()-tic
+                    result=read_summary(stage)
+                    if not result.get("solves"):raise ValueError("Native result missing; inspect point solve log")
+                    row=parameter_row(result,value,secs,mem);rows.append(row)
+                    publish(completed=rows)
+                    if code or not row["converged"]:raise ValueError("Native point did not converge; partial results retained, not a valid comparison")
+                    if len(rows)>1 and row["mesh_hash"]!=rows[0]["mesh_hash"]:raise ValueError("Mesh changed between parameter points")
+                atomic_write(out/"comparison.json",json.dumps({"rows":rows,"parameter":plan,"same_mesh":True},indent=2,allow_nan=False))
+                publish(status="done",message="All native parameter points converged; same mesh")
+            except Exception as e:publish(status="cancelled" if self.study_cancel else "error",message=str(e))
+            finally:
+                with self.lock:self.study_process=None;self.study_task=None
         threading.Thread(target=work,daemon=True).start()
     def start_cad_study(self,d):
         self.guard_idle()
@@ -656,12 +710,17 @@ class Workbench:
     def study_archive(self):
         import io,zipfile
         m=self.study_snapshot()
-        if not m or m.get("kind")!="cad" or m["status"]!="done":raise ValueError("Complete the current CAD study first")
+        if not m or m.get("kind") not in ("cad","parameter") or m["status"]!="done":raise ValueError("Complete the current CAD or parameter study first")
         root=(self.project.folder/"studies"/safe_name(m["id"])).resolve()
         if not root.is_relative_to(self.project.folder.resolve()):raise ValueError("Invalid study folder")
-        names=["study.json","comparison.json","original-case.toml","fluid.step","cad-meta.json"]
-        for i in range(1,4):
-            names += [f"grid-{i}/{name}" for name in ("case.toml","fluid.msh","cad-meta.json","mesh-input.json","mesh/mesh_report.json","flow/result.json","flow/flow.md","flow/case.resolved.toml")]
+        if m.get("kind")=="parameter":
+            names=["study.json","comparison.json","original-case.toml","source-case.zip"]
+            for i in range(1,len(m["plan"]["values"])+1):
+                names += [f"point-{i}/{name}" for name in ("check.log","solve.log","result.json","flow.md","case.resolved.toml","boundaries.csv")]
+        else:
+            names=["study.json","comparison.json","original-case.toml","fluid.step","cad-meta.json"]
+            for i in range(1,4):
+                names += [f"grid-{i}/{name}" for name in ("case.toml","fluid.msh","cad-meta.json","mesh-input.json","mesh/mesh_report.json","flow/result.json","flow/flow.md","flow/case.resolved.toml")]
         files=[root/n for n in names if (root/n).is_file()]
         if any(not f.resolve().is_relative_to(root) for f in files):raise ValueError("Study contains an external file")
         if sum(f.stat().st_size for f in files)>60*1024**2:raise ValueError("Study bundle exceeds 60 MB; use local study folders")
@@ -956,6 +1015,7 @@ class Handler(BaseHTTPRequestHandler):
             elif p=="/api/mesh/histogram":return self.reply(a.mesh_hist(d))
             elif p=="/api/study/start":a.start_study(d)
             elif p=="/api/study/cad":a.start_cad_study(d)
+            elif p=="/api/study/parameter":a.start_parameter_study(d)
             elif p=="/api/study/stop":a.stop_study()
             else:return self.reply({"error":"Not found"},404)
             self.reply({"ok":True})

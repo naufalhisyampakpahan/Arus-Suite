@@ -1,4 +1,4 @@
-ARUS SUITE 0.8.0 ALPHA — MULAI DI SINI
+ARUS SUITE 0.8.5 ALPHA — MULAI DI SINI
 
 Pakai Windows yang sudah diperiksa dan bersih.
 1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
@@ -214,3 +214,12 @@ ARUS CAD MULTIZONA 0.8.0
 - CHT: pengaturan toleransi energi, iterasi linear dan sweep tersedia.
   Laporan memperingatkan neraca energi relatif lebih dari 1%.
   Konvergensi residual saja bukan jaminan akurasi.
+
+
+ARUS STUDI PARAMETER 0.8.5
+- Workbench → STUDI PARAMETER. Pilih nilai satu parameter numerik
+  steady, masukkan 2–5 titik (pisahkan koma, gunakan titik desimal).
+  Mesh dan input aktif tidak berubah. Precheck dan solusi asli per titik.
+- Hasil delta p, laju massa, iterasi, estimasi RAM dan waktu; CSV dan
+  ZIP studi memuat sumber serta log/result asli. Studi berhenti bila
+  solver tidak konvergen. Tanpa VTKHDF besar untuk menghemat disk.

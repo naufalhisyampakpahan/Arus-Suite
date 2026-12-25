@@ -1,0 +1,12 @@
+Arus Suite 0.8.5-alpha | original FoehnCraft 2.3.0
+Native one-factor study, 1536-cell channel, same mesh across all rows.
+Inlet v (m/s)    native dP (Pa)          outlet mass (kg/s)
+0.05             0.013264625674950424  0.015000000386125112
+0.10             0.0300952859597161    0.030000000484049535
+0.15             0.04968291956675836   0.045000002099007716
+22.8 MB native estimated RAM on each point, not full process memory.
+Original case byte-for-byte unchanged; actual native overrides and raw
+results in isolated study directory, identical native mesh hashes.
+Reproducible study ZIP includes source-case ZIP and three native results.
+Bounded residual history retains exact last 2500 rows from 20,000-row test.
+Chromium: parameter input, native runs, result chart/table, CSV/ZIP PASS.

@@ -1,6 +1,13 @@
-# Arus Suite 0.8.0-alpha — local CFD workbench
+# Arus Suite 0.8.5-alpha — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Engineering parameter studies and bounded monitoring (0.8.5)
+
+- Workbench/Report → Parameter Study. Eligible steady single-phase numeric inputs: explicitly set density/viscosity, normal inlet velocity, mass-flow inlet or static outlet pressure. Run 2–5 distinct values sequentially on the same native mesh with genuine `--set` override; no change to active case, mesh, result or history. Fixed analytic references, advanced/transient cases and non-numeric expressions are not silently changed.
+- Native precheck for each point, RAM estimate ≤70% available, free storage >100 MB. No large VTKHDF files in parameter studies. Compare native inlet-outlet mean pressure difference (only when single inlet/outlet), mass imbalance, iteration count, elapsed runtime and estimated RAM; show data points and export CSV, reproducible source ZIP, native point logs/results. Failed convergence/mesh change stops the comparison with partial results retained.
+- Tested 1536-cell channel: velocity 0.05/0.10/0.15 m/s → Δp 0.01326463/0.03009529/0.04968292 Pa with identical native mesh hash; outlet mass flows 0.015/0.030/0.045 kg/s respectively. Native memory estimate 22.8 MB for each solve, not total application memory. This is a parameter study, not a mesh-independence or physical validation.
+- Monitor streams residual CSV into a bounded 2500-row history; a 20,000-row test verifies exact newest 2500 retained. Study output is excluded from ordinary project export to avoid recursively packaging or duplicating data. Separate ZIP remains available.
 
 ## Conformal multi-zone STEP import (0.8.0)
 

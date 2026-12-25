@@ -67,7 +67,7 @@ def export_bundle(case):
         for p in root.rglob("*"):
             if not p.is_file() or p.is_symlink() or p.suffix.lower() not in SUFFIX:continue
             rel=p.relative_to(root)
-            if any(x.startswith(".") or x in ("runs","geometry","flow-result","mesh-check","build") for x in rel.parts):continue
+            if any(x.startswith(".") or x in ("runs","geometry","flow-result","mesh-check","build","studies") for x in rel.parts):continue
             if rel.name in ("project.arus.json","cad-selection.json","manifest.arus.json","cad-input.json","mesh-input.json"):continue
             if not p.resolve().is_relative_to(root):continue
             size+=p.stat().st_size;count+=1
