@@ -17,6 +17,7 @@ from .suite import MODULES,NAMES,module_url,native_open,SuiteLock
 from .multiphase import vof_summary
 from .cht import native_zones,apply_cht,interfaces as cht_interfaces
 from .porous import apply_porous
+from .rotation import apply_mrf
 from .flow_config import catalogue,material_at,apply_config,number as flow_number
 
 TOKEN=secrets.token_urlsafe(24)
@@ -42,7 +43,7 @@ def available_mb():
 
 def validate_case(path,folder):
     c=Case(path)
-    if not c.value("mesh","file",default=None) and not c.value("mesh","generate",default=None) and not c.value("mesh","block",default=None):raise ValueError("Case needs a mesh file or generated mesh")
+    if not c.value("mesh","file",default=None) and not c.value("mesh","generate",default=None) and not c.value("mesh","block",default=None) and not c.value("mesh","annulus",default=None):raise ValueError("Case needs a mesh file or generated mesh")
     mesh_file=c.value("mesh","file",default=None)
     if mesh_file and not (Path(path).parent/mesh_file).is_file():raise ValueError(f"File mesh tidak ditemukan / Mesh file not found: {mesh_file}. Sertakan file tersebut bersama TOML / Include it with the TOML.")
     # Known file-bearing keys are constrained to the imported project's directory.
@@ -338,7 +339,7 @@ class Workbench:
                 key=safe_name(d["id"]);self.project=Project.open(self.root/key/"project.arus.json")
             elif action=="new":
                 key="project-"+uuid.uuid4().hex[:10];template=d.get("template","channel")
-                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel","porous-channel"):raise ValueError("Unknown template")
+                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel","porous-channel","mrf-couette"):raise ValueError("Unknown template")
                 if template=="elbow":
                     folder=self.root/key;cad=folder/"geometry"/"elbow-example"
                     shutil.copytree(ROOT/"examples/elbow",cad)
@@ -433,6 +434,8 @@ class Workbench:
                     table[name]=item
                 c.doc["boundary"]=table
                 c.doc["solver"]={"algorithm":"simple","tolerance":1e-5,"max_iterations":1000,"momentum":{"scheme":"upwind","relaxation":0.6},"pressure":{"relaxation":0.3}}
+            elif action in ("mrf_set","mrf_remove"):
+                apply_mrf(c,d,self.zone_catalog())
             elif action in ("porous_set","porous_remove"):
                 apply_porous(c,d,self.zone_catalog())
             elif action in ("cht_zone","cht_set","cht_remove"):
@@ -785,6 +788,7 @@ class Workbench:
             if transport_ledger:text+="<h2>Native species and elemental balance</h2><pre>"+html.escape(json.dumps(transport_ledger,indent=2))+"</pre>"
             if cht_interfaces(a):text+="<h2>Native conjugate heat transfer interfaces</h2><pre>"+html.escape(json.dumps(cht_interfaces(a),indent=2))+"</pre>"
             if porous:text+="<h2>Native porous regions and boundary pressures (Pa)</h2><pre>"+html.escape(json.dumps({"regions":porous,"boundaries":a.get("boundaries",[])},indent=2))+"</pre>"
+            if a.get("rotors"):text+="<h2>Native rotating-frame results (MRF)</h2><pre>"+html.escape(json.dumps(a["rotors"],indent=2))+"</pre>"
             if a.get("errors"):text+="<h2>Native analytic verification</h2><pre>"+html.escape(json.dumps(a["errors"],indent=2))+"</pre>"
             if a.get("reference"):text+="<h2>Native reference comparison</h2><pre>"+html.escape(json.dumps({k:v for k,v in a["reference"].items() if k not in ("u","v")},indent=2))+"</pre>"
             if a.get("balance",{}).get("first_law"):text+="<h2>First-law energy balance (solver output)</h2><pre>"+html.escape(json.dumps(a["balance"]["first_law"],indent=2))+"</pre>"

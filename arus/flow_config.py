@@ -51,6 +51,9 @@ def choice(data,key,allowed):
     return v
 def apply_config(c:Case,d,exe):
     action=d["action"];doc=c.doc
+    if doc.get("mrf"):
+        if (action=="energy" and d.get("enabled")) or (action=="time" and d.get("transient")) or (action=="numerics" and d.get("turbulence")!="laminar") or action in ("vof_set","species_set","scalar_set","buoyancy"):raise ValueError("Graphical steady MRF supports single-phase laminar flow; advanced models use TOML")
+        if action=="boundary_type" and d.get("boundary") in {w for r in doc["mrf"] for w in r.get("walls",[])}:raise ValueError("Rotor wall motion preserved; remove MRF first or edit TOML")
     if doc.get("regions") and any(r.get("kind")=="porous" for r in doc["regions"].values()):
         if (action=="energy" and d.get("enabled")) or (action=="numerics" and d.get("turbulence")!="laminar") or action in ("vof_set","species_set","scalar_set","buoyancy"):raise ValueError("Disable graphical porous model before enabling other physics; advanced combinations use TOML")
     if doc.get("regions") and any(r.get("kind")=="solid" for r in doc["regions"].values()):

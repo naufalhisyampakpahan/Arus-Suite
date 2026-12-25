@@ -1,0 +1,14 @@
+Arus Suite 0.7.3-alpha | original FoehnCraft 2.3.0
+Taylor–Couette: 576 cells, rotor 288 and stator 288,
+r_inner 0.04 m, r_outer 0.08 m, physical inner wall 8 rad/s,
+rho=1 kg/m3, mu=0.0005 Pa s.
+MRF +8 rad/s: relative velocity L2=0.00820877863033221,
+torque=-1.0413601525319237e-6 N m, power=8.33088122025539e-6 W,
+relative angular momentum imbalance 0.025471430753386176.
+MRF -8 rad/s, unchanged wall: relative L2=0.007411139316314532,
+torque=1.0379213343335029e-6 N m, power=-8.303370674668023e-6 W,
+angular momentum relative -0.029086875752720148.
+Native LIM001 partial validation for bladed rotors is preserved. No
+claim of pump/impeller performance or sliding mesh validation.
+Explicit moving wall expressions tested in native solver. Chromium
+zone view, rotor configuration, solve, absolute velocity and CSV PASS.

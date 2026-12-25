@@ -1,4 +1,4 @@
-ARUS SUITE 0.7.2 ALPHA — MULAI DI SINI
+ARUS SUITE 0.7.3 ALPHA — MULAI DI SINI
 
 Pakai Windows yang sudah diperiksa dan bersih.
 1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
@@ -181,3 +181,13 @@ ARUS FLOW POROUS 0.7.2
   tabel massa dan CSV native pada laporan.
 - Demo 400 sel: 24 Pa (manual) dan 234,375 Pa (Ergun) cocok
   dengan persamaan analitik untuk kondisi kecepatan seragam.
+
+
+ARUS FLOW MRF 0.7.3
+- Pratinjau mesh rotor/stator, buka Flow → MRF. Pilih zona rotor,
+  sumbu/titik, kecepatan rad/s atau rpm. Kecepatan kerangka berbeda
+  dari gerak dinding fisik. Centang pilihan gerak dinding hanya jika
+  dinding tersebut memang harus mengikuti kecepatan putaran.
+- Contoh Taylor–Couette: 576 sel, analitik; tampilan kecepatan aktual,
+  torsi dan daya native di Laporan. Ini steady frozen rotor, tidak
+  ada animasi perputaran mesh atau validasi impeller berbilah penuh.

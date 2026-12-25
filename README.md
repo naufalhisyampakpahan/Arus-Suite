@@ -1,6 +1,12 @@
-# Arus Suite 0.7.2-alpha — local CFD workbench
+# Arus Suite 0.7.3-alpha — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Native steady moving reference frame (0.7.3)
+
+- Flow → MRF after previewing native rotor/stator zones. Select a rotor, axis and point, frame speed rpm or rad/s, optional torque wall groups. Physical wall speed is independent of frame rotation; an explicit switch applies absolute wall velocity ω × (r − origin) to selected walls. Otherwise old wall motion is conserved, including when MRF is removed. Fixed analytic cases refuse wall-motion edits unless the user updates the reference via TOML.
+- MRF solves absolute velocity in a steady frozen-rotor approximation. It does not physically move mesh or animate rotating machinery. Native torque, shaft power, wall work and angular momentum imbalance, plus rotor CSV. Native annulus mesh example and real zone colors; imported multizone machinery remains supported via native mesh preview and boundary assignment, not automatic blade geometry generation.
+- Independently configured native Taylor–Couette verification adapted conceptually from FoehnCraft's documented [MRF benchmark](https://github.com/chiefenne/Foehncraft/blob/v2.3.0/examples/cases/flow/taylor_couette_mrf.toml): 576 cells, inner 0.04 m, outer 0.08 m, physical inner wall 8 rad/s, μ=0.0005 Pa s. Relative velocity L2 0.00820878 with +8 rad/s frame and 0.00741114 with −8 rad/s frame; physical wall remains unchanged. Angular momentum relative imbalance roughly 2.55% and −2.91%, respectively; not exact. Native LIM001 explicitly grades bladed-rotor reference validation as partial: no claim of pump/impeller performance prediction or sliding mesh validation.
 
 ## Native porous media and packed beds (0.7.2)
 
