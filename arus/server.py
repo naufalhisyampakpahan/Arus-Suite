@@ -980,18 +980,23 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length","0"))
             if not 0<n<=MAX_BODY:raise ValueError("Request too large or empty")
             d=json.loads(self.rfile.read(n));p=urlparse(self.path).path;a=self.server.app
+            if getattr(self.server,"closing",False):return self.reply({"error":"Arus engine is stopping."},409)
             if p=="/api/launch":
                 module=d.get("module");url=module_url(self.server.server_port,module)
                 native=bool(getattr(self.server,"native_windows",False) and native_open(self.server.server_port,module,a.root))
                 return self.reply({"url":url,"native":native})
             with a.lock:
+                if getattr(self.server,"closing",False):return self.reply({"error":"Arus engine is stopping."},409)
                 expected=self.headers.get("X-Arus-Revision")
                 if expected and expected!=a.revision():return self.reply({"error":"Project changed in another module. Refresh current state before saving."},409)
                 return self.dispatch(d,p,a)
         except PermissionError as e:self.reply({"error":str(e)},403)
         except Exception as e:self.reply({"error":str(e)},400)
     def dispatch(self,d,p,a):
-            if p=="/api/project":a.change_project(d)
+            if p=="/api/shutdown":
+                a.guard_idle();self.server.closing=True
+                self.reply({"ok":True});threading.Thread(target=self.server.shutdown,daemon=True).start();return
+            elif p=="/api/project":a.change_project(d)
             elif p=="/api/settings":
                 if d.get("language") in ("id","en"):a.project.language=d["language"]
                 if d.get("quality") in ("low","medium","high"):a.project.quality=d["quality"]

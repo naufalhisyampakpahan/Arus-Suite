@@ -1,0 +1,77 @@
+"""Install and exercise the compiled Windows GUI launcher and uninstall safely."""
+from pathlib import Path
+import json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
+def main():
+    setup=Path(sys.argv[1]).resolve()
+    assert setup.open("rb").read(2)==b"MZ"
+    with tempfile.TemporaryDirectory(prefix="Arus Setup QA ") as path:
+        base=Path(path);install=base/"Arus App";data=base/"Persistent projects";log=base/"setup.log"
+        shell_env=os.environ.copy()
+        for k in ("PYTHONPATH","PYTHONHOME","FOEHNCRAFT_EXE","ARUS_CAD_PYTHON"):shell_env.pop(k,None)
+        def run(args,timeout=240):
+            return subprocess.run([str(a) for a in args],check=True,timeout=timeout,env=shell_env)
+        try:
+            run([setup,"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR="+str(install),"/TASKS=desktopicon","/LOG="+str(log)])
+        except Exception:
+            if log.exists():print(log.read_text(encoding="utf-8",errors="replace")[-9000:])
+            raise
+        exe=install/"Arus.exe";assert exe.is_file() and exe.open("rb").read(2)==b"MZ"
+        assert (install/"runtime/python.exe").is_file()
+        assert (install/".tools/foehncraft-2.3.0/foehn.exe").is_file()
+        run([install/"runtime/python.exe","-m","arus.preflight"])
+        # Verify shortcut is genuine and points to installed EXE.
+        ps='$p=(New-Object -ComObject WScript.Shell).SpecialFolders.Item("Desktop"); $l=Join-Path $p "Arus Suite.lnk"; if (!(Test-Path $l)) {throw "Desktop shortcut missing"}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut($l); if ($s.TargetPath -ne $env:ARUS_EXPECTED_EXE) {throw "Wrong shortcut target"}; Write-Output $s.TargetPath'
+        shell_env["ARUS_EXPECTED_EXE"]=str(exe);run(["powershell.exe","-NoProfile","-NonInteractive","-Command",ps])
+        process=subprocess.Popen([str(exe),"--wait","--no-browser","--data",str(data)],env=shell_env)
+        try:
+            deadline=time.monotonic()+100
+            while not (data/".suite-instance.json").exists():
+                if process.poll() is not None or time.monotonic()>deadline:raise RuntimeError("Installed launcher failed")
+                time.sleep(.3)
+            instance=json.loads((data/".suite-instance.json").read_text());url=f"http://127.0.0.1:{instance['port']}"
+            op=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            def call(endpoint,body=None,token=None):
+                h={"X-Arus-Token":token,"Content-Type":"application/json"} if token else {}
+                with op.open(urllib.request.Request(url+endpoint,data=json.dumps(body).encode() if body is not None else None,headers=h),timeout=40) as r:return r.read()
+            assert json.loads(call("/api/health"))["id"]==instance["id"]
+            t=re.search(r'<meta\s+name="arus-token"\s+content="([^"]+)"',call("/").decode()).group(1)
+            # Unauthorized shutdown must fail.
+            try:call("/api/shutdown",{})
+            except urllib.error.HTTPError as e:assert e.code==403
+            else:raise AssertionError("Unauthenticated shutdown accepted")
+            snap=json.loads(call("/api/state",token=t))
+            assert Path(snap["solver"]).resolve().is_relative_to(install.resolve())
+            call("/api/project",{"action":"new","template":"plate-exchanger","name":"Installed EXE plate exchanger"},t)
+            call("/api/run",{"kind":"flow","threads":2},t)
+            deadline=time.monotonic()+120
+            while True:
+                snap=json.loads(call("/api/state",token=t))
+                if snap["phase"]=="done":break
+                if snap["phase"] in ("error","failed","cancelled") or time.monotonic()>deadline:raise RuntimeError(str(snap["logs"][-20:]))
+                time.sleep(.4)
+            hx=snap["exchanger_summary"]
+            assert hx["converged"] and abs(hx["duty_w"]-97.0453)<1 and hx["imbalance_fraction"]<.001,hx
+            # Reopen using real launcher; the same shared engine stays alive.
+            run([exe,"--wait","--no-browser","--module","mesh","--data",data])
+            assert json.loads(call("/api/health"))["id"]==instance["id"]
+            run([exe,"--wait","--no-browser","--stop","--data",data])
+            assert process.wait(timeout=30)==0
+            assert not (data/".suite-instance.json").exists()
+            print("PASS: actual compiled setup + EXE + desktop shortcut + native heat exchanger + shared engine + secure shutdown.")
+            # Optional add-on from official wheels is a separately authorized action;
+            # exercise it in the isolated runner, not on the user's device.
+            run([exe,"--wait","--no-browser","--install-cad","--data",data],timeout=360)
+            run([install/"runtime/python.exe","-c","import cadquery,gmsh;gmsh.initialize();gmsh.finalize();print('CAD installed and validated')"])
+            saved=list(data.glob("*/project.arus.json"));assert saved
+            uninstaller=next(install.glob("unins*.exe"));run([uninstaller,"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"],timeout=180)
+            assert all(p.exists() for p in saved),"Uninstall removed project data"
+            assert not exe.exists(),"Uninstaller left Arus.exe"
+            print("PASS: optional CAD installation, uninstall and independent project preservation.")
+        finally:
+            if process.poll() is None:subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],capture_output=True);process.wait(timeout=30)
+            # Logs from the private QA runner only; no user projects or system state.
+            logs=Path(os.environ["LOCALAPPDATA"])/"Arus Suite Data"/"logs"
+            if logs.exists():
+                for p in sorted(logs.glob("arus-*.log")):
+                    print("LAUNCHER LOG",p.name,p.read_text(encoding="utf-8",errors="replace")[-4000:])
+if __name__=="__main__":main()

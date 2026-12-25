@@ -1,0 +1,80 @@
+name: Arus Suite Windows EXE installer
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ci/windows/**'
+      - 'arus/**'
+      - 'examples/**'
+      - 'web/**'
+      - 'requirements*'
+      - 'THIRD_PARTY/**'
+      - '.github/workflows/windows-exe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arus-exe-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download official solver archive and verify SHA256
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .tools | Out-Null
+          Invoke-WebRequest -Uri 'https://github.com/chiefenne/Foehncraft/releases/download/v2.3.0/foehncraft-2.3.0-windows-x86_64.zip' -OutFile '.tools/foehn.zip'
+          if ((Get-FileHash '.tools/foehn.zip' -Algorithm SHA256).Hash.ToLower() -ne 'c7965ee7cb7600e5abe35386cf440a107f43ff93b3a4efa9902d05def4b8fbf7') { throw 'Solver checksum mismatch' }
+      - name: Stage self-contained private Windows runtime
+        shell: pwsh
+        run: python ci/windows/stage.py
+      - name: Compile graphical Arus.exe launcher
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (!(Test-Path $csc)) { throw 'C# Windows compiler missing' }
+          $stage = Join-Path $pwd 'build\windows-app'
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 /r:System.Windows.Forms.dll /r:System.Core.dll "/win32icon:$stage\Arus.ico" "/out:$stage\Arus.exe" 'ci/windows/Launcher.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed' }
+      - name: Compile native Setup EXE
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) { throw 'Preinstalled Inno Setup compiler missing' }
+          & $iscc 'ci/windows/Arus.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup build failed' }
+          $setup = Get-Item 'dist/Arus-Suite-1.0.0-Windows-x64-Setup.exe'
+          $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($setup.Name)" | Set-Content 'dist/SHA256SUMS.txt' -Encoding ascii
+          Write-Host "Setup size: $($setup.Length) bytes SHA256: $hash"
+      - name: Install EXE on clean runner, run native CFD, install optional CAD and uninstall
+        shell: pwsh
+        run: |
+          python ci/windows/smoke_exe.py dist/Arus-Suite-1.0.0-Windows-x64-Setup.exe 2>&1 | Tee-Object -FilePath build/exe-qa.log
+          if ($LASTEXITCODE -ne 0) { throw 'Installed EXE QA failed' }
+      - name: Upload verified Windows installer
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Arus-Suite-1.0.0-Windows-x64-Setup
+          path: |
+            dist/Arus-Suite-1.0.0-Windows-x64-Setup.exe
+            dist/SHA256SUMS.txt
+            build/windows-app/THIRD_PARTY/runtime-wheel-inventory.json
+          compression-level: 0
+          retention-days: 30
+      - name: Upload installation QA log
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-EXE-QA-log
+          path: build/exe-qa.log
+          retention-days: 30

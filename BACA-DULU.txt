@@ -1,5 +1,14 @@
 ARUS SUITE 1.0.0 — MULAI DI SINI
 
+WINDOWS EXE: jika memakai Arus-Suite-1.0.0-Windows-x64-Setup.exe,
+ikuti wizard penginstalan. Python dan FoehnCraft inti sudah disertakan.
+Pilih Arus Suite di desktop/Start menu. Untuk CAD lanjutan, gunakan
+Install optional CAD add-on (perlu internet). Tutup engine melalui
+Stop Arus engine sebelum upgrade/uninstall; proyek tersimpan terpisah.
+Installer privat belum ditandatangani; cek SHA-256 dari GitHub Actions.
+
+Jika memakai arsip source ZIP, ikuti langkah berikut:
+
 1. Ekstrak ZIP ke folder tersendiri (jangan timpa proyek lama).
 2. Pasang Python 3.12 64-bit dari python.org. Windows: jalankan Setup-Arus.bat.
    Linux x86-64: sh setup.sh (Python 3.12 + venv).

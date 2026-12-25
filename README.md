@@ -2,6 +2,10 @@
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
 
+## Windows EXE installer (1.0.0 desktop packaging)
+
+Download the verified Windows x64 Setup EXE artifact from the Windows EXE installer workflow in GitHub Actions. This private unsigned per-user installer bundles a relocatable CPython runtime, core wheels and the SHA-256-verified original FoehnCraft 2.3.0 binary, with their license notices. No separate Python or command-line setup is needed. It creates Start menu shortcuts for the four modules and an optional desktop shortcut. Projects and logs live under LocalAppData/Arus Suite Data, separately from the program installation. Use Stop Arus engine before upgrades or uninstallation; a running solve or study is not interrupted. Optional CAD add-on is installed from official wheels by its Start menu shortcut, not bundled with the EXE. Browser app-mode remains the UI; no independent native CFD renderer. Verify the checksum from the CI artifact; this private build is not Authenticode signed.
+
 ## Release 1.0: verified setup and practical engineering example
 
 - Windows x86-64: install official Python 3.12, extract the GitHub ZIP to a writable user directory, run Setup-Arus.bat; Linux x86-64: Python 3.12 with venv support, extract and run sh setup.sh. Both install an isolated environment and official FoehnCraft 2.3.0, verifying the pinned SHA256 before extraction; no administrator rights needed. No solver is downloaded at launch. Optional Setup-Arus-CAD.bat or sh setup.sh --cad installs CADQuery/Gmsh. Linux CAD may require libGL/libGLU; user must install OS packages separately. Read BACA-DULU and THIRD_PARTY notes.
