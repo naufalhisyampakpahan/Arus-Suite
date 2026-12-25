@@ -16,6 +16,7 @@ from .bundle import imported_zip,export_bundle,migrate_elbow_bundle
 from .suite import MODULES,NAMES,module_url,native_open,SuiteLock
 from .multiphase import vof_summary
 from .cht import native_zones,apply_cht,interfaces as cht_interfaces
+from .porous import apply_porous
 from .flow_config import catalogue,material_at,apply_config,number as flow_number
 
 TOKEN=secrets.token_urlsafe(24)
@@ -337,7 +338,7 @@ class Workbench:
                 key=safe_name(d["id"]);self.project=Project.open(self.root/key/"project.arus.json")
             elif action=="new":
                 key="project-"+uuid.uuid4().hex[:10];template=d.get("template","channel")
-                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel"):raise ValueError("Unknown template")
+                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel","porous-channel"):raise ValueError("Unknown template")
                 if template=="elbow":
                     folder=self.root/key;cad=folder/"geometry"/"elbow-example"
                     shutil.copytree(ROOT/"examples/elbow",cad)
@@ -432,6 +433,8 @@ class Workbench:
                     table[name]=item
                 c.doc["boundary"]=table
                 c.doc["solver"]={"algorithm":"simple","tolerance":1e-5,"max_iterations":1000,"momentum":{"scheme":"upwind","relaxation":0.6},"pressure":{"relaxation":0.3}}
+            elif action in ("porous_set","porous_remove"):
+                apply_porous(c,d,self.zone_catalog())
             elif action in ("cht_zone","cht_set","cht_remove"):
                 apply_cht(c,d,self.zone_catalog())
             elif action in ("material","energy","boundary_type","thermal_boundary","numerics","time","scalar_set","scalar_remove","scalar_boundary","species_set","species_remove","buoyancy","transport_numerics","vof_set","vof_remove"):
@@ -771,6 +774,7 @@ class Workbench:
     def report(self):
         if not self.result or self.pipeline()["flow"]["state"] not in ("ready","warning"):raise ValueError("Run the current case first")
         r=self.result
+        porous={n:v for n,v in Case(self.project.case).doc.unwrap().get("regions",{}).items() if v.get("kind")=="porous"}
         s=r.get("solves",[])
         text="<meta charset='utf-8'><title>Arus Studio report</title><h1>Arus Studio — CFD report</h1>"
         text+=f"<p>{html.escape(self.project.label)} | FoehnCraft original solver</p>"
@@ -780,6 +784,7 @@ class Workbench:
             transport_ledger=[x for x in a.get("balance",{}).get("last",{}).get("ledger",[]) if x.get("quantity","").startswith(("species ","element "))]
             if transport_ledger:text+="<h2>Native species and elemental balance</h2><pre>"+html.escape(json.dumps(transport_ledger,indent=2))+"</pre>"
             if cht_interfaces(a):text+="<h2>Native conjugate heat transfer interfaces</h2><pre>"+html.escape(json.dumps(cht_interfaces(a),indent=2))+"</pre>"
+            if porous:text+="<h2>Native porous regions and boundary pressures (Pa)</h2><pre>"+html.escape(json.dumps({"regions":porous,"boundaries":a.get("boundaries",[])},indent=2))+"</pre>"
             if a.get("errors"):text+="<h2>Native analytic verification</h2><pre>"+html.escape(json.dumps(a["errors"],indent=2))+"</pre>"
             if a.get("reference"):text+="<h2>Native reference comparison</h2><pre>"+html.escape(json.dumps({k:v for k,v in a["reference"].items() if k not in ("u","v")},indent=2))+"</pre>"
             if a.get("balance",{}).get("first_law"):text+="<h2>First-law energy balance (solver output)</h2><pre>"+html.escape(json.dumps(a["balance"]["first_law"],indent=2))+"</pre>"

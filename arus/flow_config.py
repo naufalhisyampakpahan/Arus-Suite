@@ -51,6 +51,8 @@ def choice(data,key,allowed):
     return v
 def apply_config(c:Case,d,exe):
     action=d["action"];doc=c.doc
+    if doc.get("regions") and any(r.get("kind")=="porous" for r in doc["regions"].values()):
+        if (action=="energy" and d.get("enabled")) or (action=="numerics" and d.get("turbulence")!="laminar") or action in ("vof_set","species_set","scalar_set","buoyancy"):raise ValueError("Disable graphical porous model before enabling other physics; advanced combinations use TOML")
     if doc.get("regions") and any(r.get("kind")=="solid" for r in doc["regions"].values()):
         if (action=="energy" and (not d.get("enabled") or d.get("temperature_dependent"))) or action in ("vof_set","species_set","scalar_set","buoyancy"):raise ValueError("Solid CHT regions need constant-property energy; use TOML for advanced compatible models")
     if action in ("vof_set","vof_remove"):

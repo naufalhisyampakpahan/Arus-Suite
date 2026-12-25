@@ -1,0 +1,11 @@
+Arus Suite 0.7.2-alpha | original FoehnCraft 2.3.0
+1 m long slip-wall channel, 400 cells. rho 1.2 kg/m3, mu 1.8e-5 Pa s,
+superficial velocity 0.1 m/s; isotropic native porous region.
+Manual K^-1=1e7 1/m2, F=1000 1/m: exact 24 Pa; native 23.99999999387763 Pa.
+Ergun eps=0.4, particle diameter=.003 m:
+K^-1=93750000 1/m2, F=10937.5 1/m;
+exact=234.375 Pa; native=234.37499993356863 Pa.
+Uniform-flow pressure drop and mass balance checked. Not a packed-bed
+experimental validation or discrete particle model.
+Chromium native zone selection, Ergun form, solver, pressure contour,
+pressure drop and boundary CSV download PASS.

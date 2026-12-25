@@ -19,7 +19,7 @@
 | 0.6.0 | Native passive scalar transport, nonreacting fixed-fluid species, Boussinesq, transport numerics and native reports | Scalar range, two-stream composition balance, buoyancy on/off, browser and CI tests |
 | 0.7.0 | Native two-phase isothermal laminar VOF: initial box/sphere regions, inlet fraction, gravity, interface schemes, diagnostics and timeline | Closed dam break volume conservation; open channel uniform fraction; browser and CI |
 | 0.7.1 | CHT: conformal cell zones, solid material, contact resistance, temperature and interface heat transfer, regional first laws | Layered analytic conduction with/without contact resistance; forced heated plate; native multizone import |
-| 0.7.2 | Porous media, packed-bed pressure loss, native porous-region setup | Analytical Darcy/Forchheimer comparison and mass balance |
+| 0.7.2 | Native isotropic porous zones and Ergun packed-bed inputs, boundary pressure and CSV | Manual Darcy–Forchheimer and Ergun analytics, browser workflow and mass balance |
 | 0.7.3 | Native steady rotating frames (MRF), rotating machinery workflow | Verified rotating-frame benchmarks and mass/energy balance |
 | 0.7.4 | Dispersed multiphase and expanded supported thermal physics | Native model verification and explicit limits; no untested physics claims |
 | 0.8.0 | Stronger CAD, multizone mesh, import/export, quality and validation | Independent imported geometry and named-boundary/zone tests |

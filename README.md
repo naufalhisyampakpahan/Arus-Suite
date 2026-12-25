@@ -1,6 +1,12 @@
-# Arus Suite 0.7.1-alpha — local CFD workbench
+# Arus Suite 0.7.2-alpha — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Native porous media and packed beds (0.7.2)
+
+- Flow → POROUS after previewing a native mesh: choose actual zone(s), porosity, isotropic inverse permeability K^-1 (1/m²) and inertial resistance F (1/m). One porous region, steady or native time configuration with fixed-property isothermal laminar flow. No automatic thermal or chemical model.
+- Ergun option for ideal spherical packing: derive K^-1=150(1−ε)^2/(ε³d²), F=3.5(1−ε)/(ε³d), accounting for the native half-factor in ½ρF|u|u. Use measured coefficients for real packing where appropriate; not a universal packed-bed validation. Advanced anisotropic porous/honeycomb and porous solid thermal models remain TOML.
+- Native pressure contour, pressure at boundaries and whole-domain inlet/outlet pressure difference in Report with CSV export. Native results, not a standalone Ergun approximation. For a 1 m slip-wall test case with superficial speed 0.1 m/s, density 1.2 kg/m³, viscosity 1.8e-5 Pa·s, observed 23.999999994 Pa vs 24 Pa (manual) and 234.374999934 Pa vs 234.375 Pa (Ergun ε=0.4, d=3 mm). 400 cells. This verifies the native source discretisation in a uniform case, not experimental bed performance.
 
 ## Native conjugate heat transfer (0.7.1)
 
