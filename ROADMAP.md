@@ -16,7 +16,8 @@
 | 0.5.1 | Native structured meshing resolution/gradation, HXT/Delaunay local sizing, quality contours/histograms and isolated native 3-grid GCI | Grading, CAD remesh physics retained, 192/1536/12288 sweep, browser CSV tests |
 | 0.5.2 | Independent CAD refinement comparison and analytic Poiseuille verification, private GitHub CI | Elbow and imported STEP three grids, unchanged physics, CSV, reproducible ZIP, native field downloads, benchmark |
 | 0.5.x | Richer visual filters, cross-case comparison, CAD boundary layer, surface integration | Native validation and reference benchmarks |
-| 0.6 | Advanced capability modules: multiphase, CHT, rotation, porous media, species/reaction and other solver-supported features | Each module individually verified by reference cases; experimental/unavailable labels |
+| 0.6.0 | Native passive scalar transport, nonreacting fixed-fluid species, Boussinesq, transport numerics and native reports | Scalar range, two-stream composition balance, buoyancy on/off, browser and CI tests |
+| 0.6.x | Advanced capability modules: multiphase, CHT, rotation, porous media, reaction and other solver-supported features | Each module individually verified by reference cases; experimental/unavailable labels |
 | 0.7 | Engineering studies: parameter sweeps, mesh/time independence, uncertainty, performance and benchmark regression | Automated comparison and conservation tolerances; machine-specific memory benchmarks |
 | 1.0 | Public independent repository, installer, Windows/Linux CI, localization, documentation, license audit | Clean OS test, dependency inventory, no hidden personal files, published known limitations |
 

@@ -1,0 +1,45 @@
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 2
+upper = [0.1,0.1,0.01]
+cells = [20,20,1]
+[fluid]
+density = 1.0
+viscosity = 0.001
+specific_heat = 1000.0
+conductivity = 0.6
+temperature = 300.0
+[boundary.xmin]
+type = "wall"
+[boundary.xmin.energy]
+temperature = 305.0
+[boundary.xmax]
+type = "wall"
+[boundary.xmax.energy]
+temperature = 295.0
+[boundary.ymin]
+type = "wall"
+[boundary.ymax]
+type = "wall"
+[boundary.zmin]
+type = "symmetry"
+[boundary.zmax]
+type = "symmetry"
+[energy]
+initial = 300.0
+density = "constant"
+temperature_dependent = false
+[gravity]
+vector = [0,-9.81,0]
+[buoyancy]
+model = "boussinesq"
+reference_temperature = 300.0
+expansion_coefficient = 0.0033333333333
+[solver]
+algorithm = "simplec"
+tolerance = 1e-8
+max_iterations = 2000
+[solver.momentum]
+scheme = "upwind"
+relaxation = 0.75

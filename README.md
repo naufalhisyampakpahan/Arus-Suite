@@ -1,6 +1,14 @@
-# Arus Suite 0.5.2-alpha — local CFD workbench
+# Arus Suite 0.6.0-alpha — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Native transport physics (0.6.0)
+Flow → TRANSPORT:
+- Passive scalars: up to eight named fields, molecular diffusivity (m²/s), initial value, source per unit mass and per second, optional declared bounds and turbulent Schmidt number. Fixed inlet/wall values, native diffusive flux into domain, optional convective-only inlet. A new scalar uses its initial value on existing inlets until edited. Advanced expressions stay in TOML.
+- Non-reacting gas species: N2, O2, CO2, H2O, AR, CH4, CO, H2; choose closure, initial and each inlet mass fractions (sum 1, no normalization), native constant Schmidt and turbulent Schmidt transport, fixed fluid properties. This is not a chemical equilibrium or reactive-flow model. Imported advanced species configurations are preserved, not silently overwritten. The closure species is computed by the native solver but may not be exported as its own VTKHDF field.
+- Boussinesq natural convection: constant-density energy, gravity vector in geometry axes, reference temperature and thermal expansion coefficient. Valid for sufficiently small relative density variation. Native reduced and static pressure fields are kept distinct. Disabling energy requires disabling active buoyancy first.
+- Transport numerics tab: native scalar convection scheme, optional linear-upwind face boundedness and linear tolerance. Upwind is diffusive; monitor ranges as well as residuals. Native cell values are not silently clipped. Actual scalar residual columns, contours, probe/line CSV, native boundary mixing-cup means, scalar bounds and species/element balance are displayed in reports. Only fields written by the native solver are visualized.
+- Verified presets: tracer channel; two-stream N2/CO2 fixed-fluid mixing (target outlet Y_CO2 0.075, solver 0.07499879, native species imbalance fraction ~1.61e-5); buoyant heated cavity (speed rises from zero without buoyancy to 0.0125307 m/s with it; thermal energy relative imbalance ~5.11e-9). These are numerical smoke and balance checks, not experimental validation. No chemistry, variable-density, multiphase, or CHT GUI claim yet.
 
 ## CAD mesh sensitivity & verification (0.5.2)
 - Three independent CAD tetrahedral meshes (HXT or Delaunay) from the identical STEP file with exactly identical case TOML and assigned groups. Study stores each original mesh, native quality report, resolved case, native flow result and VTKHDF independently. Per-grid native pre-check, budget and memory/disk estimate; no mutation of the active case or result. The study requires a freshly configured steady CAD case, no additional external case dependencies, and excludes local sizing for a controlled global refinement comparison.

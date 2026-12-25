@@ -1,0 +1,21 @@
+Arus Suite 0.6.0 alpha. Original FoehnCraft v2.3.0, pinned verified binary.
+Passive tracer channel (1,536 cells, 29 iterations), native min/max
+0.1016163456 / 1.000135718. Small steady overshoot is displayed, not clipped.
+Native outlet mixing-cup tracer 0.46716539. Actual scalar_tracer residual
+column available; no species time history manufactured for missing columns.
+Uniform dilute species test: native Y_CO2 0.1999999994 – 0.2000000013.
+Two-stream mixing: 0.030 kg/s nitrogen and 0.018 kg/s gas with 20% CO2
+by mass, expected mixture fraction CO2 0.075, computed 0.0749987917.
+Native Y_CO2 range 0.000005265 – 0.1723965254 and species CO2 balance
+relative -1.608300233e-5 (fraction). Native upwind chosen for boundedness;
+a prior linear-upwind trial had negative overshoot and was not hidden.
+Heated Boussinesq cavity, 400 cells, native 147 iterations, mass flow
+zero without buoyancy, max speed 0.0125307056 m/s when enabled,
+native temperature 295.198139 – 304.801861 K; thermal balance fraction
+5.1114772e-9. Native reduced and static pressure fields available.
+Validated four integration tests: scalar BC and warnings, species sum and
+inlet preservation, two-stream balance, buoyancy on/off and energy guard.
+Actual Chromium workflow PASS: scalar, species, native transport numerics,
+buoyancy, actual contours, reports, CSV. These numerical smoke tests do
+not validate an experimental physical system or all solver modes.
+CI Linux/Windows result tracked separately on GitHub.

@@ -1,0 +1,56 @@
+# Generic laminar 3D rectangular channel; demonstration only.
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 3
+upper = [2.0, 0.5, 0.5]
+cells = [24, 8, 8]
+[fluid]
+density = 1.2
+viscosity = 0.001
+[boundary.xmin]
+type = "velocity-inlet"
+normal_velocity = 0.1
+[boundary.xmax]
+type = "static-pressure-outlet"
+pressure = 0.0
+[boundary.ymin]
+type = "velocity-inlet"
+normal_velocity = 0.015
+[boundary.ymax]
+type = "wall"
+[boundary.zmin]
+type = "wall"
+[boundary.zmax]
+type = "wall"
+[solver]
+algorithm = "simplec"
+tolerance = 1e-5
+max_iterations = 1500
+[solver.momentum]
+scheme = "upwind"
+relaxation = 0.7
+[species]
+names = ["N2", "CO2"]
+closure = "N2"
+diffusion = "schmidt"
+schmidt = 0.7
+properties = "fluid"
+[species.initial.mass_fractions]
+N2 = 1.0
+CO2 = 0.0
+[boundary.xmin.species]
+convective_only = true
+[boundary.xmin.species.mass_fractions]
+N2 = 1.0
+CO2 = 0.0
+
+[boundary.ymin.species]
+convective_only = true
+[boundary.ymin.species.mass_fractions]
+N2 = 0.8
+CO2 = 0.2
+[solver.scalar]
+scheme = "upwind"
+bounded = true
+tolerance = 1e-8

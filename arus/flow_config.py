@@ -4,6 +4,7 @@ import json,math,subprocess
 from pathlib import Path
 from functools import lru_cache
 from .core import Case
+from .transport import apply_transport,update_boundary_transport
 BOUNDARY_TYPES=("wall","slip-wall","symmetry","velocity-inlet","mass-flow-inlet","static-pressure-inlet","total-pressure-inlet","static-pressure-outlet","total-pressure-outlet","convective-outlet")
 def number(data,key,lo,hi,default=None):
     v=data.get(key,default)
@@ -49,6 +50,8 @@ def choice(data,key,allowed):
     return v
 def apply_config(c:Case,d,exe):
     action=d["action"];doc=c.doc
+    if action in ("scalar_set","scalar_remove","scalar_boundary","species_set","species_remove","buoyancy","transport_numerics"):
+        apply_transport(c,d);return
     cat=catalogue(exe)
     if action=="material":
         mode=choice(d,"mode",("database","custom"))
@@ -56,7 +59,9 @@ def apply_config(c:Case,d,exe):
         if "fluid" not in doc:doc["fluid"]={}
         f=doc["fluid"];f["temperature"]=T;f["operating_pressure"]=p
         if mode=="database":
-            m=material_at(exe,d.get("material"),T,p);f["material"]=m["name"]
+            m=material_at(exe,d.get("material"),T,p)
+            if doc.get("species") and m.get("kind")!="gas":raise ValueError("Nonreacting species transport requires gas properties")
+            f["material"]=m["name"]
             # Native material forms should take precedence. Explicitly selecting database
             # clears scalar overrides; unrelated fluid keys remain untouched.
             for k in ("density","viscosity","specific_heat","conductivity"):f.pop(k,None)
@@ -68,6 +73,7 @@ def apply_config(c:Case,d,exe):
             if doc.get("energy") and ("specific_heat" not in f or "conductivity" not in f):raise ValueError("Energy requires specific heat and conductivity")
     elif action=="energy":
         if not d.get("enabled"):
+            if doc.get("buoyancy",{}).get("model","none")!="none":raise ValueError("Disable buoyancy before disabling energy")
             doc.pop("energy",None)
             for bc in doc.get("boundary",{}).values():bc.pop("energy",None)
         else:
@@ -99,7 +105,7 @@ def apply_config(c:Case,d,exe):
             new["turbulence_intensity"]=number(d,"intensity",0.00001,1)
             new["turbulence_length_scale"]=number(d,"length_scale",1e-8,1000)
         # preserve scalar and thermal configuration only for a compatible physical boundary
-        if "scalar" in old:new["scalar"]=old["scalar"]
+        update_boundary_transport(doc,old,new,typ)
         if "energy" in old and typ not in ("symmetry","slip-wall","convective-outlet"):new["energy"]=old["energy"]
         doc["boundary"][name]=new
     elif action=="thermal_boundary":

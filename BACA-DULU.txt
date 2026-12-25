@@ -1,4 +1,4 @@
-ARUS SUITE 0.5.2 ALPHA — MULAI DI SINI
+ARUS SUITE 0.6.0 ALPHA — MULAI DI SINI
 
 Pakai Windows yang sudah diperiksa dan bersih.
 1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
@@ -139,3 +139,11 @@ ARUS MESH CAD 0.5.2
 - ZIP studi memuat mesh dan kasus tiap level untuk reproduksi. Unduh medan VTKHDF terpisah.
 - Proyek Baru > Verifikasi Poiseuille (analitik), lalu Flow > Hitung > Post > Laporan.
 - GCI formal tidak dilaporkan untuk tiga mesh CAD independen.
+
+ARUS FLOW TRANSPORT 0.6.0
+- Flow > TRANSPORT: skalar pasif, batas skalar, spesies nonreaktif, Boussinesq dan numerik skalar.
+- Pilih satu dari tiga preset di Proyek Baru: tracer, pencampuran N2/CO2, atau konveksi alami.
+- Fraksi massa gas harus berjumlah 1. Skema upwind membantu batas numerik tapi lebih difusif.
+- Boussinesq memerlukan energi densitas tetap; arah gravitasi terkait sumbu geometri.
+- Post memilih medan native, laporan tabel mixing-cup dan native ledger; ekspor CSV.
+- Jangan tafsirkan konvergensi sebagai validasi eksperimen.
