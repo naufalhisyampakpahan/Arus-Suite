@@ -1,0 +1,14 @@
+Arus Suite 0.8.0-alpha | original FoehnCraft 2.3.0 + Gmsh
+Authored compound STEP: touching 100x20x10 mm and 100x40x10 mm blocks.
+HXT 6 mm: 1662–1663 tetra cells observed, two distinct volume zones, 10 exterior group faces,
+one shared interface area 0.001 m2. CAD volume and native volume 6e-5 m3.
+Native nonpositive cells = 0, inverted faces = 0, native zones and boundaries
+match CAD mesher. Overlap and disconnection rejected without switching project.
+Imported mesh -> explicit thermal physical boundaries -> solid CHT setup
+with tight energy tolerance: interface Q=0.441186121521075 W vs analytical
+0.4411764705882352 W; relative domain first-law imbalance 0.000234288918398371.
+A preliminary coarser/looser solve had poor energy balance: not validated;
+added explicit energy solve controls and first-law warning >1%.
+Case ZIP retains original STEP, mesh, metadata and config; imported round-trip
+retains native zones. Chromium multi-zone STEP picker, native mesh and
+exterior/interface catalog PASS. Optional CAD needed; Windows core CI excludes CAD.

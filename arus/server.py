@@ -10,7 +10,7 @@ from .viewer import load_data,meta,geometry
 from .post import PostSeries,probe
 from .mesh_tools import mesh_config,plan as mesh_plan,quality_histogram,read_study
 from .cad_study import cad_plan,mesh_row,compare as cad_compare,sha_file
-from .cad import cad_available,worker_args,surface_preview,cad_case,import_surface
+from .cad import cad_available,worker_args,surface_preview,cad_case,import_surface,cad_python
 from .cad_worker import dimensions
 from .bundle import imported_zip,export_bundle,migrate_elbow_bundle
 from .suite import MODULES,NAMES,module_url,native_open,SuiteLock
@@ -347,6 +347,29 @@ class Workbench:
                     self.project=Project(folder,str(d.get("name","Elbow 90")),cad/"case.toml");self.project.persist()
                     atomic_write(folder/"cad-selection.json",json.dumps({"folder":"geometry/elbow-example"}))
                 else:self.project=Project.create(self.root/key,str(d.get("name","New project")),ROOT/"examples"/(template+".toml") if template!="blank" else None)
+            elif action=="import_multizone":
+                if not self.cad_status or not self.exe:raise ValueError("Multi-zone STEP requires optional CAD/Gmsh and a selected native solver")
+                files=d.get("files",[])
+                if len(files)!=1 or Path(safe_name(files[0]["name"])).suffix.lower() not in (".step",".stp"):raise ValueError("Select exactly one multi-solid STEP")
+                folder=self.root/("project-"+uuid.uuid4().hex[:10]);folder.mkdir()
+                src=folder/"multizone-source.step";src.write_bytes(base64.b64decode(files[0]["data"],validate=True))
+                if src.stat().st_size>17_500_000:raise ValueError("STEP exceeds import size limit")
+                cfg={"size_mm":d["size_mm"],"budget":d["budget"],"algorithm":d["algorithm"]}
+                atomic_write(folder/"multi-input.json",json.dumps(cfg))
+                proc=subprocess.run([str(cad_python()),str(ROOT/"arus/multizone_worker.py"),str(folder)],capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=120)
+                if proc.returncode:raise ValueError("Multi-zone STEP: "+proc.stderr[-900:])
+                meta=json.loads((folder/"multizone-meta.json").read_text(encoding="utf-8"))
+                case=folder/"case.toml";atomic_write(case,'case_format = "0.6"\n[mesh]\nfile = "multizone.msh"\nformat = "gmsh"\n')
+                check=folder/"build"/"multizone-check";check.mkdir(parents=True)
+                p=subprocess.run([str(self.exe),"mesh",str(case),"--out",str(check),"--json","--quiet"],capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=90)
+                if p.returncode:raise ValueError("Native mesh validation failed: "+p.stdout[-500:])
+                q=json.loads((check/"mesh_report.json").read_text(encoding="utf-8"))["quality"]
+                native={z["name"]:z["cells"] for z in native_zones(check/"mesh.vtkhdf")}
+                if native!={z["name"]:z["cells"] for z in meta["zones"]} or q["cells"]!=meta["cells"] or q["negative_volumes"] or q["inverted_faces"] or set(b[0] for b in q["boundaries"])!={b["name"] for b in meta["boundaries"]}:raise ValueError("Native zones/boundaries or mesh quality do not match the CAD mesh")
+                if abs(q["total_volume"]/meta["volume_m3"]-1)>.1:raise ValueError("Native volume differs from STEP by more than 10%; refine before import")
+                meta["native_volume_m3"]=q["total_volume"];meta["native_verified"]=True
+                atomic_write(folder/"multizone-meta.json",json.dumps(meta,indent=2))
+                self.project=Project.import_case(case,folder);self.project.label=Path(files[0]["name"]).stem;self.project.persist()
             elif action=="import":
                 key="project-"+uuid.uuid4().hex[:10];folder=self.root/key;folder.mkdir()
                 chosen=None;files=d.get("files",[])
@@ -477,6 +500,17 @@ class Workbench:
                 self.post=None;self.logs.append("Time series unavailable: "+str(e))
             self._post_key=key
         return self.post
+    def multizone_meta(self):
+        f=self.project.case.parent/"multizone-meta.json"
+        if not f.is_file():return None
+        try:
+            data=json.loads(f.read_text(encoding="utf-8"))
+            mesh=self.project.case.parent/"multizone.msh"
+            st=mesh.stat();key=(str(mesh.resolve()),st.st_size,st.st_mtime_ns);digest=self._mesh_cache.get(key)
+            if digest is None:digest=sha_file(mesh);self._mesh_cache={key:digest}
+            if data.get("mesh_sha256")!=digest:return None
+            return data
+        except (OSError,ValueError,KeyError):return None
     def zone_catalog(self):
         # Only current active mesh or a history preview with matching mesh digest.
         p=self.grid_path
@@ -489,7 +523,7 @@ class Workbench:
             rr=residuals(self.out)[-2500:] if self.out and self.out.exists() else []
             try:post=self.post_series();timeline=post.frames if post else []
             except (OSError,ValueError,KeyError):timeline=[]
-            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
+            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"multizone_meta":self.multizone_meta(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
     def study_snapshot(self):
         root=self.project.folder/"studies"
         for p in sorted(root.glob("*/study.json"),key=lambda p:p.stat().st_mtime,reverse=True):

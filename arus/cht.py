@@ -81,6 +81,15 @@ def apply_cht(c,d,zones):
     doc["regions"]={name:{"kind":"solid","zones":selected,"material":material,"initial":{"temperature":number(d,"initial",1,5000,300)}}}
     interface=next(iter(doc.get("interfaces",{})),CONTACT)
     doc["interfaces"]={interface:{"regions":["fluid",name],"contact_resistance":number(d,"resistance",0,100,0)}}
+    # Deliberate, user-visible energy solve controls; no silent convergence relaxation.
+    if "energy_tolerance" in d:
+        if "solver" not in doc:doc["solver"]={}
+        if "energy" not in doc["solver"]:doc["solver"]["energy"]={}
+        en=doc["solver"]["energy"]
+        en["tolerance"]=number(d,"energy_tolerance",1e-12,.01,1e-9)
+        it=number(d,"energy_iterations",1,10000,300);sw=number(d,"energy_sweeps",1,20,2)
+        if int(it)!=it or int(sw)!=sw:raise ValueError("Energy iterations and sweeps must be integers")
+        en["max_iter"]=int(it);en["sweeps"]=int(sw)
 
 def interfaces(s):
     """Exact inter-region heat transfer rows returned by the native result."""

@@ -58,6 +58,7 @@ jobs:
           python tests/ui_porous_smoke.py 2>&1 | tee build/test-porous-ui.log
           python tests/ui_mrf_smoke.py 2>&1 | tee build/test-mrf-ui.log
           python tests/ui_dispersed_smoke.py 2>&1 | tee build/test-dispersed-ui.log
+          python tests/ui_multizone_smoke.py 2>&1 | tee build/test-multizone-ui.log
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -74,6 +75,7 @@ jobs:
             build/MRF-rotors.csv
             build/Two-fluid-*.png
             build/Two-fluid-native.csv
+            build/MultiZone-*.png
           retention-days: 7
       - name: Package source distribution
         run: python ci/package.py dist/Arus-Suite-Linux-source.zip
@@ -95,6 +97,7 @@ jobs:
             build/test-porous-ui.log
             build/test-mrf-ui.log
             build/test-dispersed-ui.log
+            build/test-multizone-ui.log
           retention-days: 7
   windows:
     runs-on: windows-latest

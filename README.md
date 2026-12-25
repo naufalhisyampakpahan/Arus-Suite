@@ -1,6 +1,13 @@
-# Arus Suite 0.7.4-alpha — local CFD workbench
+# Arus Suite 0.8.0-alpha — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Conformal multi-zone STEP import (0.8.0)
+
+- Workbench → Import Multi-zone STEP. Optional native CAD/Gmsh and selected FoehnCraft required. Import 2–8 touching, non-overlapping closed volumes; normalize CAD in mm to SI metres. OCC boolean fragmentation welds shared faces and preserves one distinct region per original solid. Reject missing/degenerate/overlapping/disconnected/non-manifold volumes and excessive budget before replacing the active project. HXT or Delaunay mesh with explicit element size and cell cap; preflight estimate and process timeout.
+- Actual physical volume groups and unique exterior face names, interface area and face centers/areas, native mesh count/volume, non-positive or inverted checks. Gmsh internal interfaces have no artificial exterior boundary labels. Native zone counts and exterior groups must match exactly. Material type and physical BCs are never invented; use Mesh/Flow to inspect and assign. Original STEP + mesh + project metadata travel in normal case ZIP. Single-solid import path is unchanged.
+- Authored example `examples/cht-two-layer.step`: two adjacent 100×20×10 and 100×40×10 mm volume boxes. At 6 mm target mesh: about 1662–1663 tetra cells (mesh generator order can vary), CAD and native volume 6e-5 m³, one connected interface 0.001 m², 10 exterior groups, no nonpositive cells or inverted faces. Actual imported CHT solution (tight energy solver controls) Q=0.44118612 W vs analytic Q=0.44117647 W, domain relative first-law imbalance 2.34e-4. Tests reject overlapping/disconnected solids and import/export round-trip.
+- CHT graphical energy solve tolerance, inner iteration limit and sweeps now explicit. Residual convergence alone is not sufficient: report warns if native regional/domain energy relative imbalance exceeds 1%. Preliminary coarser imported case with loose energy settings had substantial balance error and is not claimed valid. Native CHT and other verified models can use the real zones; arbitrary nonconformal or complex CAD assembly reconstruction remains unsupported.
 
 ## Native dispersed two-fluid flow (0.7.4)
 

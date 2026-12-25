@@ -1,4 +1,4 @@
-ARUS SUITE 0.7.4 ALPHA — MULAI DI SINI
+ARUS SUITE 0.8.0 ALPHA — MULAI DI SINI
 
 Pakai Windows yang sudah diperiksa dan bersih.
 1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
@@ -201,3 +201,16 @@ ARUS FLOW DUA FLUIDA 0.7.4
   dan kecepatan asli tersedia di Post, CSV native di laporan.
 - Ini model laminar isotermal dengan satu ukuran gelembung, bukan
   pendidihan, spray, polidispers atau simulasi VOF.
+
+
+ARUS CAD MULTIZONA 0.8.0
+- Workbench → IMPOR STEP MULTIZONA. Pilih STEP berisi 2–8 solid tertutup
+  yang berbagi permukaan dan tidak bertumpuk. Mesh Gmsh konformal, zona
+  dan muka eksterior masing-masing tercatat. Gunakan ukuran meter yang
+  disajikan pada katalog; ukuran elemen input tetap mm.
+- Contoh examples/cht-two-layer.step. Pilih ukuran 6 mm, batas sel
+  100.000. Pratinjau mesh, pilih material, atur batas, pilih zona padat
+  pada CHT. Muka internal tidak dijadikan wall palsu.
+- CHT: pengaturan toleransi energi, iterasi linear dan sweep tersedia.
+  Laporan memperingatkan neraca energi relatif lebih dari 1%.
+  Konvergensi residual saja bukan jaminan akurasi.
