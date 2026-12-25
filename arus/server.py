@@ -15,6 +15,7 @@ from .cad_worker import dimensions
 from .bundle import imported_zip,export_bundle,migrate_elbow_bundle
 from .suite import MODULES,NAMES,module_url,native_open,SuiteLock
 from .multiphase import vof_summary
+from .cht import native_zones,apply_cht,interfaces as cht_interfaces
 from .flow_config import catalogue,material_at,apply_config,number as flow_number
 
 TOKEN=secrets.token_urlsafe(24)
@@ -336,7 +337,7 @@ class Workbench:
                 key=safe_name(d["id"]);self.project=Project.open(self.root/key/"project.arus.json")
             elif action=="new":
                 key="project-"+uuid.uuid4().hex[:10];template=d.get("template","channel")
-                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break"):raise ValueError("Unknown template")
+                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel"):raise ValueError("Unknown template")
                 if template=="elbow":
                     folder=self.root/key;cad=folder/"geometry"/"elbow-example"
                     shutil.copytree(ROOT/"examples/elbow",cad)
@@ -404,6 +405,7 @@ class Workbench:
             self.guard_idle();c=Case(self.project.case);action=d["action"]
             if action=="dimensions":
                 if c.value("mesh","generate",default=None) is None:raise ValueError("Geometry imported: edit with CAD and remesh")
+                if c.value("mesh","generate","zones",default=None):raise ValueError("Zone-aware geometry requires TOML or a new mesh; existing zones are preserved")
                 if c.value("mesh","generate","dimension",default=3)!=3:raise ValueError("This dimension editor is for 3D generated boxes")
                 L=[float(x) for x in d["lengths"]];N=[int(x) for x in d["cells"]];block_case(L,N) # validates
                 c.set(("mesh","generate","upper"),L);c.set(("mesh","generate","cells"),N)
@@ -430,6 +432,8 @@ class Workbench:
                     table[name]=item
                 c.doc["boundary"]=table
                 c.doc["solver"]={"algorithm":"simple","tolerance":1e-5,"max_iterations":1000,"momentum":{"scheme":"upwind","relaxation":0.6},"pressure":{"relaxation":0.3}}
+            elif action in ("cht_zone","cht_set","cht_remove"):
+                apply_cht(c,d,self.zone_catalog())
             elif action in ("material","energy","boundary_type","thermal_boundary","numerics","time","scalar_set","scalar_remove","scalar_boundary","species_set","species_remove","buoyancy","transport_numerics","vof_set","vof_remove"):
                 apply_config(c,d,self.exe)
             elif action=="physics":
@@ -464,13 +468,19 @@ class Workbench:
                 self.post=None;self.logs.append("Time series unavailable: "+str(e))
             self._post_key=key
         return self.post
+    def zone_catalog(self):
+        # Only current active mesh or a history preview with matching mesh digest.
+        p=self.grid_path
+        if p and p.is_file():return native_zones(p)
+        source=self.inspection_source()
+        return native_zones(source/"mesh.vtkhdf") if source else []
     def snapshot(self):
         with self.lock:
             c=Case(self.project.case);d=c.doc.unwrap()
             rr=residuals(self.out)[-2500:] if self.out and self.out.exists() else []
             try:post=self.post_series();timeline=post.frames if post else []
             except (OSError,ValueError,KeyError):timeline=[]
-            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
+            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
     def study_snapshot(self):
         root=self.project.folder/"studies"
         for p in sorted(root.glob("*/study.json"),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -769,6 +779,7 @@ class Workbench:
             if a.get("scalars"):text+="<h2>Native scalar / species transport</h2><pre>"+html.escape(json.dumps(a["scalars"],indent=2))+"</pre>"
             transport_ledger=[x for x in a.get("balance",{}).get("last",{}).get("ledger",[]) if x.get("quantity","").startswith(("species ","element "))]
             if transport_ledger:text+="<h2>Native species and elemental balance</h2><pre>"+html.escape(json.dumps(transport_ledger,indent=2))+"</pre>"
+            if cht_interfaces(a):text+="<h2>Native conjugate heat transfer interfaces</h2><pre>"+html.escape(json.dumps(cht_interfaces(a),indent=2))+"</pre>"
             if a.get("errors"):text+="<h2>Native analytic verification</h2><pre>"+html.escape(json.dumps(a["errors"],indent=2))+"</pre>"
             if a.get("reference"):text+="<h2>Native reference comparison</h2><pre>"+html.escape(json.dumps({k:v for k,v in a["reference"].items() if k not in ("u","v")},indent=2))+"</pre>"
             if a.get("balance",{}).get("first_law"):text+="<h2>First-law energy balance (solver output)</h2><pre>"+html.escape(json.dumps(a["balance"]["first_law"],indent=2))+"</pre>"

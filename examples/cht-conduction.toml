@@ -1,0 +1,57 @@
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 2
+upper = [0.1,0.06,0.01]
+cells = [10,30,1]
+[[mesh.generate.zones]]
+name = "plate"
+lower = [0,0,0]
+upper = [0.1,0.02,0.01]
+[fluid]
+density = 998.2
+viscosity = 0.001
+specific_heat = 4180.0
+conductivity = 0.6
+temperature = 300.0
+[regions.plate]
+kind = "solid"
+zones = ["plate"]
+material = "plate_test"
+[regions.plate.initial]
+temperature = 300.0
+[interfaces.plate_contact]
+regions = ["fluid","plate"]
+contact_resistance = 0.0
+[energy]
+initial = 300.0
+temperature_dependent = false
+density = "constant"
+[boundary.xmin]
+type = "wall"
+[boundary.xmax]
+type = "wall"
+[boundary.ymin]
+type = "wall"
+[boundary.ymin.energy]
+temperature = 330.0
+[boundary.ymax]
+type = "wall"
+[boundary.ymax.energy]
+temperature = 300.0
+[boundary.zmin]
+type = "symmetry"
+[boundary.zmax]
+type = "symmetry"
+[solver]
+algorithm = "simplec"
+tolerance = 1e-9
+max_iterations = 1500
+[solver.momentum]
+scheme = "upwind"
+relaxation = 0.75
+[materials.plate_test]
+kind = "solid"
+density = 2700.0
+specific_heat = 900.0
+conductivity = 15.0

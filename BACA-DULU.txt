@@ -1,4 +1,4 @@
-ARUS SUITE 0.7.0 ALPHA — MULAI DI SINI
+ARUS SUITE 0.7.1 ALPHA — MULAI DI SINI
 
 Pakai Windows yang sudah diperiksa dan bersih.
 1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
@@ -159,3 +159,15 @@ ARUS FLOW MULTIFASE 0.7.0
   waktu fisik, probe, CSV native di Laporan. Tidak ada animasi aliran tiruan.
 - Contoh 800 sel, 60 langkah (0,12 s). Pengujian konservasi bukan validasi
   terhadap data eksperimen atau studi independensi mesh.
+
+
+ARUS FLOW CHT 0.7.1
+- CHT: satu region padat, satu region fluida, mesh volume konformal.
+  Pilih zona asli pada Flow → CHT sesudah pratinjau mesh. Impor mesh
+  multizona juga bisa; zone ID dan jumlah sel asli tampil di Mesh/Post.
+- Aktifkan energi densitas/properti konstan terlebih dahulu. Atur rho,
+  Cp, k, suhu awal padat, dan resistansi kontak. Zona lainnya fluida.
+- Contoh proyek: konduksi material berlapis dan fluida dipanaskan pelat.
+  CSV antarmuka dan neraca kalor region dapat dibuka pada Laporan.
+- CAD satu solid bukan otomatis mesh CHT. Gunakan multizona yang
+  terkoneksi, atau buat zona pelat pada box hex seragam.

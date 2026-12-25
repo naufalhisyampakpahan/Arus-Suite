@@ -3,7 +3,7 @@ from __future__ import annotations
 import csv,math,re
 from functools import lru_cache
 from .transport import number,INLETS
-UNSUPPORTED = {"species","chemistry","fuel","spray","fog","two_fluid","energy","buoyancy","scalars","cht"}
+UNSUPPORTED = {"species","chemistry","fuel","spray","fog","two_fluid","energy","buoyancy","scalars","cht","regions","interfaces"}
 KEYS={"phase","surface_tension","scheme","max_courant","initial","region","inflow"}
 def vec(d,key):
     v=d.get(key)

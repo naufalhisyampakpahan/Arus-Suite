@@ -1,0 +1,14 @@
+Arus Suite 0.7.1-alpha | Original FoehnCraft 2.3.0
+CHT 2D extruded domain: 0.1 x 0.06 x 0.01 m, 300 hex cells:
+fluid 200, plate 100; conductivity 0.6 and 15 W/mK, thickness 0.04 and 0.02 m.
+Temperature boundaries 330 / 300 K; stationary fluid.
+R_contact=0: exact Q=0.4411764705882352 W;
+native Q=0.4411872652958611 W; domain first-law relative=0.00016509908423614986.
+R_contact=0.01 m2K/W: exact Q=0.3846153846153846 W;
+native Q=0.38463525375154545 W; domain first-law relative=0.0002362270586672967.
+Forced flow (0.003 m/s) with heated plate: Q_interface=4.3562901959629485 W;
+outlet mixing-cup T=300.85071676271576 K, domain first-law relative 3.69746e-6.
+Native mesh VTKHDF import preserves 200/100 zone cell counts; reassigned CHT yields
+4.31797160591004 W with different default solver settings (within 1%, not experimental validation).
+Chromium: native zone view, solid configuration, solve, temperature/zone fields, interface CSV PASS.
+Not a claim of mesh/time independence or support for untested multi-region models.

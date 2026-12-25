@@ -18,8 +18,13 @@
 | 0.5.x | Richer visual filters, cross-case comparison, CAD boundary layer, surface integration | Native validation and reference benchmarks |
 | 0.6.0 | Native passive scalar transport, nonreacting fixed-fluid species, Boussinesq, transport numerics and native reports | Scalar range, two-stream composition balance, buoyancy on/off, browser and CI tests |
 | 0.7.0 | Native two-phase isothermal laminar VOF: initial box/sphere regions, inlet fraction, gravity, interface schemes, diagnostics and timeline | Closed dam break volume conservation; open channel uniform fraction; browser and CI |
-| 0.7.x | Advanced capability modules: CHT, dispersed multiphase, rotation, porous media, reaction and other solver-supported features | Each module individually verified by reference cases; experimental/unavailable labels |
-| 0.8 | Engineering studies: parameter sweeps, mesh/time independence, uncertainty, performance and benchmark regression | Automated comparison and conservation tolerances; machine-specific memory benchmarks |
-| 1.0 | Public independent repository, installer, Windows/Linux CI, localization, documentation, license audit | Clean OS test, dependency inventory, no hidden personal files, published known limitations |
+| 0.7.1 | CHT: conformal cell zones, solid material, contact resistance, temperature and interface heat transfer, regional first laws | Layered analytic conduction with/without contact resistance; forced heated plate; native multizone import |
+| 0.7.2 | Porous media, packed-bed pressure loss, native porous-region setup | Analytical Darcy/Forchheimer comparison and mass balance |
+| 0.7.3 | Native steady rotating frames (MRF), rotating machinery workflow | Verified rotating-frame benchmarks and mass/energy balance |
+| 0.7.4 | Dispersed multiphase and expanded supported thermal physics | Native model verification and explicit limits; no untested physics claims |
+| 0.8.0 | Stronger CAD, multizone mesh, import/export, quality and validation | Independent imported geometry and named-boundary/zone tests |
+| 0.8.5 | Engineering studies: parameter sweeps, benchmark regression, uncertainty, performance and documentation | Automated comparison, conservation limits, machine-specific CPU/RAM checks |
+| 0.9.0 | Radical Persona-inspired UI refresh across each separate app, bilingual, accessibility and workflow polish | Actual usability and import-to-result tests on desktop |
+| 1.0.0 | Stable installer, clean Windows/Linux checks, dependency and license audit, docs; public release only after owner approval | Clean OS test and release artifacts, known limitations |
 
 Track official tool families: system/case/diag/materials/expression; mesh/motion; flow/session/run/result; post; study/bench/journal; spray/SPH/structure/circuits/body; chemistry/fuel/radiation. Inspect capabilities by installed version (`foehn commands --json`, `foehn schema --json`). Expose advanced TOML/command route without pretending a feature has a tested visual workflow. CAD worker and mesher optional, load only when requested. Keep solver memory estimate separate from UI memory; do not alter discretization or physics silently for rendering performance. Cite upstream license and review Gmsh GPL/OCCT licensing before any public bundle.

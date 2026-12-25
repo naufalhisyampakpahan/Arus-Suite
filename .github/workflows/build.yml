@@ -44,7 +44,7 @@ jobs:
           "$FOEHNCRAFT_EXE" info
           set -o pipefail
           python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee build/test-linux.log
-      - name: Verify transport interface in Chromium
+      - name: Verify transport, VOF and CHT interface in Chromium
         shell: bash
         env:
           PYTHONPATH: ${{ github.workspace }}
@@ -54,6 +54,18 @@ jobs:
           set -o pipefail
           python tests/ui_transport_smoke.py 2>&1 | tee build/test-transport-ui.log
           python tests/ui_vof_smoke.py 2>&1 | tee build/test-vof-ui.log
+          python tests/ui_cht_smoke.py 2>&1 | tee build/test-cht-ui.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Arus-Suite-visual-evidence
+          path: |
+            build/Transport-*.png
+            build/VOF-*.png
+            build/VOF-native.csv
+            build/CHT-*.png
+            build/CHT-interfaces.csv
+          retention-days: 7
       - name: Package source distribution
         run: python ci/package.py dist/Arus-Suite-Linux-source.zip
       - uses: actions/upload-artifact@v4
@@ -70,6 +82,7 @@ jobs:
             build/test-linux.log
             build/test-transport-ui.log
             build/test-vof-ui.log
+            build/test-cht-ui.log
           retention-days: 7
   windows:
     runs-on: windows-latest
@@ -103,7 +116,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
           & $env:FOEHNCRAFT_EXE info
-          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase')) {
+          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase','test_cht')) {
             python "tests/$test.py" 2>&1 | Tee-Object -FilePath build/test-windows.log -Append
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }

@@ -1,6 +1,13 @@
-# Arus Suite 0.7.0-alpha — local CFD workbench
+# Arus Suite 0.7.1-alpha — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Native conjugate heat transfer (0.7.1)
+
+- Mesh → preview a genuine conformal multi-zone volume mesh. Zone names, numeric IDs and cell counts come from native VTKHDF. Color zones in Mesh or Post. No solid region is inferred from a CAD surface. Single uniform structured box can add a grid-aligned zone via Flow → CHT; re-preview before assignment. Existing mesh zones are not silently rewritten.
+- Flow → enable constant-density, constant-property Energy, then CHT. Choose existing solid zones leaving other zones fluid. Set solid density, heat capacity, isotropic conductivity, initial temperature and interface contact resistance. Single solid region; multiple solid regions, non-conformal contacts and advanced coupling remain TOML.
+- Real native temperature contour (fluid and solid), interface heat transfer CSV in Report and native separate first-law balances for each region. No synthesized temperature data. Existing advanced region/material configurations are preserved, not automatically replaced.
+- Verified: 300-cell layered fluid–solid conduction with analytic heat rate 0.44117647 W; solver interface 0.44118727 W. At contact resistance 0.01 m² K/W, analytic 0.38461538 W vs native 0.38463525 W. Forced-flow heated plate: interface 4.35629 W, outlet mixing-cup 300.85072 K, domain relative energy imbalance 3.70e-6. Native multizone VTKHDF export/import → mesh → assign → solve succeeded (4.31797 W, slightly different solver settings); not an independent mesh or experimental validation.
 
 ## Native multiphase VOF (0.7.0)
 

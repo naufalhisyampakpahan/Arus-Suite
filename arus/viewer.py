@@ -34,7 +34,7 @@ def load_data(path):
 
 def fields(g):
     cd=g.GetCellData()
-    return [cd.GetArrayName(i) for i in range(cd.GetNumberOfArrays()) if cd.GetArray(i) and cd.GetArray(i).GetNumberOfComponents()==1 and cd.GetArrayName(i) not in ('vtkGhostType','GlobalCellIds','OriginalCellIds','zone')]
+    return [cd.GetArrayName(i) for i in range(cd.GetNumberOfArrays()) if cd.GetArray(i) and cd.GetArray(i).GetNumberOfComponents()==1 and cd.GetArrayName(i) not in ('vtkGhostType','GlobalCellIds','OriginalCellIds') and (cd.GetArrayName(i)!='zone' or cd.GetArray(i).GetRange()[0]!=cd.GetArray(i).GetRange()[1])]
 
 def meta(g):
     return {"cells":g.GetNumberOfCells(),"points":g.GetNumberOfPoints(),"fields":fields(g),"bounds":list(g.GetBounds()),"velocity":bool(g.GetCellData().GetArray("velocity"))}
