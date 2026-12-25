@@ -63,6 +63,7 @@ jobs:
           python tests/ui_multizone_smoke.py 2>&1 | tee build/test-multizone-ui.log
           python tests/ui_parameter_smoke.py 2>&1 | tee build/test-parameter-ui.log
           python tests/ui_theme_smoke.py 2>&1 | tee build/test-theme-ui.log
+          python tests/ui_exchanger_smoke.py 2>&1 | tee build/test-exchanger-ui.log
           for t in ui_suite_smoke ui_sketch_smoke ui_post_smoke ui_import_smoke ui_step_smoke ui_mesh_tools_smoke ui_flow_manager_smoke ui_feature_smoke; do
             echo "Running $t" | tee -a build/test-core-ui.log
             python "tests/$t.py" 2>&1 | tee -a build/test-core-ui.log
@@ -87,6 +88,8 @@ jobs:
             build/Parameter-Study.png
             build/Parameter-study.csv
             build/Arus09-*.png
+            build/HX-*.png
+            build/HX-performance.csv
           retention-days: 7
       - name: Package source distribution
         run: python ci/package.py dist/Arus-Suite-Linux-source.zip
@@ -111,6 +114,7 @@ jobs:
             build/test-multizone-ui.log
             build/test-parameter-ui.log
             build/test-theme-ui.log
+            build/test-exchanger-ui.log
             build/test-core-ui.log
           retention-days: 7
   windows:
@@ -145,7 +149,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
           & $env:FOEHNCRAFT_EXE info
-          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase','test_cht','test_porous','test_mrf','test_dispersed','test_parameter_study')) {
+          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase','test_cht','test_porous','test_mrf','test_dispersed','test_parameter_study','test_exchanger','test_installer')) {
             python "tests/$test.py" 2>&1 | Tee-Object -FilePath build/test-windows.log -Append
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
@@ -163,3 +167,56 @@ jobs:
           name: Windows-test-log
           path: build/test-windows.log
           retention-days: 7
+
+  clean-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Package and extract to a new install folder
+        shell: bash
+        run: |
+          python ci/package.py dist/Arus-Suite-1.0.0.zip
+          python -c "from zipfile import ZipFile; ZipFile('dist/Arus-Suite-1.0.0.zip').extractall('clean install')"
+      - name: Bootstrap clean Linux install
+        if: runner.os == 'Linux'
+        working-directory: clean install/Arus-Suite
+        run: |
+          sh setup.sh
+          python ci/smoke_install.py
+          sudo apt-get update -qq
+          sudo apt-get install -y libglu1-mesa libgl1
+          .venv/bin/python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: -r requirements-cad-lock.txt
+          .venv/bin/python -c "import cadquery,gmsh; gmsh.initialize(); gmsh.finalize(); print('CAD worker OK')"
+          .venv/bin/python -m pip freeze > dependency-inventory.txt
+      - name: Bootstrap clean Windows install
+        if: runner.os == 'Windows'
+        working-directory: clean install/Arus-Suite
+        shell: cmd
+        run: |
+          call Setup-Arus.bat
+          if errorlevel 1 exit /b 1
+          python ci/smoke_install.py
+          if errorlevel 1 exit /b 1
+          .venv\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: -r requirements-cad-lock.txt
+          if errorlevel 1 exit /b 1
+          .venv\Scripts\python.exe -c "import cadquery,gmsh; gmsh.initialize(); gmsh.finalize(); print('CAD worker OK')"
+          if errorlevel 1 exit /b 1
+          .venv\Scripts\python.exe -m pip freeze > dependency-inventory.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Arus-Suite-1.0.0-install-${{ runner.os }}
+          path: |
+            dist/Arus-Suite-1.0.0.zip
+            clean install/Arus-Suite/dependency-inventory.txt
+          retention-days: 30

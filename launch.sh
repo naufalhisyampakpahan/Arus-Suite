@@ -1,5 +1,8 @@
 #!/bin/sh
-cd "$(dirname "$0")" || exit 1
+set -eu
+cd "$(dirname "$0")"
 export PYTHONUTF8=1
-python3 -m arus.preflight || exit 1
-exec python3 -m arus.server "$@"
+PYTHON=python3
+if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; fi
+"$PYTHON" -m arus.preflight
+exec "$PYTHON" -m arus.server "$@"

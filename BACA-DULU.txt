@@ -1,13 +1,18 @@
-ARUS SUITE 0.9.0 ALPHA — MULAI DI SINI
+ARUS SUITE 1.0.0 — MULAI DI SINI
 
-Pakai Windows yang sudah diperiksa dan bersih.
-1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
-2. Pastikan Python 3.12 dan FoehnCraft resmi 2.3.0 tersedia.
-   Jika paket inti belum ada, jalankan Setup-Arus.bat sekali pada komputer bersih, atau buka terminal di folder proyek:
-   python -m pip install -r requirements.txt
-3. Buka Launch-Arus.bat. Biarkan jendela terminal tetap terbuka.
-   Jika mesin FoehnCraft belum ditemukan, pilih "Pilih FoehnCraft"
-   dan isi lokasi foehn.exe yang resmi.
+1. Ekstrak ZIP ke folder tersendiri (jangan timpa proyek lama).
+2. Pasang Python 3.12 64-bit dari python.org. Windows: jalankan Setup-Arus.bat.
+   Linux x86-64: sh setup.sh (Python 3.12 + venv).
+   Setup memasang paket inti di .venv lokal dan FoehnCraft resmi 2.3.0
+   di .tools; SHA-256 arsip solver diperiksa sebelum dipakai.
+   Perlu koneksi internet dan ruang kosong sekitar 2 GB; tanpa hak admin.
+   CAD opsional: Setup-Arus-CAD.bat atau sh setup.sh --cad (ruang 3 GB).
+   Linux CAD juga memerlukan libGL/libGLU dari OS.
+3. Jalankan Launch-Arus.bat (Windows) atau sh launch.sh (Linux).
+   Biarkan terminal engine tetap terbuka. Tidak ada download saat launch.
+   Coba Proyek baru > Plate & frame: pasangan aliran berlawanan.
+   Baca examples/plate-exchanger-guide.md untuk geometri, kondisi batas,
+   grid dan hasil kinerja yang telah dihitung; model idealisasi pelat datar.
 4. Workbench menjadi halaman awal. Tiap blok CAD, Mesh, Flow,
    Post membuka jendela aplikasi terpisah namun satu engine lokal.
    Bisa juga dari Launch-Arus-CAD.bat, Launch-Arus-Mesh.bat,

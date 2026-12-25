@@ -15,6 +15,7 @@ from .cad_worker import dimensions
 from .bundle import imported_zip,export_bundle,migrate_elbow_bundle
 from .suite import MODULES,NAMES,module_url,native_open,SuiteLock
 from .multiphase import vof_summary
+from .heat_exchanger import summarize as exchanger_summary
 from .cht import native_zones,apply_cht,interfaces as cht_interfaces
 from .porous import apply_porous
 from .rotation import apply_mrf
@@ -341,7 +342,7 @@ class Workbench:
                 key=safe_name(d["id"]);self.project=Project.open(self.root/key/"project.arus.json")
             elif action=="new":
                 key="project-"+uuid.uuid4().hex[:10];template=d.get("template","channel")
-                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel","porous-channel","mrf-couette","two-fluid-column"):raise ValueError("Unknown template")
+                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel","plate-exchanger","porous-channel","mrf-couette","two-fluid-column"):raise ValueError("Unknown template")
                 if template=="elbow":
                     folder=self.root/key;cad=folder/"geometry"/"elbow-example"
                     shutil.copytree(ROOT/"examples/elbow",cad)
@@ -524,7 +525,7 @@ class Workbench:
             rr=residuals(self.out,2500) if self.out and self.out.exists() else []
             try:post=self.post_series();timeline=post.frames if post else []
             except (OSError,ValueError,KeyError):timeline=[]
-            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"multizone_meta":self.multizone_meta(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"parameter_options":parameter_options(c),"files":self.out.name if self.out else None}
+            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"multizone_meta":self.multizone_meta(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"exchanger_summary":exchanger_summary(d,self.result) if self.phase=="done" else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"parameter_options":parameter_options(c),"files":self.out.name if self.out else None}
     def study_snapshot(self):
         root=self.project.folder/"studies"
         for p in sorted(root.glob("*/study.json"),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -887,6 +888,8 @@ class Workbench:
             if a.get("scalars"):text+="<h2>Native scalar / species transport</h2><pre>"+html.escape(json.dumps(a["scalars"],indent=2))+"</pre>"
             transport_ledger=[x for x in a.get("balance",{}).get("last",{}).get("ledger",[]) if x.get("quantity","").startswith(("species ","element "))]
             if transport_ledger:text+="<h2>Native species and elemental balance</h2><pre>"+html.escape(json.dumps(transport_ledger,indent=2))+"</pre>"
+            hx=exchanger_summary(Case(self.project.case).doc.unwrap(),{"solves":[a]})
+            if hx:text+="<h2>Plate &amp; frame counterflow performance</h2><p>Idealized smooth representative passage pair, not a rated industrial exchanger.</p><pre>"+html.escape(json.dumps(hx,indent=2))+"</pre>"
             if cht_interfaces(a):text+="<h2>Native conjugate heat transfer interfaces</h2><pre>"+html.escape(json.dumps(cht_interfaces(a),indent=2))+"</pre>"
             if porous:text+="<h2>Native porous regions and boundary pressures (Pa)</h2><pre>"+html.escape(json.dumps({"regions":porous,"boundaries":a.get("boundaries",[])},indent=2))+"</pre>"
             if a.get("rotors"):text+="<h2>Native rotating-frame results (MRF)</h2><pre>"+html.escape(json.dumps(a["rotors"],indent=2))+"</pre>"

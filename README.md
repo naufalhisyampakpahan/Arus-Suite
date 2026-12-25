@@ -1,12 +1,18 @@
-# Arus Suite 0.9.0-alpha — local CFD workbench
+# Arus Suite 1.0.0 — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Release 1.0: verified setup and practical engineering example
+
+- Windows x86-64: install official Python 3.12, extract the GitHub ZIP to a writable user directory, run Setup-Arus.bat; Linux x86-64: Python 3.12 with venv support, extract and run sh setup.sh. Both install an isolated environment and official FoehnCraft 2.3.0, verifying the pinned SHA256 before extraction; no administrator rights needed. No solver is downloaded at launch. Optional Setup-Arus-CAD.bat or sh setup.sh --cad installs CADQuery/Gmsh. Linux CAD may require libGL/libGLU; user must install OS packages separately. Read BACA-DULU and THIRD_PARTY notes.
+- **Plate & frame**: a representative countercurrent flat-plate pass pair, water 340 K and 300 K, 1 mm stainless plate, 3 mm gaps, 200×50 mm active area. The actual three-zone 5,600-cell model includes four independently checked ports, temperature/velocity/pressure fields, duty 97.0453 W, LMTD 29.7587 K, apparent U 326.1 W/m²K, mass and energy closure, and CSV/HTML report. Three grids ran; base→fine heat duty changed 0.88%, pressure drop 5.38%, so **not mesh independent**. See [complete case guide](examples/plate-exchanger-guide.md) and included STEP geometry. Not a corrugated, manifold-resolved or industrial rated exchanger.
+- Clean-install smoke launches from extracted package and solves through the public local API with no globally installed solver or runtime module inheritance. The package does not redistribute Python dependency binaries or the solver; download locally through installer. Full experimental validation remains outside scope.
 
 ## Original ARUS visual language (0.9.0)
 
 - Industrial-editorial high-contrast design with skewed typographic display, dark instrument panels, per-module accent colors and an original ARUS mark. Workbench quick actions provide one-click case creation/import/demo, multizone STEP and parameter studies. Live module readiness remains linked to the actual project pipeline.
 - Four dedicated module windows stay separate; consistent header, readable data fields, compact wrapping physics toolbars, optional focus views, actual model/mesh/results, native report and timeline. Indonesian and English remain available; formatting is driven by the selected language, no synthetic content.
-- No external fonts, images, web tracking, animation framework or new rendering dependency. Existing WebGL viewer and actual physics outputs remain unchanged, plus reduced-motion support, keyboard-focus outlines, responsive layouts tested at widths 1366 and 1024. This is an alpha, not yet the final clean-OS installer or experimentally validated CFD platform.
+- No external fonts, images, web tracking, animation framework or new rendering dependency. Existing WebGL viewer and actual physics outputs remain unchanged, plus reduced-motion support, keyboard-focus outlines, responsive layouts tested at widths 1366 and 1024. The original visual language is retained in 1.0. It does not imply experimental validation.
 - Local assurance: 56 Python tests and 17 Chromium workflow scripts passed, including Workbench shortcuts, CAD sketch/operations, imported STEP and multizone, mesh quality/GCI, all implemented physics, real solve, report, post playback, focus and bilingual controls. See CI workflow and rendered visual evidence.
 
 ## Engineering parameter studies and bounded monitoring (0.8.5)
@@ -70,7 +76,7 @@ Flow → TRANSPORT:
 - Analytic plane Poiseuille example: expected 0.060 Pa, original solver 0.0595934 Pa, relative difference 0.678%; native relative velocity L2 0.00166778. Native Ghia Re100 cavity is also available. Report exposes original analytic/reference errors. Verification against analytical/numerical references is distinct from validation against experiments.
 
 ## Build on GitHub
-GitHub Actions runs pinned original solver binaries on Linux and Windows, verifies release SHA-256, tests numerical functionality, and creates source-based ZIP artifacts. Windows CI tests core features without optional CAD; not a standalone EXE installer. Linux includes CAD tests. Open the Actions tab for status and source packages. Private repository during alpha; no user simulations or credentials are included.
+GitHub Actions runs pinned original solver binaries on Linux and Windows, verifies release SHA-256, tests numerical functionality, and creates source-based ZIP artifacts. Windows and Linux CI test the source package and isolated installer with pinned official native solver. This is a Python 3.12 bootstrap installer, not a standalone EXE. Linux and Windows optional CAD are tested separately in CI. Open the Actions tab for status and source packages. Private repository; no user simulations or credentials are included.
 
 ## Arus Mesh (0.5.1)
 - Native hex and tetrahedral generated meshes; control interval counts in each original coordinate direction, optional refinement level and ratio/symmetric grading. Domain extent and physical boundary settings remain unchanged. Conservative preflight cell budget before committing; polyhedral visualization remains unsupported; mixed is not exposed in the GUI because the native point-location test failed on a trial grid. Advanced generated forms remain TOML.

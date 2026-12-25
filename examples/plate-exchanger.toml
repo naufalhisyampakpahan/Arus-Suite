@@ -1,0 +1,112 @@
+# One representative flat-plate pass pair of a gasketed plate-and-frame exchanger.
+# SI units. Two isolated countercurrent water passages and a resolved stainless plate.
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 3
+upper = [0.20, 0.007, 0.05]
+cells = [40, 14, 10]
+[[mesh.generate.segments.y]]
+to = 0.003
+cells = 6
+[[mesh.generate.segments.y]]
+to = 0.004
+cells = 2
+[[mesh.generate.segments.y]]
+to = 0.007
+cells = 6
+[[mesh.generate.zones]]
+name = "hot_channel"
+lower = [0,0,0]
+upper = [0.20,0.003,0.05]
+[[mesh.generate.zones]]
+name = "steel_plate"
+lower = [0,0.003,0]
+upper = [0.20,0.004,0.05]
+[[mesh.generate.zones]]
+name = "cold_channel"
+lower = [0,0.004,0]
+upper = [0.20,0.007,0.05]
+[[mesh.generate.split]]
+boundary = "xmin"
+axis = "y"
+at = 0.004
+name = "cold_outlet"
+[[mesh.generate.split]]
+boundary = "xmin"
+axis = "y"
+at = 0.003
+name = "plate_left"
+[[mesh.generate.split]]
+boundary = "xmax"
+axis = "y"
+at = 0.004
+name = "cold_inlet"
+[[mesh.generate.split]]
+boundary = "xmax"
+axis = "y"
+at = 0.003
+name = "plate_right"
+[fluid]
+density = 998.2
+viscosity = 0.001
+specific_heat = 4180.0
+conductivity = 0.6
+temperature = 320.0
+[materials.stainless]
+kind = "solid"
+density = 8000.0
+specific_heat = 500.0
+conductivity = 16.0
+[regions.plate]
+kind = "solid"
+zones = ["steel_plate"]
+material = "stainless"
+[regions.plate.initial]
+temperature = 320.0
+[interfaces.plate_contact]
+regions = ["fluid","plate"]
+contact_resistance = 0.0
+[energy]
+initial = 320.0
+temperature_dependent = false
+density = "constant"
+[boundary.xmin]
+type = "velocity-inlet"
+normal_velocity = 0.015
+[boundary.xmin.energy]
+temperature = 340.0
+[boundary.xmax]
+type = "static-pressure-outlet"
+pressure = 0.0
+[boundary.plate_left]
+type = "wall"
+[boundary.plate_right]
+type = "wall"
+[boundary.cold_inlet]
+type = "velocity-inlet"
+normal_velocity = 0.015
+[boundary.cold_inlet.energy]
+temperature = 300.0
+[boundary.cold_outlet]
+type = "static-pressure-outlet"
+pressure = 0.0
+[boundary.ymin]
+type = "wall"
+[boundary.ymax]
+type = "wall"
+[boundary.zmin]
+type = "wall"
+[boundary.zmax]
+type = "wall"
+[solver]
+algorithm = "simplec"
+tolerance = 1e-8
+max_iterations = 2200
+[solver.momentum]
+scheme = "upwind"
+relaxation = 0.75
+[solver.energy]
+tolerance = 1e-10
+max_iter = 500
+sweeps = 4

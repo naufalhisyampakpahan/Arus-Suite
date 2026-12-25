@@ -5,15 +5,16 @@ from dataclasses import dataclass
 from pathlib import Path
 import tomlkit
 
-VERSION="0.9.0-alpha"
+VERSION="1.0.0"
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT_SCHEMA=1
 
 def find_solver():
-    names=[os.getenv("FOEHNCRAFT_EXE"),shutil.which("foehn"),shutil.which("foehn.exe")]
+    native = ROOT/".tools"/"foehncraft-2.3.0"/("foehn.exe" if os.name=="nt" else "foehn")
+    names=[os.getenv("FOEHNCRAFT_EXE"),str(native),shutil.which("foehn"),shutil.which("foehn.exe")]
     if os.name=="nt":
         names.append(str(Path.home()/"Downloads/Compressed/foehncraft-2.3.0-windows-x86_64/foehncraft-2.3.0-windows-x86_64/foehn.exe"))
-    names.extend(str(p) for p in (ROOT/".tools").glob("**/foehn") if p.is_file())
+    names.extend(str(p) for p in (ROOT/".tools").glob("**/foehn.exe" if os.name=="nt" else "**/foehn") if p.is_file())
     return next((Path(n).resolve() for n in names if n and Path(n).is_file()),None)
 
 def atomic_write(path:Path, text:str):

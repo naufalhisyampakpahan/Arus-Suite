@@ -1,0 +1,18 @@
+Arus Suite 1.0.0 candidate — local verification, 25 Dec 2026.
+- Clean extracted Linux source archive, fresh isolated Python 3.12 venv:
+  core packages installed from official wheels; pip check and arus.preflight passed.
+  Official solver archive hash verified; local .tools FoehnCraft 2.3.0 discovered.
+  Actual launch.sh -> local HTTP -> project creation -> native heat exchanger solve passed.
+- Plate & frame actual generated 3-zone mesh, 5600 total cells, 4800 fluid cells;
+  native CHT solution converged in 48 iterations. All four ports exist and
+  are checked separately; hot duty 97.045306231 W, cold duty 97.045306234 W,
+  both pressure drops about 3.91678743 Pa; native thermal results and CSV exported.
+- Mesh refinement: 700/5600/44800 total cells. Each converged; Q =
+  97.546165/97.045306/96.196132 W; hot pressure drop =
+  3.331885/3.916787/4.127645 Pa. Pressure drop not grid independent.
+- Chromium native case workflow: mesh zone, physical temperature contour,
+  numerical report + actual performance CSV. No browser page errors.
+- Corrupt archive rejected before publishing solver binary.
+- STEP reference three solids: 30000 + 10000 + 30000 mm^3.
+- Windows and Linux CI checks are required; see Actions for final status.
+- Private source distribution; not an industrial rating or experimental validation.
