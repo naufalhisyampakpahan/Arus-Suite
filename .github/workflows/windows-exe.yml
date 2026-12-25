@@ -42,14 +42,15 @@ jobs:
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           if (!(Test-Path $csc)) { throw 'C# Windows compiler missing' }
           $stage = Join-Path $pwd 'build\windows-app'
-          & $csc /nologo /target:winexe /optimize+ /platform:x64 /r:System.Windows.Forms.dll /r:System.Core.dll "/win32icon:$stage\Arus.ico" "/out:$stage\Arus.exe" 'ci/windows/Launcher.cs'
+          $source = (Resolve-Path 'ci\windows\Launcher.cs').Path
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 /r:System.Windows.Forms.dll /r:System.Core.dll "/win32icon:$stage\Arus.ico" "/out:$stage\Arus.exe" $source
           if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed' }
       - name: Compile native Setup EXE
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (!(Test-Path $iscc)) { throw 'Preinstalled Inno Setup compiler missing' }
-          & $iscc 'ci/windows/Arus.iss'
+          & $iscc (Resolve-Path 'ci\windows\Arus.iss').Path
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup build failed' }
           $setup = Get-Item 'dist/Arus-Suite-1.0.0-Windows-x64-Setup.exe'
           $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
