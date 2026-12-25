@@ -1,6 +1,13 @@
-# Arus Suite 0.8.5-alpha — local CFD workbench
+# Arus Suite 0.9.0-alpha — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Original ARUS visual language (0.9.0)
+
+- Industrial-editorial high-contrast design with skewed typographic display, dark instrument panels, per-module accent colors and an original ARUS mark. Workbench quick actions provide one-click case creation/import/demo, multizone STEP and parameter studies. Live module readiness remains linked to the actual project pipeline.
+- Four dedicated module windows stay separate; consistent header, readable data fields, compact wrapping physics toolbars, optional focus views, actual model/mesh/results, native report and timeline. Indonesian and English remain available; formatting is driven by the selected language, no synthetic content.
+- No external fonts, images, web tracking, animation framework or new rendering dependency. Existing WebGL viewer and actual physics outputs remain unchanged, plus reduced-motion support, keyboard-focus outlines, responsive layouts tested at widths 1366 and 1024. This is an alpha, not yet the final clean-OS installer or experimentally validated CFD platform.
+- Local assurance: 56 Python tests and 17 Chromium workflow scripts passed, including Workbench shortcuts, CAD sketch/operations, imported STEP and multizone, mesh quality/GCI, all implemented physics, real solve, report, post playback, focus and bilingual controls. See CI workflow and rendered visual evidence.
 
 ## Engineering parameter studies and bounded monitoring (0.8.5)
 

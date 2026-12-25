@@ -1,0 +1,15 @@
+Arus Suite 0.9.0-alpha — original industrial/editorial theme
+Distinct module accents, workbench quick action rail, dark instrument
+header/sidebar, actual project readiness, wrapping physics controls,
+resizable responsive panes, keyboard focus and reduced motion.
+Tested Chromium 1366x768 and 1024x768 with no horizontal overflow:
+Workbench Indonesia/English, dedicated CAD sketch, native mesh preview,
+Flow settings and full native solve, real Post contour, focus mode,
+native report. No new external UI dependencies or remote assets.
+This is a functional alpha, not yet an installed 1.0 application.
+
+Final local verification: 56 Python numerical/application regression tests
+and 17 actual Chromium workflow scripts passed (9 physics/study/theme
+and 8 legacy core CAD/mesh/flow/post/import studies). Fixed a click
+bubbling regression found by those tests: page stage marker is separate
+from navigation button data attributes, so checkbox native events work.

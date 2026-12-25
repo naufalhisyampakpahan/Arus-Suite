@@ -1,4 +1,4 @@
-ARUS SUITE 0.8.5 ALPHA — MULAI DI SINI
+ARUS SUITE 0.9.0 ALPHA — MULAI DI SINI
 
 Pakai Windows yang sudah diperiksa dan bersih.
 1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
@@ -223,3 +223,14 @@ ARUS STUDI PARAMETER 0.8.5
 - Hasil delta p, laju massa, iterasi, estimasi RAM dan waktu; CSV dan
   ZIP studi memuat sumber serta log/result asli. Studi berhenti bila
   solver tidak konvergen. Tanpa VTKHDF besar untuk menghemat disk.
+
+
+ARUS SUITE 0.9.0 — ANTARMUKA BARU
+- Workbench baru, aksi cepat, empat jendela modul dengan warna identitas
+  berbeda. Tampilan lokal, tidak perlu internet untuk UI.
+- Flow: toolbar fisika membungkus sesuai lebar, semua editor tetap asli.
+- CAD, Mesh dan Post punya viewport luas; tombol pengaturan menyembunyikan
+  panel untuk fokus, tombol Analisis menampilkan monitor pada Post.
+- Indonesia/English, fokus keyboard, reduced motion, font sistem;
+  tanpa dependensi grafis tambahan. Ini masih alpha, v1.0 installer dan
+  pengujian sistem bersih berada di roadmap selanjutnya.

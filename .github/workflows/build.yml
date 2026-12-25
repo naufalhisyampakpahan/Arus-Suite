@@ -51,6 +51,8 @@ jobs:
         run: |
           python -m pip install playwright==1.62.0
           python -m playwright install --with-deps chromium --only-shell
+          export CHROME_TEST_EXE="$(find "$HOME/.cache/ms-playwright" -type f -name chrome-headless-shell | sort | head -1)"
+          if [[ ! -x "$CHROME_TEST_EXE" ]]; then echo "Chromium headless shell not found"; exit 1; fi
           set -o pipefail
           python tests/ui_transport_smoke.py 2>&1 | tee build/test-transport-ui.log
           python tests/ui_vof_smoke.py 2>&1 | tee build/test-vof-ui.log
@@ -60,6 +62,11 @@ jobs:
           python tests/ui_dispersed_smoke.py 2>&1 | tee build/test-dispersed-ui.log
           python tests/ui_multizone_smoke.py 2>&1 | tee build/test-multizone-ui.log
           python tests/ui_parameter_smoke.py 2>&1 | tee build/test-parameter-ui.log
+          python tests/ui_theme_smoke.py 2>&1 | tee build/test-theme-ui.log
+          for t in ui_suite_smoke ui_sketch_smoke ui_post_smoke ui_import_smoke ui_step_smoke ui_mesh_tools_smoke ui_flow_manager_smoke ui_feature_smoke; do
+            echo "Running $t" | tee -a build/test-core-ui.log
+            python "tests/$t.py" 2>&1 | tee -a build/test-core-ui.log
+          done
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -79,6 +86,7 @@ jobs:
             build/MultiZone-*.png
             build/Parameter-Study.png
             build/Parameter-study.csv
+            build/Arus09-*.png
           retention-days: 7
       - name: Package source distribution
         run: python ci/package.py dist/Arus-Suite-Linux-source.zip
@@ -102,6 +110,8 @@ jobs:
             build/test-dispersed-ui.log
             build/test-multizone-ui.log
             build/test-parameter-ui.log
+            build/test-theme-ui.log
+            build/test-core-ui.log
           retention-days: 7
   windows:
     runs-on: windows-latest
