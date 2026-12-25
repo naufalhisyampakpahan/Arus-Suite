@@ -1,6 +1,6 @@
 """Install and exercise the compiled Windows GUI launcher and uninstall safely."""
 from pathlib import Path
-import json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
+import base64, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
 def main():
     setup=Path(sys.argv[1]).resolve()
     assert setup.open("rb").read(2)==b"MZ"
@@ -20,8 +20,11 @@ def main():
         assert (install/".tools/foehncraft-2.3.0/foehn.exe").is_file()
         run([install/"runtime/python.exe","-m","arus.preflight"])
         # Verify shortcut is genuine and points to installed EXE.
-        ps='$p=(New-Object -ComObject WScript.Shell).SpecialFolders.Item("Desktop"); $l=Join-Path $p "Arus Suite.lnk"; if (!(Test-Path $l)) {throw "Desktop shortcut missing"}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut($l); if ($s.TargetPath -ne $env:ARUS_EXPECTED_EXE) {throw "Wrong shortcut target"}; Write-Output $s.TargetPath'
-        shell_env["ARUS_EXPECTED_EXE"]=str(exe);run(["powershell.exe","-NoProfile","-NonInteractive","-Command",ps])
+        ps='$p=(New-Object -ComObject WScript.Shell).SpecialFolders.Item("Desktop"); $l=Join-Path $p "Arus Suite.lnk"; if (!(Test-Path $l)) {throw "Desktop shortcut missing"}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut($l); [Console]::Write($s.TargetPath)'
+        encoded=base64.b64encode(ps.encode("utf-16le")).decode("ascii")
+        target=subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",encoded],env=shell_env,text=True,timeout=30).strip()
+        print("Shortcut target:",repr(target),"expected:",repr(str(exe)),flush=True)
+        assert target and Path(target).exists() and os.path.samefile(target,exe),"Shortcut does not resolve to installed EXE"
         process=subprocess.Popen([str(exe),"--wait","--no-browser","--data",str(data)],env=shell_env)
         try:
             deadline=time.monotonic()+100
@@ -65,6 +68,8 @@ def main():
             saved=list(data.glob("*/project.arus.json"));assert saved
             uninstaller=next(install.glob("unins*.exe"));run([uninstaller,"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"],timeout=180)
             assert all(p.exists() for p in saved),"Uninstall removed project data"
+            deadline=time.monotonic()+40
+            while exe.exists() and time.monotonic()<deadline:time.sleep(.4)
             assert not exe.exists(),"Uninstaller left Arus.exe"
             print("PASS: optional CAD installation, uninstall and independent project preservation.")
         finally:
