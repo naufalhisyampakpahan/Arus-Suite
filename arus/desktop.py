@@ -54,6 +54,14 @@ def cad_addon(data,quiet):
         with tempfile.TemporaryDirectory(prefix="cad-install-",dir=lib) as stage:
             stage=Path(stage)
             subprocess.run([sys.executable,"-m","pip","--isolated","install","--index-url","https://pypi.org/simple","--only-binary=:all:","--target",str(stage),"-c",str(ROOT/"requirements-lock.txt"),"-r",str(ROOT/"requirements-cad-lock.txt")],check=True,stdout=sys.stdout,stderr=sys.stderr,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            # pip --target can place Gmsh's wheel .data DLL in Scripts/share folders
+            # rather than the locations its Python module searches. Keep the
+            # official file intact and put a copy beside gmsh.py, its first lookup.
+            dlls=list(stage.rglob("gmsh-5.0.dll"))
+            if len(dlls)!=1:raise RuntimeError(f"Expected exactly one official Gmsh DLL, found {len(dlls)}")
+            dll=dlls[0]
+            print("Gmsh wheel DLL:",dll,flush=True)
+            if dll.parent!=stage:shutil.copy2(dll,stage/dll.name)
             # Validation under the new overlay; do not publish an incomplete wheel install.
             subprocess.run([sys.executable,"-c","import sys;sys.path.append(sys.argv[1]);import cadquery,gmsh;gmsh.initialize();gmsh.finalize();print('CAD add-on validation OK')",str(stage)],check=True,stdout=sys.stdout,stderr=sys.stderr,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
             if target.exists():
