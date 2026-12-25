@@ -51,6 +51,12 @@ def choice(data,key,allowed):
     return v
 def apply_config(c:Case,d,exe):
     action=d["action"];doc=c.doc
+    if doc.get("two_fluid"):
+        if (action=="energy" and d.get("enabled")) or (action=="time" and (not d.get("transient") or d.get("scheme")!="bdf1")) or (action=="numerics" and d.get("turbulence")!="laminar") or action in ("vof_set","species_set","scalar_set","buoyancy"):raise ValueError("Graphical dispersed model requires transient BDF1, laminar and isothermal; use TOML for advanced models")
+        if action=="boundary_type":
+            old=doc.get("boundary",{}).get(d.get("boundary"),{})
+            from .transport import INLETS
+            if (old.get("type") in INLETS)!=(d.get("type") in INLETS):raise ValueError("Update dispersed inlet definitions in TOML or disable two-fluid first")
     if doc.get("mrf"):
         if (action=="energy" and d.get("enabled")) or (action=="time" and d.get("transient")) or (action=="numerics" and d.get("turbulence")!="laminar") or action in ("vof_set","species_set","scalar_set","buoyancy"):raise ValueError("Graphical steady MRF supports single-phase laminar flow; advanced models use TOML")
         if action=="boundary_type" and d.get("boundary") in {w for r in doc["mrf"] for w in r.get("walls",[])}:raise ValueError("Rotor wall motion preserved; remove MRF first or edit TOML")

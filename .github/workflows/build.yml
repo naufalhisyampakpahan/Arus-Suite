@@ -44,7 +44,7 @@ jobs:
           "$FOEHNCRAFT_EXE" info
           set -o pipefail
           python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee build/test-linux.log
-      - name: Verify transport, VOF, CHT, porous and MRF interfaces in Chromium
+      - name: Verify native physics interfaces in Chromium
         shell: bash
         env:
           PYTHONPATH: ${{ github.workspace }}
@@ -57,6 +57,7 @@ jobs:
           python tests/ui_cht_smoke.py 2>&1 | tee build/test-cht-ui.log
           python tests/ui_porous_smoke.py 2>&1 | tee build/test-porous-ui.log
           python tests/ui_mrf_smoke.py 2>&1 | tee build/test-mrf-ui.log
+          python tests/ui_dispersed_smoke.py 2>&1 | tee build/test-dispersed-ui.log
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -71,6 +72,8 @@ jobs:
             build/Porous-boundaries.csv
             build/MRF-*.png
             build/MRF-rotors.csv
+            build/Two-fluid-*.png
+            build/Two-fluid-native.csv
           retention-days: 7
       - name: Package source distribution
         run: python ci/package.py dist/Arus-Suite-Linux-source.zip
@@ -91,6 +94,7 @@ jobs:
             build/test-cht-ui.log
             build/test-porous-ui.log
             build/test-mrf-ui.log
+            build/test-dispersed-ui.log
           retention-days: 7
   windows:
     runs-on: windows-latest
@@ -124,7 +128,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
           & $env:FOEHNCRAFT_EXE info
-          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase','test_cht','test_porous','test_mrf')) {
+          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase','test_cht','test_porous','test_mrf','test_dispersed')) {
             python "tests/$test.py" 2>&1 | Tee-Object -FilePath build/test-windows.log -Append
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }

@@ -1,0 +1,12 @@
+Arus Suite 0.7.4-alpha | original FoehnCraft 2.3.0
+Isothermal laminar air-water bubble column (144 cells), gas diameter 4 mm;
+150 BDF1 time steps of 0.002 s to t=0.3 s and 5 actual VTKHDF snapshots.
+Final alpha range 0.050375054831166735 to 0.050396984181620044.
+Mean alpha 0.05038601950639339.
+Gas-liquid slip from native field extrema averages: 0.22477726950490584 m/s.
+Native drag-law expectation at mean alpha: 0.22470044396332933 m/s.
+Relative slip difference ~0.0342%; native gas residual 3.4779746094435004e-9.
+Chromium: dispersed editor, solve, actual fraction/time frames, gas
+velocity field and native two-fluid CSV PASS.
+No experimental bubble-column validation; phase change, multiple sizes,
+thermal dispersed model and advanced coupling not claimed.

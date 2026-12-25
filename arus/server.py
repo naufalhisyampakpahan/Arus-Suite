@@ -18,6 +18,7 @@ from .multiphase import vof_summary
 from .cht import native_zones,apply_cht,interfaces as cht_interfaces
 from .porous import apply_porous
 from .rotation import apply_mrf
+from .dispersed import apply_dispersed,two_fluid_summary
 from .flow_config import catalogue,material_at,apply_config,number as flow_number
 
 TOKEN=secrets.token_urlsafe(24)
@@ -339,7 +340,7 @@ class Workbench:
                 key=safe_name(d["id"]);self.project=Project.open(self.root/key/"project.arus.json")
             elif action=="new":
                 key="project-"+uuid.uuid4().hex[:10];template=d.get("template","channel")
-                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel","porous-channel","mrf-couette"):raise ValueError("Unknown template")
+                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break","cht-conduction","cht-channel","porous-channel","mrf-couette","two-fluid-column"):raise ValueError("Unknown template")
                 if template=="elbow":
                     folder=self.root/key;cad=folder/"geometry"/"elbow-example"
                     shutil.copytree(ROOT/"examples/elbow",cad)
@@ -434,6 +435,8 @@ class Workbench:
                     table[name]=item
                 c.doc["boundary"]=table
                 c.doc["solver"]={"algorithm":"simple","tolerance":1e-5,"max_iterations":1000,"momentum":{"scheme":"upwind","relaxation":0.6},"pressure":{"relaxation":0.3}}
+            elif action in ("two_fluid_set","two_fluid_remove"):
+                apply_dispersed(c,d)
             elif action in ("mrf_set","mrf_remove"):
                 apply_mrf(c,d,self.zone_catalog())
             elif action in ("porous_set","porous_remove"):
@@ -486,7 +489,7 @@ class Workbench:
             rr=residuals(self.out)[-2500:] if self.out and self.out.exists() else []
             try:post=self.post_series();timeline=post.frames if post else []
             except (OSError,ValueError,KeyError):timeline=[]
-            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
+            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"mesh_zones":self.zone_catalog(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
     def study_snapshot(self):
         root=self.project.folder/"studies"
         for p in sorted(root.glob("*/study.json"),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -794,6 +797,8 @@ class Workbench:
             if a.get("balance",{}).get("first_law"):text+="<h2>First-law energy balance (solver output)</h2><pre>"+html.escape(json.dumps(a["balance"]["first_law"],indent=2))+"</pre>"
         v=vof_summary(self.out) if self.out else None
         if v:text+="<h2>Native VOF diagnostics (vof.csv)</h2><pre>"+html.escape(json.dumps(v,indent=2))+"</pre>"
+        v2=two_fluid_summary(self.out) if self.out else None
+        if v2:text+="<h2>Native dispersed two-fluid diagnostics</h2><pre>"+html.escape(json.dumps(v2,indent=2))+"</pre>"
         text+="<h2>Limitations</h2><pre>"+html.escape(json.dumps(r.get("limitations",[]),indent=2))+"</pre><p>Numerical result; not validation of a physical system.</p>"
         return text.encode("utf-8")
 
@@ -818,7 +823,7 @@ class Handler(BaseHTTPRequestHandler):
             if p=="/api/state":
                 if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
                 self.reply(self.server.app.snapshot());return
-            if p.startswith(("/api/bundle","/api/cad/file/","/api/report","/api/study/archive","/api/study/field","/api/vof/csv")):
+            if p.startswith(("/api/bundle","/api/cad/file/","/api/report","/api/study/archive","/api/study/field","/api/vof/csv","/api/twofluid/csv")):
                 expected=self.headers.get("X-Arus-Revision")
                 if expected and expected!=self.server.app.revision():return self.reply({"error":"Project changed in another module. Refresh first."},409)
             if p=="/api/bundle":
@@ -838,6 +843,16 @@ class Handler(BaseHTTPRequestHandler):
                 if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
                 with self.server.app.lock:self.send_bytes(self.server.app.study_archive(),"application/zip",download="Arus-CAD-study.zip")
                 return
+            if p=="/api/twofluid/csv":
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                a=self.server.app
+                with a.lock:
+                    if self.headers.get("X-Arus-Revision")!=a.revision():raise ValueError("Refresh the current project before downloading")
+                    if a.phase!="done" or not a.result or not a.out or not Case(a.project.case).doc.get("two_fluid"):raise ValueError("No current two-fluid run")
+                    f=a.out/"two_fluid.csv"
+                    if not f.is_file() or f.stat().st_size>60*1024**2:raise ValueError("Native two-fluid CSV unavailable or exceeds download size")
+                    b=f.read_bytes()
+                self.send_bytes(b,"text/csv; charset=utf-8",download="Arus-two-fluid-native.csv");return
             if p=="/api/vof/csv":
                 if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
                 a=self.server.app

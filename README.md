@@ -1,6 +1,12 @@
-# Arus Suite 0.7.3-alpha — local CFD workbench
+# Arus Suite 0.7.4-alpha — local CFD workbench
 
 Independent graphical workbench powered by the original [FoehnCraft v2.3.0](https://github.com/chiefenne/Foehncraft/tree/v2.3.0). The solver is not replaced or modified. Local browser/app mode binds to loopback only, with per-session token and Host/Origin checks. Start with **BACA-DULU.txt**.
+
+## Native dispersed two-fluid flow (0.7.4)
+
+- Flow → 2-FLUID after setting explicit constant liquid density/viscosity and transient PISO BDF1: gas density/viscosity/name, one bubble diameter, surface tension, initial/inlet volume fraction, gravity, gas inlet velocity or native terminal-slip default, substep Courant and solver outer iterations/tolerance. Distinct from interface-capturing VOF; gas and liquid velocities solved separately.
+- Actual native gas volume-fraction and velocity fields, true snapshots, gas residual and volume diagnostics, native two_fluid.csv download. Lift/wall and transport choices are schema-backed; the included laminar bubble-column verification exercises lift/wall off and upwind. Multi-size dispersion, phase change, thermal two-fluid and advanced interactions are intentionally still TOML; no untested GUI claims.
+- Bubble-column case inspired by the documented [native two-fluid benchmark](https://github.com/chiefenne/Foehncraft/blob/v2.3.0/examples/cases/flow/two_fluid_column.toml), with independently configured geometry 0.03×0.12×0.002 m, 144 cells, 150 BDF1 steps to 0.30 s, five snapshots. Final mean alpha 0.0503860. Slip 0.22477727 m/s, native drag-law analytical estimate 0.22470044 m/s; relative difference 0.0342%. Gas residual 3.478e-9. No experimental validation or mesh independence claimed. CHT continues to provide verified thermal coupling for a single fluid and solid; thermal dispersed models remain unverified.
 
 ## Native steady moving reference frame (0.7.3)
 

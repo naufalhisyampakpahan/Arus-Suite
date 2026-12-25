@@ -1,4 +1,4 @@
-ARUS SUITE 0.7.3 ALPHA — MULAI DI SINI
+ARUS SUITE 0.7.4 ALPHA — MULAI DI SINI
 
 Pakai Windows yang sudah diperiksa dan bersih.
 1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
@@ -191,3 +191,13 @@ ARUS FLOW MRF 0.7.3
 - Contoh Taylor–Couette: 576 sel, analitik; tampilan kecepatan aktual,
   torsi dan daya native di Laporan. Ini steady frozen rotor, tidak
   ada animasi perputaran mesh atau validasi impeller berbilah penuh.
+
+
+ARUS FLOW DUA FLUIDA 0.7.4
+- Buka 2-FLUID setelah properti cairan konstan dan waktu PISO BDF1.
+  Atur ukuran gelembung, densitas/viskositas gas, tegangan permukaan,
+  gravitasi dan komposisi inlet. Kecepatan gas dan cairan dipisahkan.
+- Contoh bubble column: 144 sel, 150 langkah, 5 snapshot. Fraksi gas
+  dan kecepatan asli tersedia di Post, CSV native di laporan.
+- Ini model laminar isotermal dengan satu ukuran gelembung, bukan
+  pendidihan, spray, polidispers atau simulasi VOF.

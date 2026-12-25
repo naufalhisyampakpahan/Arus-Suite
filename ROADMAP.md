@@ -21,7 +21,7 @@
 | 0.7.1 | CHT: conformal cell zones, solid material, contact resistance, temperature and interface heat transfer, regional first laws | Layered analytic conduction with/without contact resistance; forced heated plate; native multizone import |
 | 0.7.2 | Native isotropic porous zones and Ergun packed-bed inputs, boundary pressure and CSV | Manual Darcy–Forchheimer and Ergun analytics, browser workflow and mass balance |
 | 0.7.3 | Native steady one-rotor MRF with configurable axis, speed, explicit wall motion, rotor torque/power CSV | Taylor–Couette analytic frame reversal and angular momentum ledger; native bladed-rotor limitation retained |
-| 0.7.4 | Dispersed multiphase and expanded supported thermal physics | Native model verification and explicit limits; no untested physics claims |
+| 0.7.4 | Native laminar isothermal two-fluid dispersion, gas velocity/fraction and time-series diagnostics | Bubble-column drag-law slip and bounded fraction; browser; thermal/phase-change combinations remain unverified TOML |
 | 0.8.0 | Stronger CAD, multizone mesh, import/export, quality and validation | Independent imported geometry and named-boundary/zone tests |
 | 0.8.5 | Engineering studies: parameter sweeps, benchmark regression, uncertainty, performance and documentation | Automated comparison, conservation limits, machine-specific CPU/RAM checks |
 | 0.9.0 | Radical Persona-inspired UI refresh across each separate app, bilingual, accessibility and workflow polish | Actual usability and import-to-result tests on desktop |
