@@ -1,6 +1,6 @@
 """Native Windows launcher support: private data directory, logs, optional CAD, graceful stop."""
 from __future__ import annotations
-import argparse,ctypes,json,os,re,subprocess,sys,tempfile,time,traceback,urllib.request,urllib.error
+import argparse,ctypes,hashlib,json,os,re,subprocess,sys,tempfile,time,traceback,urllib.request,urllib.error,zipfile
 from pathlib import Path
 from .core import ROOT
 from .suite import MODULES,SuiteLock
@@ -51,17 +51,31 @@ def cad_addon(data,quiet):
         if cad_available():ui("CAD add-on is already installed.",quiet=quiet);return
         lib=runtime/"Lib";target=lib/"cad-packages"
         if shutil.disk_usage(runtime).free<2*1024**3:raise RuntimeError("At least 2 GB of free disk is needed for the optional CAD add-on.")
-        with tempfile.TemporaryDirectory(prefix="cad-install-",dir=lib) as stage:
-            stage=Path(stage)
-            subprocess.run([sys.executable,"-m","pip","--isolated","install","--index-url","https://pypi.org/simple","--only-binary=:all:","--target",str(stage),"-c",str(ROOT/"requirements-lock.txt"),"-r",str(ROOT/"requirements-cad-lock.txt")],check=True,stdout=sys.stdout,stderr=sys.stderr,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-            # pip --target can place Gmsh's wheel .data DLL in Scripts/share folders
-            # rather than the locations its Python module searches. Keep the
-            # official file intact and put a copy beside gmsh.py, its first lookup.
-            dlls=list(stage.rglob("gmsh-5.0.dll"))
-            if len(dlls)!=1:raise RuntimeError(f"Expected exactly one official Gmsh DLL, found {len(dlls)}")
-            dll=dlls[0]
-            print("Gmsh wheel DLL:",dll,flush=True)
-            if dll.parent!=stage:shutil.copy2(dll,stage/dll.name)
+        with tempfile.TemporaryDirectory(prefix="cad-install-",dir=lib) as stage, tempfile.TemporaryDirectory(prefix="gmsh-wheel-",dir=lib) as wheelhouse:
+            stage=Path(stage);wheelhouse=Path(wheelhouse)
+            flags={"check":True,"stdout":sys.stdout,"stderr":sys.stderr,"creationflags":getattr(subprocess,"CREATE_NO_WINDOW",0)}
+            # Official Windows wheel contains the DLL in .data/data/lib, which
+            # pip --target may omit when its temporary Windows lib paths collide.
+            # Fetch the pinned wheel, verify its exact digest, and extract that
+            # single native DLL and all upstream license notices without modification.
+            subprocess.run([sys.executable,"-m","pip","--isolated","download","--index-url","https://pypi.org/simple","--platform","win_amd64","--only-binary=:all:","--no-deps","--dest",str(wheelhouse),"gmsh==5.0.0"],**flags)
+            wheel=wheelhouse/"gmsh-5.0.0-py2.py3-none-win_amd64.whl"
+            with wheel.open("rb") as stream:
+                digest=hashlib.file_digest(stream,"sha256").hexdigest()
+            if digest!="f1883d840c1bccfd23b15076d039f20d1ddc04789ff142e12120f6e29d1b0ff8":raise RuntimeError("Official Gmsh wheel SHA256 mismatch")
+            subprocess.run([sys.executable,"-m","pip","--isolated","install","--index-url","https://pypi.org/simple","--only-binary=:all:","--target",str(stage),"-c",str(ROOT/"requirements-lock.txt"),"-r",str(ROOT/"requirements-cad-lock.txt"),str(wheel)],**flags)
+            with zipfile.ZipFile(wheel) as z:
+                member="gmsh-5.0.0.data/data/lib/gmsh-5.0.dll"
+                with z.open(member) as source, (stage/"gmsh-5.0.dll").open("wb") as dest:shutil.copyfileobj(source,dest)
+                prefix="gmsh-5.0.0.data/data/share/doc/gmsh/"
+                for name in z.namelist():
+                    if name.startswith(prefix) and not name.endswith("/") and "license" in name.lower():
+                        relative=Path(name[len(prefix):])
+                        dest=(stage/"gmsh-notices"/relative).resolve()
+                        if not dest.is_relative_to(stage.resolve()):raise ValueError("Unsafe notice path")
+                        dest.parent.mkdir(parents=True,exist_ok=True)
+                        dest.write_bytes(z.read(name))
+            print("Gmsh official native DLL extracted and verified:",digest,flush=True)
             # Validation under the new overlay; do not publish an incomplete wheel install.
             subprocess.run([sys.executable,"-c","import sys;sys.path.append(sys.argv[1]);import cadquery,gmsh;gmsh.initialize();gmsh.finalize();print('CAD add-on validation OK')",str(stage)],check=True,stdout=sys.stdout,stderr=sys.stderr,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
             if target.exists():
