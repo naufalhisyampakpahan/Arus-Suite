@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import tomlkit
 
-VERSION="0.6.0-alpha"
+VERSION="0.7.0-alpha"
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT_SCHEMA=1
 

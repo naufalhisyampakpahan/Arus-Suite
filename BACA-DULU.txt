@@ -1,4 +1,4 @@
-ARUS SUITE 0.6.0 ALPHA — MULAI DI SINI
+ARUS SUITE 0.7.0 ALPHA — MULAI DI SINI
 
 Pakai Windows yang sudah diperiksa dan bersih.
 1. Ekstrak ZIP ke folder tersendiri, jangan timpa versi sebelumnya.
@@ -147,3 +147,15 @@ ARUS FLOW TRANSPORT 0.6.0
 - Boussinesq memerlukan energi densitas tetap; arah gravitasi terkait sumbu geometri.
 - Post memilih medan native, laporan tabel mixing-cup dan native ledger; ekspor CSV.
 - Jangan tafsirkan konvergensi sebagai validasi eksperimen.
+
+
+ARUS FLOW MULTIFASE 0.7.0
+- Proyek baru → VOF: kolom air runtuh untuk contoh. Untuk geometri sendiri: atur
+  fluida/batas, aktifkan transient BDF1 di WAKTU, kemudian VOF. Fase 1 = alpha 1,
+  fase 2 = alpha 0. Region awal ditentukan dalam meter dan koordinat global.
+- Model GUI: dua fase isotermal, tak termampatkan, laminar. Skema THINC,
+  CICSAM atau upwind. Model termal, penguapan, two-fluid dan reaksi tidak dicampur.
+- Hasil memilih fraksi volume asli dengan skala warna 0–1. Putar snapshot
+  waktu fisik, probe, CSV native di Laporan. Tidak ada animasi aliran tiruan.
+- Contoh 800 sel, 60 langkah (0,12 s). Pengujian konservasi bukan validasi
+  terhadap data eksperimen atau studi independensi mesh.

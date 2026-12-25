@@ -14,6 +14,7 @@ from .cad import cad_available,worker_args,surface_preview,cad_case,import_surfa
 from .cad_worker import dimensions
 from .bundle import imported_zip,export_bundle,migrate_elbow_bundle
 from .suite import MODULES,NAMES,module_url,native_open,SuiteLock
+from .multiphase import vof_summary
 from .flow_config import catalogue,material_at,apply_config,number as flow_number
 
 TOKEN=secrets.token_urlsafe(24)
@@ -335,7 +336,7 @@ class Workbench:
                 key=safe_name(d["id"]);self.project=Project.open(self.root/key/"project.arus.json")
             elif action=="new":
                 key="project-"+uuid.uuid4().hex[:10];template=d.get("template","channel")
-                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity"):raise ValueError("Unknown template")
+                if template not in ("channel","cavity","blank","elbow","heated-channel","heated-transient","poiseuille-verification","scalar-channel","species-channel","buoyant-cavity","vof-dam-break"):raise ValueError("Unknown template")
                 if template=="elbow":
                     folder=self.root/key;cad=folder/"geometry"/"elbow-example"
                     shutil.copytree(ROOT/"examples/elbow",cad)
@@ -429,7 +430,7 @@ class Workbench:
                     table[name]=item
                 c.doc["boundary"]=table
                 c.doc["solver"]={"algorithm":"simple","tolerance":1e-5,"max_iterations":1000,"momentum":{"scheme":"upwind","relaxation":0.6},"pressure":{"relaxation":0.3}}
-            elif action in ("material","energy","boundary_type","thermal_boundary","numerics","time","scalar_set","scalar_remove","scalar_boundary","species_set","species_remove","buoyancy","transport_numerics"):
+            elif action in ("material","energy","boundary_type","thermal_boundary","numerics","time","scalar_set","scalar_remove","scalar_boundary","species_set","species_remove","buoyancy","transport_numerics","vof_set","vof_remove"):
                 apply_config(c,d,self.exe)
             elif action=="physics":
                 if "density" in d:
@@ -469,7 +470,7 @@ class Workbench:
             rr=residuals(self.out)[-2500:] if self.out and self.out.exists() else []
             try:post=self.post_series();timeline=post.frames if post else []
             except (OSError,ValueError,KeyError):timeline=[]
-            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
+            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"files":self.out.name if self.out else None}
     def study_snapshot(self):
         root=self.project.folder/"studies"
         for p in sorted(root.glob("*/study.json"),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -748,6 +749,7 @@ class Workbench:
                 if not post or not post.frames:raise ValueError("No saved transient frames")
                 g=post.grid(index);entry=post.frames[index]
                 if field and q.get("global_range",True):extent=post.scalar_range(field)
+            if field=="volume_fraction":extent=(0.,1.)
             v=geometry(g,field,q.get("mode","surface"),q.get("axis","z"),float(q.get("position",.5)),q.get("quality","low"),bool(q.get("streams",False)),extent)
             v["frame"]=entry;return v
     def sample(self,q):
@@ -770,6 +772,8 @@ class Workbench:
             if a.get("errors"):text+="<h2>Native analytic verification</h2><pre>"+html.escape(json.dumps(a["errors"],indent=2))+"</pre>"
             if a.get("reference"):text+="<h2>Native reference comparison</h2><pre>"+html.escape(json.dumps({k:v for k,v in a["reference"].items() if k not in ("u","v")},indent=2))+"</pre>"
             if a.get("balance",{}).get("first_law"):text+="<h2>First-law energy balance (solver output)</h2><pre>"+html.escape(json.dumps(a["balance"]["first_law"],indent=2))+"</pre>"
+        v=vof_summary(self.out) if self.out else None
+        if v:text+="<h2>Native VOF diagnostics (vof.csv)</h2><pre>"+html.escape(json.dumps(v,indent=2))+"</pre>"
         text+="<h2>Limitations</h2><pre>"+html.escape(json.dumps(r.get("limitations",[]),indent=2))+"</pre><p>Numerical result; not validation of a physical system.</p>"
         return text.encode("utf-8")
 
@@ -794,7 +798,7 @@ class Handler(BaseHTTPRequestHandler):
             if p=="/api/state":
                 if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
                 self.reply(self.server.app.snapshot());return
-            if p.startswith(("/api/bundle","/api/cad/file/","/api/report","/api/study/archive","/api/study/field")):
+            if p.startswith(("/api/bundle","/api/cad/file/","/api/report","/api/study/archive","/api/study/field","/api/vof/csv")):
                 expected=self.headers.get("X-Arus-Revision")
                 if expected and expected!=self.server.app.revision():return self.reply({"error":"Project changed in another module. Refresh first."},409)
             if p=="/api/bundle":
@@ -814,6 +818,16 @@ class Handler(BaseHTTPRequestHandler):
                 if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
                 with self.server.app.lock:self.send_bytes(self.server.app.study_archive(),"application/zip",download="Arus-CAD-study.zip")
                 return
+            if p=="/api/vof/csv":
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                a=self.server.app
+                with a.lock:
+                    if self.headers.get("X-Arus-Revision")!=a.revision():raise ValueError("Refresh the current project before downloading")
+                    if a.phase!="done" or not a.result or not a.out or not Case(a.project.case).doc.get("vof"):raise ValueError("No current VOF run")
+                    f=a.out/"vof.csv"
+                    if not f.is_file() or f.stat().st_size>60*1024**2:raise ValueError("Native VOF CSV unavailable or exceeds download size")
+                    b=f.read_bytes()
+                self.send_bytes(b,"text/csv; charset=utf-8",download="Arus-VOF-native.csv");return
             if p=="/api/report":
                 if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
                 self.send_bytes(self.server.app.report(),"text/html; charset=utf-8",download="Arus-CFD-Report.html");return

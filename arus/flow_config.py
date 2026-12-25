@@ -5,6 +5,7 @@ from pathlib import Path
 from functools import lru_cache
 from .core import Case
 from .transport import apply_transport,update_boundary_transport
+from .multiphase import set_vof,update_vof_boundary
 BOUNDARY_TYPES=("wall","slip-wall","symmetry","velocity-inlet","mass-flow-inlet","static-pressure-inlet","total-pressure-inlet","static-pressure-outlet","total-pressure-outlet","convective-outlet")
 def number(data,key,lo,hi,default=None):
     v=data.get(key,default)
@@ -50,6 +51,12 @@ def choice(data,key,allowed):
     return v
 def apply_config(c:Case,d,exe):
     action=d["action"];doc=c.doc
+    if action in ("vof_set","vof_remove"):
+        set_vof(c,d);return
+    if "vof" in doc:
+        if action in ("species_set","scalar_set","buoyancy") or (action=="energy" and d.get("enabled")):raise ValueError("Disable VOF before enabling single-phase transport, energy or buoyancy in this editor")
+        if action=="time" and (not d.get("transient") or d.get("scheme")!="bdf1"):raise ValueError("Graphical VOF requires transient BDF1; disable VOF first")
+        if action=="numerics" and d.get("turbulence")!="laminar":raise ValueError("Graphical VOF supports laminar only; advanced models use TOML")
     if action in ("scalar_set","scalar_remove","scalar_boundary","species_set","species_remove","buoyancy","transport_numerics"):
         apply_transport(c,d);return
     cat=catalogue(exe)
@@ -105,6 +112,7 @@ def apply_config(c:Case,d,exe):
             new["turbulence_intensity"]=number(d,"intensity",0.00001,1)
             new["turbulence_length_scale"]=number(d,"length_scale",1e-8,1000)
         # preserve scalar and thermal configuration only for a compatible physical boundary
+        update_vof_boundary(doc,name,typ)
         update_boundary_transport(doc,old,new,typ)
         if "energy" in old and typ not in ("symmetry","slip-wall","convective-outlet"):new["energy"]=old["energy"]
         doc["boundary"][name]=new

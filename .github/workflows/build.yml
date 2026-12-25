@@ -53,6 +53,7 @@ jobs:
           python -m playwright install --with-deps chromium --only-shell
           set -o pipefail
           python tests/ui_transport_smoke.py 2>&1 | tee build/test-transport-ui.log
+          python tests/ui_vof_smoke.py 2>&1 | tee build/test-vof-ui.log
       - name: Package source distribution
         run: python ci/package.py dist/Arus-Suite-Linux-source.zip
       - uses: actions/upload-artifact@v4
@@ -68,6 +69,7 @@ jobs:
           path: |
             build/test-linux.log
             build/test-transport-ui.log
+            build/test-vof-ui.log
           retention-days: 7
   windows:
     runs-on: windows-latest
@@ -101,7 +103,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
           & $env:FOEHNCRAFT_EXE info
-          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport')) {
+          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase')) {
             python "tests/$test.py" 2>&1 | Tee-Object -FilePath build/test-windows.log -Append
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }

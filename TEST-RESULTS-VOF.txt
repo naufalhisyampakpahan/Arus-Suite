@@ -1,0 +1,17 @@
+Arus Suite 0.7.0-alpha | FoehnCraft 2.3.0 original pinned executable
+Native two-phase incompressible isothermal laminar VOF
+Closed dam-break (2D extruded domain 0.4 x 0.2 x 0.01 m)
+800 hex cells, 60 BDF1 steps at 0.002 s, 6 VTKHDF snapshots.
+Phase 1 water 998.2 kg/m3, phase 2 air 1.2 kg/m3.
+First saved phase-1 volume: 0.00015000000000000004 m3
+Final phase-1 volume:       0.0001499999999998547 m3
+Native alpha range 1.0270e-76 to 1.0; net volume_out 0 m3.
+Native x_max extent 0.095 -> 0.215 m (first to final logged step).
+Native global mass balance relative run -1.0572e-14.
+Open-channel uniform fraction: 1536 cells, 5 BDF1 steps, alpha at inlet and initial 0.4.
+Final alpha range 0.399999999983426 to 0.4000000000121999;
+phase-1 volume 0.20000000000000065 m3.
+Chromium: native region CRUD, case revision, solver, 6 snapshot timeline,
+fixed phase contour, diagnostic report, and native VOF CSV download PASS.
+These are numerical regression checks; not dam-break experiment validation,
+mesh or time independence, turbulence, dispersed or thermal multiphase validation.

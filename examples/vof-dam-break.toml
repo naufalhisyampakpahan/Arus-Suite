@@ -1,0 +1,54 @@
+case_format = "0.6"
+[mesh.generate]
+type = "hex"
+dimension = 2
+upper = [0.4,0.2,0.01]
+cells = [40,20,1]
+[fluid]
+density = 998.2
+viscosity = 0.001
+[boundary.xmin]
+type = "wall"
+[boundary.xmax]
+type = "wall"
+[boundary.ymin]
+type = "wall"
+[boundary.ymax]
+type = "wall"
+[boundary.zmin]
+type = "symmetry"
+[boundary.zmax]
+type = "symmetry"
+[gravity]
+vector = [0,-9.81,0]
+[vof]
+surface_tension = 0.0
+scheme = "thinc"
+max_courant = 0.25
+initial = 0.0
+[[vof.phase]]
+name = "water"
+density = 998.2
+viscosity = 0.001
+[[vof.phase]]
+name = "air"
+density = 1.2
+viscosity = 0.000018
+[[vof.region]]
+shape = "box"
+lower = [0,0,0]
+upper = [0.1,0.15,0.01]
+alpha = 1.0
+[solver]
+algorithm = "piso"
+tolerance = 1e-7
+max_iterations = 1500
+[solver.momentum]
+scheme = "upwind"
+relaxation = 1.0
+[time]
+scheme = "bdf1"
+time_step = 0.002
+steps = 60
+[output]
+fields_every = 10
