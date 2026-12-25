@@ -737,13 +737,18 @@ class Workbench:
                             self.grid_path=p
                             try:self.grid=load_data(p)
                             except Exception as e:self.logs.append("Viewer limitation: "+str(e))
-                    self.phase="done" if not self.cancel else "cancelled"
+                    terminal_phase="done" if not self.cancel else "cancelled"
                 except Exception as e:
-                    self.logs.append("ERROR: "+str(e));self.phase="cancelled" if self.cancel else "error"
+                    self.logs.append("ERROR: "+str(e));terminal_phase="cancelled" if self.cancel else "error"
                 finally:
                     with self.lock:
-                        manifest.update(status=self.phase,estimate_mb=self.check_estimate)
-                        atomic_write(out/"arus-run.json",json.dumps(manifest,indent=2));self.process=None
+                        # Publish terminal state only after the durable history manifest.
+                        # Otherwise a fast Windows poll can see done before pipeline/read-report is ready.
+                        if self.cancel:terminal_phase="cancelled"
+                        manifest.update(status=terminal_phase,estimate_mb=self.check_estimate)
+                        try:atomic_write(out/"arus-run.json",json.dumps(manifest,indent=2))
+                        except OSError as e:self.logs.append("ERROR: Could not save run manifest: "+str(e));terminal_phase="error"
+                        self.process=None;self.phase=terminal_phase
             threading.Thread(target=work,daemon=True).start()
     def stop(self):
         with self.lock:

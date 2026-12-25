@@ -30,6 +30,25 @@ class CoreTests(unittest.TestCase):
     self.assertGreater(len(v['positions']),0);self.assertTrue(all(np.isfinite(v['positions'])))
     self.assertGreater(len(residuals(t)),0)
     print(name,'iterations',r['solves'][-1]['iterations'],'mass imbalance',r['solves'][-1]['mass_imbalance'])
+ def test_done_published_after_manifest(self):
+  import unittest.mock
+  import arus.server as server
+  with tempfile.TemporaryDirectory() as t:
+   w=Workbench(t,find_solver());entered=threading.Event();release=threading.Event()
+   real=server.atomic_write
+   def slowed(path,content):
+    if Path(path).name=="arus-run.json" and json.loads(content).get("status")=="done":
+     entered.set();release.wait(timeout=10)
+    return real(path,content)
+   with unittest.mock.patch.object(server,"atomic_write",side_effect=slowed):
+    w.start("flow",2)
+    self.assertTrue(entered.wait(timeout=20))
+    try:self.assertEqual(w.phase,"running")
+    finally:release.set()
+    for _ in range(200):
+     if w.phase!="running":break
+     time.sleep(.05)
+    self.assertEqual(w.phase,"done");self.assertIn(b"Solution",w.report())
  def test_http_api_workflow(self):
   with tempfile.TemporaryDirectory() as t:
    srv=ThreadingHTTPServer(('127.0.0.1',0),Handler);srv.app=Workbench(t,find_solver());threading.Thread(target=srv.serve_forever,daemon=True).start()
