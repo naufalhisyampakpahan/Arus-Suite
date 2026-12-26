@@ -1,0 +1,1 @@
+{"name": "Arus Flow", "short_name": "Arus Flow", "id": "/?module=flow", "start_url": "/?module=flow", "scope": "/", "display": "standalone", "theme_color": "#17212a", "icons": [{"src": "/icons/flow.svg", "sizes": "any", "type": "image/svg+xml"}]}

@@ -1,0 +1,1 @@
+{"name": "Arus Cad", "short_name": "Arus Cad", "id": "/?module=cad", "start_url": "/?module=cad", "scope": "/", "display": "standalone", "theme_color": "#17212a", "icons": [{"src": "/icons/cad.svg", "sizes": "any", "type": "image/svg+xml"}]}

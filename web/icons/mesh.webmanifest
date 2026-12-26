@@ -1,0 +1,1 @@
+{"name": "Arus Mesh", "short_name": "Arus Mesh", "id": "/?module=mesh", "start_url": "/?module=mesh", "scope": "/", "display": "standalone", "theme_color": "#17212a", "icons": [{"src": "/icons/mesh.svg", "sizes": "any", "type": "image/svg+xml"}]}

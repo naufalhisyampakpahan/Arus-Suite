@@ -1,0 +1,28 @@
+# Arus Suite 1.0 → 1.1 preview: product and engineering audit
+
+Scope: source at e83c40c, native FoehnCraft 2.3.0 unchanged. This is a gap assessment, not a claim that every feature has been run on a physical Windows laptop.
+
+| Priority | Area | Evidence / current gap | Target |
+|---|---|---|---|
+| P0 | Mesh setup | Generated controls are buried in a separate dialog; CAD buttons can be disabled with no explanation when optional CAD/Gmsh is absent; imported STEP studio view did not forward all advanced local refinement settings; pending CAD could show irrelevant resolution controls for the previous generated case. | Visible resolution action, Save & Generate, explicit dependency and mapping prerequisites, live conservative cell estimate, visible viewport Generate shortcut and budget guard; suppress stale structured controls when CAD selected. The plate-exchanger advanced generated mesh previously rejected normal edits; this preview allows safe native uniform refinement without altering zone/split/segment tables. Actual 5,600 → 44,800 cells checked. Added in this preview. |
+| P0 | Multi-zone remesh | Imported multizone metadata provides a catalogue, not a direct size/algorithm remeshing workflow. External imported meshes cannot be modified like a native generated mesh. | Rebuild from stored STEP with retained face/interface mapping and explicit invalidation; compare zones and conservation. Not yet implemented. |
+| P0 | Reliability | Solver can finish without physical accuracy; reports must distinguish converged residuals, conservation, mesh sensitivity and experimental validation. Existing plate-exchanger medium/fine pressure difference ~5.38% is not mesh independent. | Versioned validation cases, tolerance-based acceptance gates, mesh quality fail/warn distinction, experimental comparison where authorized. |
+| P1 | CAD sketch | One closed polygon/rectangle/circle, max 20 vertices; previous XY-only extrude, no general dimensional or geometric constraint solver. | This preview adds XY/YZ/XZ and plane offsets with exact OCC extrusions; rectangle width/length edits. Follow with multi-loop sketch, coincident/parallel/perpendicular/tangent/equal constraints, DOF display, robust constraint solver. |
+| P1 | CAD features | Existing extrude/revolve, hole, cut/union, fillet/chamfer and immutable revisions. Feature history is snapshots, not dependency-driven editable parametric history; no face-based sketch and no loft/sweep/general assemblies. | First implement an editable feature graph with rollback and topology checks, then face-based work planes, patterns, loft/sweep, multiple solids and assembly. Not full Fusion parity. |
+| P1 | Fluid domain | Import expects a closed fluid volume or touching solids; not automatic extraction of interior from physical equipment or assembly geometry. | Fluid cavity extraction, cap/opening tools, named selections with topology verification. Explicitly distinguish CAD solid from CFD fluid. |
+| P1 | Meshing | Existing generated hex/tet controls, HXT/Delaunay, isotropic local sizing, quality histograms, GCI for structured sweeps. No prism inflation layers, arbitrary edge controls, robust body-of-influence or adaptive refinement; imported mesh settings are not generally editable. | Inflation near walls, curvature/proximity sizing, local edge/face/volume sizing, mesh statistics and y+ inspection tied to physical objective. Do not label isotropic tets as boundary layers. |
+| P1 | Physics | UI exposes selected fixed-property flow/energy, RANS, VOF/CHT/porous/MRF/two-fluid, scalar/nonreacting species. Unsupported native combinations remain TOML; chemistry, compressible and advanced models not validated in this GUI. | Implement schema-backed models by one validated workflow and benchmark at a time, not invented feature flags or new solver logic. |
+| P1 | Solve | One study/run per active workspace, memory estimates for solver not total app, no complete checkpoint/restart workflow in GUI; user can switch between modules but shares current project. | Clear stop/resume semantics, isolated job queue, restart and failure recovery, per-run logs, version/CPU/memory evidence. |
+| P2 | Post | Surface/slice/streamlines, scalar probes, native transient frames and reports. No general iso-surface/vector glyph workflow, arbitrary plane/surface integration or full polyhedral viewer. Viewer limit 250,000 cells. | Add physical surface integrals, arbitrary planes, contours, result comparisons, mesh-aware rendering LOD without changing numerical results. |
+| P2 | Packaging & resources | Optional CAD dependencies not bundled in core EXE; unsigned installer; browser windows consume additional memory, no physical low-end performance benchmark. | Signed release when owner chooses; optional feature onboarding, measured RAM/CPU, one-engine/low-memory UI, better first-run diagnostic. |
+| P2 | MCP | No original MCP; raw local API already existed. | This preview exposes 14 allowlisted tools, revision checks and actual solver evidence. Add typed advanced physics, safe export and richer analysis only after their workflow tests. |
+
+## Ordering
+
+1. Make mesh settings visible, diagnose missing add-on, and verify mesh/flow via actual solver.
+2. Make precision CAD usable: workplanes, real geometry, then sketch constraints and editable feature history.
+3. Add multizone remeshing, near-wall meshing and robust boundary mapping.
+4. Add validation/conservation gates before broadening native physics coverage.
+5. Improve Post and Windows low-memory workflow; expand MCP tools alongside tested features.
+
+The current preview implements a subset of steps 1 and 2, plus the MCP bridge. It does not attempt to implement a complete Fusion replacement in one release.

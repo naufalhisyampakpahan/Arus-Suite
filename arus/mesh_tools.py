@@ -7,7 +7,25 @@ from vtkmodules.util.numpy_support import vtk_to_numpy
 def mesh_config(case,data):
     g=case.value('mesh','generate',default=None)
     if not g:raise ValueError('This editor is for generated meshes')
-    if set(g)-{'type','dimension','lower','upper','cells','grading','refine','perturb','seed'}:raise ValueError('Advanced geometry: edit in TOML to preserve specialised settings')
+    extras=set(g)-{'type','dimension','lower','upper','cells','grading','refine','perturb','seed'}
+    if data.get('refine_only') is True:
+        if not extras or extras-{'zones','segments','split'} or g.get('type','hex')!='hex':
+            raise ValueError('Aligned refinement is available only for supported zoned/segmented generated hex meshes')
+        dim=int(g.get('dimension',3));n=g.get('cells')
+        if dim not in (2,3) or not isinstance(n,list) or len(n)!=3 or any(type(x) is not int or not 1<=x<=512 for x in n):
+            raise ValueError('Invalid original mesh counts')
+        segments=g.get('segments',{})
+        for axis,parts in segments.items():
+            if axis not in 'xyz'[:dim] or not parts or any(type(p.get('cells')) is not int or p['cells']<1 for p in parts) or sum(p['cells'] for p in parts)!=n['xyz'.index(axis)]:
+                raise ValueError('Segment counts differ from original configuration; use native TOML')
+        refine=data.get('refine');budget=data.get('budget',180000)
+        if type(refine) is not int or not 0<=refine<=4 or type(budget) is not int or not 64<=budget<=250000:
+            raise ValueError('Invalid refinement or budget')
+        estimate=math.prod(n[:dim])*2**(dim*refine)
+        if estimate>budget:raise ValueError(f'Conservative estimate {estimate:,} cells exceeds {budget:,} budget')
+        case.set(('mesh','generate','refine'),refine)
+        return estimate
+    if extras:raise ValueError('Advanced geometry: use aligned refinement or edit in TOML to preserve specialised settings')
     n=data.get('cells');dim=int(data.get('dimension',g.get('dimension',3)))
     if dim!=int(g.get('dimension',3)) or dim not in (2,3):raise ValueError('Retain the original mesh dimension')
     if not isinstance(n,list) or len(n)!=3 or any(type(x) is not int or not 1<=x<=512 for x in n):raise ValueError('Cell counts must be integers 1–512')
@@ -57,6 +75,25 @@ def quality_histogram(grid,field,bins=12):
         counts,edges=np.histogram(x,bins=bins)
         out=[{'lower':float(edges[i]),'upper':float(edges[i+1]),'count':int(v)} for i,v in enumerate(counts)]
     return {'field':field,'min':lo,'mean':float(x.mean()),'max':hi,'cells':int(len(x)),'bins':out,'basis':'native per-cell mesh quality'}
+
+def quality_selection(grid,config):
+    """Return exact native cell indices and read-only count metadata."""
+    if not isinstance(config,dict) or set(config)!={'field','operator','threshold'}:
+        raise ValueError('Quality filter needs field, operator and threshold')
+    field,op,t=config['field'],config['operator'],config['threshold']
+    if field not in ('volume','non_orthogonality','skewness','aspect_ratio','volume_ratio','closure'):
+        raise ValueError('Unknown mesh quality field')
+    if op not in ('ge','le') or type(t) not in (int,float) or not math.isfinite(t):
+        raise ValueError('Choose ≥ or ≤ and a finite threshold')
+    a=grid.GetCellData().GetArray(field)
+    total=grid.GetNumberOfCells()
+    if not a or a.GetNumberOfComponents()!=1 or a.GetNumberOfTuples()!=total:
+        raise ValueError('Native per-cell quality array unavailable: '+field)
+    values=vtk_to_numpy(a);finite=np.isfinite(values)
+    ids=np.flatnonzero(finite & ((values>=t) if op=='ge' else (values<=t))).astype(np.int64)
+    return ids,{'field':field,'operator':op,'threshold':t,'matched_cells':int(len(ids)),
+                'total_cells':total,'nonfinite_cells':int(total-finite.sum()),
+                'basis':'native owned cell array, inclusive threshold'}
 
 def read_study(folder,manifest):
     p=Path(folder)/'result.json'

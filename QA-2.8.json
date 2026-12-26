@@ -1,0 +1,274 @@
+{
+  "version": "2.8",
+  "platform": "fresh Dot Cloud Linux; Windows runtime untested",
+  "baseline": "2.7 actual installed original 1536-cell flow, Post and Report no result tables; HTTP 404 authenticated current-revision route",
+  "native_server_regression": {
+    "passed": 106,
+    "total": 106,
+    "seconds": 289.892
+  },
+  "final_focused_result_tests": {
+    "passed": 3,
+    "total": 3,
+    "seconds": 9.453,
+    "includes_one_additional_transient_test": true
+  },
+  "distinct_tests_passed": 107,
+  "steady_native": {
+    "cells": 1536,
+    "iterations": 29,
+    "series_rows": {
+      "balance": 1,
+      "boundaries": 6,
+      "residuals": 29,
+      "record": 55,
+      "wall_ymax": 192,
+      "wall_ymin": 192,
+      "wall_zmax": 192,
+      "wall_zmin": 192
+    },
+    "total_rows": 859,
+    "all_rows_direct_cli_and_source_parity": true
+  },
+  "transient_native": {
+    "steps": 8,
+    "times_s": 0.4,
+    "five_series_pages_direct_parity": true,
+    "rows_compared": 40
+  },
+  "actual_gui": {
+    "targeted": "PASS native pages, 29-row pagination, record filter/object, exports, no 3D, report, diagnostic and stale source/revision",
+    "regressions": [
+      "PASS: real 4-frame UI browsing, fixed legend, point/line CSV chart, playback and WebM download",
+      "PASS capability registry from real native binary, filters, token, locale, no project mutation, missing solver",
+      "PASS actual native remediation UI, correct units, ledger, CSV/JSON/HTML, diagnostic status"
+    ]
+  },
+  "personas_simulated": [
+    {
+      "id": "P01",
+      "name": "Rani",
+      "background": "Mahasiswa baru, belum kenal CFD; mengikuti petunjuk",
+      "goal": "Mulai demo dengan panduan",
+      "recommended_next": "Perlu latihan interaktif berjenjang dan istilah visual.",
+      "observed": "6 tahap dijelaskan; latihan saluran baru benar-benar dibuat.",
+      "status": "PASS",
+      "seconds": 2.55
+    },
+    {
+      "id": "P02",
+      "name": "Bayu",
+      "background": "Pemula terburu-buru; langsung menekan Solve",
+      "goal": "Engine belum terpasang",
+      "recommended_next": "Tawarkan satu jalur menuju pengaturan engine.",
+      "observed": "Tombol Solve terkunci dengan alasan engine belum ditemukan.",
+      "status": "PASS",
+      "seconds": 2.82
+    },
+    {
+      "id": "P03",
+      "name": "Dhea",
+      "background": "Desainer amatir; menggambar tanpa menutup",
+      "goal": "Extrude profil terbuka",
+      "recommended_next": "Sediakan indikator penutupan profil lebih jelas.",
+      "observed": "Profil terbuka tidak dapat diekstrusi; syaratnya terbaca.",
+      "status": "PASS",
+      "seconds": 2.91
+    },
+    {
+      "id": "P04",
+      "name": "Lukman",
+      "background": "Visual learner; lebih suka mouse daripada koordinat",
+      "goal": "Sketsa dua loop",
+      "recommended_next": "Tambah handle lubang yang dapat diseret dan multi-loop polygon.",
+      "observed": "Lingkaran dalam digambar lewat mouse; volume analitik cocok.",
+      "status": "PASS",
+      "seconds": 5.92
+    },
+    {
+      "id": "P05",
+      "name": "Nisa",
+      "background": "Eksploratif; mencoba titik silang",
+      "goal": "Profil menyilang",
+      "recommended_next": "Sorot segmen yang berpotongan, tidak hanya status.",
+      "observed": "Poligon menyilang tidak menghasilkan solid; extrude diblokir.",
+      "status": "PASS",
+      "seconds": 2.44
+    },
+    {
+      "id": "P06",
+      "name": "Rizal",
+      "background": "Mahasiswa mekanik; pengetahuan CAD tingkat dasar",
+      "goal": "Loft transisi offset",
+      "recommended_next": "Tambah preview antara profil dan loft melingkar.",
+      "observed": "Loft persegi 2 bidang menghasilkan volume prismoidal tepat; navigasi orientasi bekerja.",
+      "status": "PASS",
+      "seconds": 5.56
+    },
+    {
+      "id": "P07",
+      "name": "Tio",
+      "background": "Teknisi tooling; mengubah ukuran berulang",
+      "goal": "Pola lubang dan timeline",
+      "recommended_next": "Dukung lebih banyak profil muka dan constraint dependency; draf per STEP sudah dapat dipulihkan.",
+      "observed": "Pola dan rebuild benar; satu titik sketsa muka yang belum selesai tersimpan, lalu pulih setelah reload.",
+      "status": "PASS",
+      "seconds": 12.56
+    },
+    {
+      "id": "P08",
+      "name": "Wawan",
+      "background": "Tukang gambar baru; salah angka koordinat",
+      "goal": "Potong di luar solid",
+      "recommended_next": "Sorot batas footprint yang melampaui muka secara langsung; draf gagal sudah dipertahankan.",
+      "observed": "Potong di luar solid dan footprint ditolak; model dan draf tersimpan tetap aman, alasan terlihat.",
+      "status": "PASS",
+      "seconds": 11.46
+    },
+    {
+      "id": "P09",
+      "name": "Sari",
+      "background": "Laptop kentang; takut jumlah sel terlalu besar",
+      "goal": "Budget mesh",
+      "recommended_next": "Tambahkan profil kapasitas perangkat terukur dan overhead viewer; estimasi native bukan total.",
+      "observed": "Budget mesh kecil ditolak; 192 sel aktual dibuat. Skenario RAM 1 MiB memunculkan peringatan jelas sebelum solve.",
+      "status": "PASS",
+      "seconds": 4.21
+    },
+    {
+      "id": "P10",
+      "name": "Yusuf",
+      "background": "Pengguna instalasi pertama; tidak tahu add-on",
+      "goal": "CAD dependency hilang",
+      "recommended_next": "Paket offline harus menguji add-on otomatis.",
+      "observed": "Ketiadaan mesher dijelaskan, bukan tombol bisu.",
+      "status": "PASS",
+      "seconds": 4.25
+    },
+    {
+      "id": "P11",
+      "name": "Amel",
+      "background": "Pengguna CAD eksternal; mengira semua muka otomatis BC",
+      "goal": "Pemetaan batas hilang",
+      "recommended_next": "Wizard penamaan muka dan templat BC yang tidak menebak fisika.",
+      "observed": "Model STEP hasil fitur meminta konfirmasi inlet/outlet/wall sebelum mesh.",
+      "status": "PASS",
+      "seconds": 6.86
+    },
+    {
+      "id": "P12",
+      "name": "Fikri",
+      "background": "Mahasiswa teknik kimia; heat exchanger",
+      "goal": "Refinement zona",
+      "recommended_next": "Remesh STEP multizona yang mempertahankan interface masih perlu.",
+      "observed": "Refinement 5.600 → 44.800 sel, tanpa perubahan zona dan split asli.",
+      "status": "PASS",
+      "seconds": 4.0
+    },
+    {
+      "id": "P13",
+      "name": "Bobby",
+      "background": "Asal masukkan satu iterasi; ingin lihat hasil",
+      "goal": "Hasil gagal konvergen",
+      "recommended_next": "Panduan residual dan neraca perlu contoh visual.",
+      "observed": "1 iterasi gagal cek; Post tetap dapat dibuka untuk diagnosis, bukan hasil valid.",
+      "status": "PASS",
+      "seconds": 4.19
+    },
+    {
+      "id": "P14",
+      "name": "Citra",
+      "background": "Analis CFD; mesh lebih dari 65 ribu sel",
+      "goal": "Visualisasi multi-block asli",
+      "recommended_next": "Batas viewer >250k dan polyhedral perlu jalur LOD yang aman.",
+      "observed": "Medan 2 partisi disatukan: 69120 sel unik; 1874 ghost dibuang.",
+      "status": "PASS",
+      "seconds": 3.65
+    },
+    {
+      "id": "P15",
+      "name": "Maya",
+      "background": "Dosen; skeptis atas klaim hasil",
+      "goal": "Watermark diagnostik laporan",
+      "recommended_next": "Sertakan tabel validasi dan ketidakpastian yang belum selesai.",
+      "observed": "Laporan HTML dan tabel native sama-sama bertanda diagnostik; nilai asli dapat diperiksa tanpa klaim sukses.",
+      "status": "PASS",
+      "seconds": 3.46
+    },
+    {
+      "id": "P16",
+      "name": "Adit",
+      "background": "Sering mengganti parameter setelah solve",
+      "goal": "Hasil kedaluwarsa",
+      "recommended_next": "Tambah tombol buat run pembanding.",
+      "observed": "Perubahan fisika membatalkan tampilan run lama; tidak menyamarkan hasil usang.",
+      "status": "PASS",
+      "seconds": 4.73
+    },
+    {
+      "id": "P17",
+      "name": "Fahri",
+      "background": "Peneliti; ingin reproduksi hasil lama",
+      "goal": "Riwayat hasil",
+      "recommended_next": "Tambahkan tag, cap versi dan catatan eksperimen.",
+      "observed": "Run yang dipilih di riwayat menampilkan medan dan tabel native dari ID run lama yang sama.",
+      "status": "PASS",
+      "seconds": 4.39
+    },
+    {
+      "id": "P18",
+      "name": "Elena",
+      "background": "Pengguna bilingual; mengandalkan istilah Inggris",
+      "goal": "Lokalisasi bantuan dan ikon",
+      "recommended_next": "Periksa semua istilah bantuan, bukan hanya tombol utama.",
+      "observed": "Bahasa Inggris dan ikon CAD sesuai; petunjuk tombol juga berubah.",
+      "status": "PASS",
+      "seconds": 2.57
+    },
+    {
+      "id": "P19",
+      "name": "Andi",
+      "background": "Perangkat RAM rendah; memilih tampilan sederhana",
+      "goal": "Viewport low mode",
+      "recommended_next": "Tetap ukur RAM/CPU Windows fisik; contoh cloud tidak digeneralisasi.",
+      "observed": "Mode ringan dan surface berjalan. Estimasi memperlihatkan ketidakpastian dan contoh RAM aktual; hasil lama tidak berubah.",
+      "status": "PASS",
+      "seconds": 3.0
+    },
+    {
+      "id": "P20",
+      "name": "Veri",
+      "background": "Engineer kritis; mencoba koordinat di luar domain",
+      "goal": "Probe invalid",
+      "recommended_next": "Tampilkan koordinat dan unit langsung di overlay.",
+      "observed": "Probe di luar geometri tidak mengarang nilai.",
+      "status": "PASS",
+      "seconds": 2.87
+    }
+  ],
+  "personas_passed": 20,
+  "mcp_real_stdio_tools": 36,
+  "catalogue": {
+    "native_ids": 61,
+    "groups": 23,
+    "W": 13,
+    "P": 9,
+    "N": 39
+  },
+  "compact_update": {
+    "unit_tests": 2,
+    "complete_payload_fixtures": 16,
+    "app_files": 57,
+    "windows_runtime_tested": false
+  },
+  "pip_check": "No broken requirements found",
+  "performance": {
+    "source_bytes": 125082,
+    "native_page_json_bytes": 23092,
+    "rows": 192,
+    "median_page_ms": 16.229726500000652,
+    "max_page_ms": 26.243568000040796,
+    "note": "fresh cloud actual; concurrent QA load; not laptop benchmark"
+  },
+  "limits": "bounded 16 MiB/file 32 MiB aggregate 128 series 200 rows 2 MiB envelope, no arbitrary path, no exact claim for unsupported Windows/physical results"
+}

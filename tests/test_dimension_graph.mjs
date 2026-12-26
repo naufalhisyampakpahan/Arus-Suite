@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {axisGraph,projectAxis} from '../web/axis-constraints.js';
+const p=[[0,0],[40,0],[40,30],[0,30]],c=[{kind:'horizontal',edge:0},{kind:'vertical',edge:1},{kind:'horizontal',edge:2},{kind:'vertical',edge:3},{kind:'fixed',vertex:0,position:[0,0]}];
+const len=(edge,delta)=>({kind:'length',edge,delta});
+assert.equal(axisGraph(p,[...c,len(0,60)]).dof,1);
+assert.deepEqual(projectAxis(p,[...c,len(0,60)]).points,[[0,0],[60,0],[60,30],[0,30]]);
+assert.deepEqual(projectAxis(p,[...c,len(0,60)],2,[90,55]).points,[[0,0],[60,0],[60,55],[0,55]]);
+assert.equal(axisGraph(p,[...c,len(0,60),len(1,50)]).dof,0);
+assert.deepEqual(projectAxis(p,[...c,len(0,60),len(1,50)],2,[90,90]).points,[[0,0],[60,0],[60,50],[0,50]]);
+assert.equal(axisGraph(p,[...c,len(0,60),len(2,-60)]).dof,1);
+assert.throws(()=>axisGraph(p,[...c,len(0,60),len(2,-59)]),/Conflicting/);
+assert.throws(()=>axisGraph(p,[...c,len(0,60),{kind:'fixed',vertex:1,position:[40,0]}]),/Conflicting/);
+for(const v of [0,0.00001,Infinity,NaN,2001])assert.throws(()=>axisGraph(p,[...c,len(0,v)]));
+assert.throws(()=>axisGraph(p,[len(0,60)]),/axis/);
+assert.throws(()=>axisGraph(p,[...c,len(0,60),len(0,60)]),/duplicate/i);
+const free=c.slice(0,4);
+assert.equal(axisGraph(p,[...free,len(0,60),len(1,50)]).dof,2);
+assert.deepEqual(projectAxis(p,[...free,len(0,60),len(1,50)],2,[100,100]).points,[[40,50],[100,50],[100,100],[40,100]]);
+// Reversed edges and nonzero chained offsets are supported.
+assert.deepEqual(projectAxis(p,[...c,len(2,-55)]).points,[[0,0],[55,0],[55,30],[0,30]]);
+console.log('PASS dimensional graph: signed offsets, loops, redundant DOF, anchored conflict, drag, invalid inputs');

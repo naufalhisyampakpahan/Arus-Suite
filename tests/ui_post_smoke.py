@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as temp:
   post.click('#timePrev');expect(post.locator('#viewbadge')).to_contain_text('langkah 2')
   assert post.locator('#legendLabels').inner_text()==legend
   post.screenshot(path='build/Post-Frame-01.png')
-  post.click('#probeView');post.fill('#probeA','0.1, 0.02, 0.02');post.fill('#probeB','0.1, 0.039, 0.02');post.fill('#probeCount','21');post.click('#probeApply');expect(post.locator('#probeResult')).to_contain_text('21/21')
+  post.click('#probeView');post.select_option('#probeMode','line');post.fill('#probeA','0.1, 0.02, 0.02');post.fill('#probeB','0.1, 0.039, 0.02');post.fill('#probeCount','21');post.click('#probeApply');expect(post.locator('#probeResult')).to_contain_text('21/21')
   post.screenshot(path='build/Post-Probe-Graph.png')
   with post.expect_download() as dc:post.click('#probeCSV')
   dc.value.save_as('build/Post-Probe.csv')

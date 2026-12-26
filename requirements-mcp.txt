@@ -1,0 +1,2 @@
+# Optional, separate MCP bridge. Not required for the standard CAD/CFD UI.
+mcp==1.29.0

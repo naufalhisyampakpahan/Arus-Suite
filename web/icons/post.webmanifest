@@ -1,0 +1,1 @@
+{"name": "Arus Post", "short_name": "Arus Post", "id": "/?module=post", "start_url": "/?module=post", "scope": "/", "display": "standalone", "theme_color": "#17212a", "icons": [{"src": "/icons/post.svg", "sizes": "any", "type": "image/svg+xml"}]}

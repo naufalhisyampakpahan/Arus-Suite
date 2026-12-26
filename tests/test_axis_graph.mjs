@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {axisGraph,projectAxis} from '../web/axis-constraints.js';
+const p=[[0,0],[40,0],[40,30],[0,30]],c=[{kind:'horizontal',edge:0},{kind:'vertical',edge:1},{kind:'horizontal',edge:2},{kind:'vertical',edge:3},{kind:'fixed',vertex:0,position:[0,0]}];
+assert.equal(axisGraph(p,[]).dof,8);
+assert.equal(axisGraph(p,c).dof,2);
+assert.deepEqual(projectAxis(p,c,2,[60,50]).points,[[0,0],[60,0],[60,50],[0,50]]);
+assert.deepEqual(projectAxis(p,c,0,[15,15]).points,p);
+assert.throws(()=>axisGraph(p,[...c,{kind:'fixed',vertex:1,position:[40,5]}]),/Conflicting/);
+assert.throws(()=>axisGraph(p,[...c,{kind:'vertical',edge:0}]),/only one/);
+assert.equal(axisGraph(p,[...c,{kind:'fixed',vertex:2,position:[40,30]}]).dof,0);
+const chain=[[1,3],[2,5],[4,6],[7,9]];
+assert.deepEqual(projectAxis(chain,[{kind:'horizontal',edge:0},{kind:'horizontal',edge:1}],1,[8,10]).points,[[1,10],[8,10],[4,10],[7,9]]);
+console.log('PASS equality graph DOF, fixed conflict, axis chain, and propagated exact coordinates');

@@ -1,0 +1,20 @@
+ARUS SUITE 1.2 PREVIEW — PAKET WINDOWS x64 LENGKAP
+==================================================
+Ekstrak SELURUH folder ke lokasi penyimpanan tetap dan dapat ditulis.
+Klik Install-Arus.cmd SEKALI. Pengujian runtime otomatis melakukan:
+  - import NumPy, VTK, HDF5, CadQuery/OpenCascade, Gmsh dan MCP
+  - membuat geometri CAD asli, volume mesh asli, dan solve asli FoehnCraft
+  - memeriksa konvergensi, kemudian membuat shortcut desktop/Start Menu
+Tidak perlu pip, Python global, setup CAD, atau download tambahan.
+Setelah sukses, gunakan shortcut Arus Suite atau Launch-Arus.cmd.
+Jangan hapus folder ekstrak: paket bersifat portable.
+Data preview dipisahkan dari proyek versi 1.0, dan tidak menimpa versi lama.
+Stop-Arus.cmd menghentikan engine preview dengan aman.
+Jika cek gagal, layar menampilkan alasan dan log, tanpa mengunduh apa pun.
+
+Ini preview privat, unsigned, bukan installer final yang telah diuji Windows.
+Paket dirakit dari runtime CPython resmi, wheel native Windows resmi
+dan FoehnCraft 2.3.0 asli, dengan metadata lisensi di THIRD_PARTY.
+Baca diagnosis solver: hasil yang gagal cek hanya untuk troubleshooting.
+Jangan menonaktifkan perlindungan keamanan Windows.
+MCP sudah dibundel; lihat MCP.md untuk konfigurasi ke Codex.

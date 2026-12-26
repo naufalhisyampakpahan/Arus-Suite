@@ -15,12 +15,15 @@ def _native_zones(path,modified,size):
     import h5py,numpy as np
     with h5py.File(path,"r") as f:
         d=f["VTKHDF/internal"];ids=d["CellData/zone"]
-        if len(ids)>250000:return []
+        from .viewer import owned_mask,MAX_CELLS,MAX_RAW_CELLS
+        if len(ids)>MAX_RAW_CELLS:return []
+        keep=owned_mask(d)
+        if int(keep.sum())>MAX_CELLS or len(ids)!=len(keep):return []
         names={}
         for row in d["FieldData/zone_names"][:]:
             raw=row.decode("utf-8") if isinstance(row,bytes) else str(row)
             key,name=raw.split("=",1);names[int(key)]=name
-        keys,counts=np.unique(ids[:],return_counts=True)
+        keys,counts=np.unique(ids[:][keep],return_counts=True)
         if any(int(k) not in names for k in keys):return []
         return [{"id":int(k),"name":names[int(k)],"cells":int(n)} for k,n in zip(keys,counts)]
 

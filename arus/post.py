@@ -45,10 +45,12 @@ class PostSeries:
         # Read only scalar arrays, in bounded blocks. Never keep all frames in RAM.
         for e in self.frames:
             with h5py.File(self.root/e['file'],'r') as h:
-                a=h['VTKHDF/internal/CellData'][field]
-                if a.ndim not in (1,2) or (a.ndim==2 and a.shape[1]!=1) or len(a)>MAX_CELLS:raise ValueError('Incompatible frame field')
+                d=h['VTKHDF/internal'];a=d['CellData'][field]
+                from .viewer import owned_mask,MAX_RAW_CELLS
+                keep=owned_mask(d)
+                if a.ndim not in (1,2) or (a.ndim==2 and a.shape[1]!=1) or len(a)>MAX_RAW_CELLS or len(a)!=len(keep) or int(keep.sum())>MAX_CELLS:raise ValueError('Incompatible frame field')
                 for start in range(0,len(a),65536):
-                    v=a[start:start+65536]
+                    v=a[start:start+65536][keep[start:start+65536]]
                     if not np.isfinite(v).all():raise ValueError('Nonfinite frame data')
                     if v.size:lo=min(lo,float(v.min()));hi=max(hi,float(v.max()))
         if not math.isfinite(lo) or not math.isfinite(hi):raise ValueError('Empty time-series field')

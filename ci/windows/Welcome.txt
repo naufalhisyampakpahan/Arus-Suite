@@ -1,4 +1,4 @@
-ARUS SUITE 1.0
+ARUS SUITE 1.2 PREVIEW
 COMPUTATIONAL FLUID DYNAMICS
 
 The Workbench, CAD, Mesh, Flow and Post modules share one local solver.
@@ -6,8 +6,8 @@ Core Python runtime and genuine FoehnCraft 2.3.0 are included.
 No separate Python installation is required, and no administrator access is needed.
 
 Your projects are stored separately from the installation directory.
-For advanced CAD modelling and meshing, use Install optional CAD add-on
-from the Start menu (internet connection and additional disk space required).
+CADQuery, OpenCascade, Gmsh, and MCP are included in this complete preview.
+No separate CAD add-on or package download is required.
 
 Before upgrading or uninstalling, close module windows and use
 Stop Arus engine. Active simulations are never stopped automatically.

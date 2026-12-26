@@ -7,8 +7,8 @@ using System.Windows.Forms;
 [assembly:System.Reflection.AssemblyTitle("Arus Suite")]
 [assembly:System.Reflection.AssemblyProduct("Arus Suite")]
 [assembly:System.Reflection.AssemblyCompany("Arus Suite")]
-[assembly:System.Reflection.AssemblyVersion("1.0.0.1")]
-[assembly:System.Reflection.AssemblyFileVersion("1.0.0.1")]
+[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
 internal static class Launcher {
     // Windows command-line encoding, including quoted backslashes and embedded quotes.
     static string Quote(string s) {
@@ -29,6 +29,7 @@ internal static class Launcher {
             if(!File.Exists(python))throw new FileNotFoundException("Arus runtime is missing. Reinstall the application.");
             bool wait=args.Contains("--wait");
             string command="-m arus.desktop "+String.Join(" ",args.Where(a=>a!="--wait").Select(Quote));
+            if(!args.Any(a=>a=="--data"||a.StartsWith("--data=")))command+=" --data "+Quote(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Arus Suite 1.2 Preview Data","projects"));
             var start=new ProcessStartInfo(python,command) {WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
             using(var process=Process.Start(start)) {
                 if(wait) {process.WaitForExit();return process.ExitCode;}

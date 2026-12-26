@@ -1,0 +1,1 @@
+{"name": "Arus Workbench", "short_name": "Arus Workbench", "id": "/?module=workbench", "start_url": "/?module=workbench", "scope": "/", "display": "standalone", "theme_color": "#17212a", "icons": [{"src": "/icons/workbench.svg", "sizes": "any", "type": "image/svg+xml"}]}

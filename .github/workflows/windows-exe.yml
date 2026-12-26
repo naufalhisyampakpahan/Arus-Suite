@@ -52,22 +52,23 @@ jobs:
           if (!(Test-Path $iscc)) { throw 'Preinstalled Inno Setup compiler missing' }
           & $iscc (Resolve-Path 'ci\windows\Arus.iss').Path
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup build failed' }
-          $setup = Get-Item 'dist/Arus-Suite-1.0.0-Windows-x64-Setup.exe'
+          $setup = Get-Item 'dist/Arus-Suite-1.2.0-Preview-Windows-x64-Setup.exe'
           $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
           "$hash  $($setup.Name)" | Set-Content 'dist/SHA256SUMS.txt' -Encoding ascii
           Write-Host "Setup size: $($setup.Length) bytes SHA256: $hash"
-      - name: Install EXE on clean runner, run native CFD, install optional CAD and uninstall
+      - name: Install EXE on clean runner, run native CFD, verify bundled CAD and uninstall
         shell: pwsh
         run: |
-          python ci/windows/smoke_exe.py dist/Arus-Suite-1.0.0-Windows-x64-Setup.exe 2>&1 | Tee-Object -FilePath build/exe-qa.log
+          python ci/windows/smoke_exe.py dist/Arus-Suite-1.2.0-Preview-Windows-x64-Setup.exe 2>&1 | Tee-Object -FilePath build/exe-qa.log
           if ($LASTEXITCODE -ne 0) { throw 'Installed EXE QA failed' }
-      - name: Upload verified Windows installer
+      # Keep bundled runtime private pending separate dependency/license review.
+      - name: Upload verified Windows installer (private repositories only)
         uses: actions/upload-artifact@v4
-        if: success()
+        if: ${{ success() && github.event.repository.private }}
         with:
-          name: Arus-Suite-1.0.0-Windows-x64-Setup
+          name: Arus-Suite-1.2.0-Preview-Windows-x64-Setup
           path: |
-            dist/Arus-Suite-1.0.0-Windows-x64-Setup.exe
+            dist/Arus-Suite-1.2.0-Preview-Windows-x64-Setup.exe
             dist/SHA256SUMS.txt
             build/windows-app/THIRD_PARTY/runtime-wheel-inventory.json
           compression-level: 0

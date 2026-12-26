@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as temp:
   def point(x,y):
    b=cad.locator('#sketchCanvas').bounding_box();cad.mouse.click(b['x']+b['width']/2+x*2.2,b['y']+b['height']/2-y*2.2)
   point(20,-50);point(60,50);expect(cad.locator('#skStatus')).to_contain_text('PROFIL TERTUTUP')
-  cad.locator('details.sk-precision').first.locator('summary').click();expect(cad.locator('#skRevolve')).to_be_enabled();cad.screenshot(path='build/Feature-Revolve-Sketch.png');cad.click('#skRevolve')
+  cad.click('#skRevolveTop');expect(cad.locator('#skRevolve')).to_be_visible();expect(cad.locator('#skRevolve')).to_be_enabled();cad.screenshot(path='build/Feature-Revolve-Sketch.png');cad.click('#skRevolve')
   expect(cad.locator('#confirmFluid')).to_be_visible(timeout=60000);expect(cad.locator('#phaseTag')).to_have_text('SELESAI')
   m=srv.app.cad_meta();assert m['operation']=='revolve';assert math.isclose(m['volume_m3'],math.pi*(60**2-20**2)*100*.5e-9,rel_tol=1e-7)
   cad.screenshot(path='build/Feature-Revolve.png');assert not errors,errors

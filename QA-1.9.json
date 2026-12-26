@@ -1,0 +1,202 @@
+[
+  {
+    "id": "P01",
+    "name": "Rani",
+    "background": "Mahasiswa baru, belum kenal CFD; mengikuti petunjuk",
+    "goal": "Mulai demo dengan panduan",
+    "recommended_next": "Perlu latihan interaktif berjenjang dan istilah visual.",
+    "observed": "6 tahap dijelaskan; latihan saluran baru benar-benar dibuat.",
+    "status": "PASS",
+    "seconds": 2.32
+  },
+  {
+    "id": "P02",
+    "name": "Bayu",
+    "background": "Pemula terburu-buru; langsung menekan Solve",
+    "goal": "Engine belum terpasang",
+    "recommended_next": "Tawarkan satu jalur menuju pengaturan engine.",
+    "observed": "Tombol Solve terkunci dengan alasan engine belum ditemukan.",
+    "status": "PASS",
+    "seconds": 2.24
+  },
+  {
+    "id": "P03",
+    "name": "Dhea",
+    "background": "Desainer amatir; menggambar tanpa menutup",
+    "goal": "Extrude profil terbuka",
+    "recommended_next": "Sediakan indikator penutupan profil lebih jelas.",
+    "observed": "Profil terbuka tidak dapat diekstrusi; syaratnya terbaca.",
+    "status": "PASS",
+    "seconds": 2.18
+  },
+  {
+    "id": "P04",
+    "name": "Lukman",
+    "background": "Visual learner; lebih suka mouse daripada koordinat",
+    "goal": "Sketsa dua loop",
+    "recommended_next": "Tambah handle lubang yang dapat diseret dan multi-loop polygon.",
+    "observed": "Lingkaran dalam digambar lewat mouse; volume analitik cocok.",
+    "status": "PASS",
+    "seconds": 4.9
+  },
+  {
+    "id": "P05",
+    "name": "Nisa",
+    "background": "Eksploratif; mencoba titik silang",
+    "goal": "Profil menyilang",
+    "recommended_next": "Sorot segmen yang berpotongan, tidak hanya status.",
+    "observed": "Poligon menyilang tidak menghasilkan solid; extrude diblokir.",
+    "status": "PASS",
+    "seconds": 1.99
+  },
+  {
+    "id": "P06",
+    "name": "Rizal",
+    "background": "Mahasiswa mekanik; pengetahuan CAD tingkat dasar",
+    "goal": "Loft transisi offset",
+    "recommended_next": "Tambah preview antara profil dan loft melingkar.",
+    "observed": "Loft persegi 2 bidang menghasilkan volume prismoidal tepat; navigasi orientasi bekerja.",
+    "status": "PASS",
+    "seconds": 4.82
+  },
+  {
+    "id": "P07",
+    "name": "Tio",
+    "background": "Teknisi tooling; mengubah ukuran berulang",
+    "goal": "Pola lubang dan timeline",
+    "recommended_next": "Buat timeline visual di bawah viewport dan constraint dependency.",
+    "observed": "Pola empat lubang dan rebuild tinggi berhasil; revisi awal tetap ada.",
+    "status": "PASS",
+    "seconds": 9.21
+  },
+  {
+    "id": "P08",
+    "name": "Wawan",
+    "background": "Tukang gambar baru; salah angka koordinat",
+    "goal": "Potong di luar solid",
+    "recommended_next": "Kegagalan fitur harus terlihat di CAD tanpa membuka Flow.",
+    "observed": "Potong di luar model ditolak; model lama aman dan penyebab terlihat.",
+    "status": "PASS",
+    "seconds": 6.71
+  },
+  {
+    "id": "P09",
+    "name": "Sari",
+    "background": "Laptop kentang; takut jumlah sel terlalu besar",
+    "goal": "Budget mesh",
+    "recommended_next": "Tampilkan estimasi RAM keseluruhan, bukan hanya solver.",
+    "observed": "Budget terlalu kecil ditolak; 192 sel benar-benar dibuat setelah diperbaiki.",
+    "status": "PASS",
+    "seconds": 3.35
+  },
+  {
+    "id": "P10",
+    "name": "Yusuf",
+    "background": "Pengguna instalasi pertama; tidak tahu add-on",
+    "goal": "CAD dependency hilang",
+    "recommended_next": "Paket offline harus menguji add-on otomatis.",
+    "observed": "Ketiadaan mesher dijelaskan, bukan tombol bisu.",
+    "status": "PASS",
+    "seconds": 3.86
+  },
+  {
+    "id": "P11",
+    "name": "Amel",
+    "background": "Pengguna CAD eksternal; mengira semua muka otomatis BC",
+    "goal": "Pemetaan batas hilang",
+    "recommended_next": "Wizard penamaan muka dan templat BC yang tidak menebak fisika.",
+    "observed": "Model STEP hasil fitur meminta konfirmasi inlet/outlet/wall sebelum mesh.",
+    "status": "PASS",
+    "seconds": 6.35
+  },
+  {
+    "id": "P12",
+    "name": "Fikri",
+    "background": "Mahasiswa teknik kimia; heat exchanger",
+    "goal": "Refinement zona",
+    "recommended_next": "Remesh STEP multizona yang mempertahankan interface masih perlu.",
+    "observed": "Refinement 5.600 → 44.800 sel, tanpa perubahan zona dan split asli.",
+    "status": "PASS",
+    "seconds": 3.51
+  },
+  {
+    "id": "P13",
+    "name": "Bobby",
+    "background": "Asal masukkan satu iterasi; ingin lihat hasil",
+    "goal": "Hasil gagal konvergen",
+    "recommended_next": "Panduan residual dan neraca perlu contoh visual.",
+    "observed": "1 iterasi gagal cek; Post tetap dapat dibuka untuk diagnosis, bukan hasil valid.",
+    "status": "PASS",
+    "seconds": 4.0
+  },
+  {
+    "id": "P14",
+    "name": "Citra",
+    "background": "Analis CFD; mesh lebih dari 65 ribu sel",
+    "goal": "Visualisasi multi-block asli",
+    "recommended_next": "Batas viewer >250k dan polyhedral perlu jalur LOD yang aman.",
+    "observed": "Medan 2 partisi disatukan: 69120 sel unik; 1874 ghost dibuang.",
+    "status": "PASS",
+    "seconds": 3.23
+  },
+  {
+    "id": "P15",
+    "name": "Maya",
+    "background": "Dosen; skeptis atas klaim hasil",
+    "goal": "Watermark diagnostik laporan",
+    "recommended_next": "Sertakan tabel validasi dan ketidakpastian yang belum selesai.",
+    "observed": "Laporan HTML dapat diunduh dan tetap menyatakan cek gagal.",
+    "status": "PASS",
+    "seconds": 2.66
+  },
+  {
+    "id": "P16",
+    "name": "Adit",
+    "background": "Sering mengganti parameter setelah solve",
+    "goal": "Hasil kedaluwarsa",
+    "recommended_next": "Tambah tombol buat run pembanding.",
+    "observed": "Perubahan fisika membatalkan tampilan run lama; tidak menyamarkan hasil usang.",
+    "status": "PASS",
+    "seconds": 3.52
+  },
+  {
+    "id": "P17",
+    "name": "Fahri",
+    "background": "Peneliti; ingin reproduksi hasil lama",
+    "goal": "Riwayat hasil",
+    "recommended_next": "Tambahkan tag, cap versi dan catatan eksperimen.",
+    "observed": "Riwayat run identik dapat dibuka kembali dan menampilkan medan asli.",
+    "status": "PASS",
+    "seconds": 2.82
+  },
+  {
+    "id": "P18",
+    "name": "Elena",
+    "background": "Pengguna bilingual; mengandalkan istilah Inggris",
+    "goal": "Lokalisasi bantuan dan ikon",
+    "recommended_next": "Periksa semua istilah bantuan, bukan hanya tombol utama.",
+    "observed": "Bahasa Inggris dan ikon CAD sesuai; petunjuk tombol juga berubah.",
+    "status": "PASS",
+    "seconds": 2.4
+  },
+  {
+    "id": "P19",
+    "name": "Andi",
+    "background": "Perangkat RAM rendah; memilih tampilan sederhana",
+    "goal": "Viewport low mode",
+    "recommended_next": "Ukur RAM/CPU pada Windows fisik secara terpisah.",
+    "observed": "Mode ringan dan surface berjalan; bukan pengukuran RAM laptop fisik.",
+    "status": "PASS",
+    "seconds": 2.51
+  },
+  {
+    "id": "P20",
+    "name": "Veri",
+    "background": "Engineer kritis; mencoba koordinat di luar domain",
+    "goal": "Probe invalid",
+    "recommended_next": "Tampilkan koordinat dan unit langsung di overlay.",
+    "observed": "Probe di luar geometri tidak mengarang nilai.",
+    "status": "PASS",
+    "seconds": 2.69
+  }
+]

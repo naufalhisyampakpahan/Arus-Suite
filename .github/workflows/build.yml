@@ -27,6 +27,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y libglu1-mesa libgl1
           python -m pip install numpy==2.3.5 vtk==9.3.1 h5py==3.16.0 tomlkit==0.15.3 cadquery==2.7.0 gmsh==5.0.0
+          python -m pip install -r requirements-mcp.txt
       - name: Get pinned original solver and verify SHA256
         shell: bash
         run: |
@@ -64,7 +65,7 @@ jobs:
           python tests/ui_parameter_smoke.py 2>&1 | tee build/test-parameter-ui.log
           python tests/ui_theme_smoke.py 2>&1 | tee build/test-theme-ui.log
           python tests/ui_exchanger_smoke.py 2>&1 | tee build/test-exchanger-ui.log
-          for t in ui_suite_smoke ui_sketch_smoke ui_post_smoke ui_import_smoke ui_step_smoke ui_mesh_tools_smoke ui_flow_manager_smoke ui_feature_smoke; do
+          for t in ui_suite_smoke ui_sketch_smoke ui_post_smoke ui_import_smoke ui_step_smoke ui_mesh_tools_smoke ui_mcp_cad_mesh_smoke ui_cad_diagnostic_smoke ui_flow_manager_smoke ui_feature_smoke ui_result_pages_smoke; do
             echo "Running $t" | tee -a build/test-core-ui.log
             python "tests/$t.py" 2>&1 | tee -a build/test-core-ui.log
           done
@@ -130,7 +131,9 @@ jobs:
           cache: pip
           cache-dependency-path: 'requirements.txt'
       - name: Install core runtime (CAD is optional)
-        run: python -m pip install numpy==2.3.5 vtk==9.3.1 h5py==3.16.0 tomlkit==0.15.3
+        run: |
+          python -m pip install numpy==2.3.5 vtk==9.3.1 h5py==3.16.0 tomlkit==0.15.3
+          python -m pip install -r requirements-mcp.txt
       - name: Get pinned original solver and verify SHA256
         shell: pwsh
         run: |
@@ -149,10 +152,18 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force build | Out-Null
           & $env:FOEHNCRAFT_EXE info
-          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase','test_cht','test_porous','test_mrf','test_dispersed','test_parameter_study','test_exchanger','test_installer')) {
+          foreach ($test in @('test_core','test_suite','test_flow_config','test_post','test_analytic_verification','test_transport','test_multiphase','test_cht','test_porous','test_mrf','test_dispersed','test_parameter_study','test_exchanger','test_installer','test_mcp_bridge')) {
             python "tests/$test.py" 2>&1 | Tee-Object -FilePath build/test-windows.log -Append
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Native result page regression on Windows
+        shell: pwsh
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          PYTHONUTF8: '1'
+        run: |
+          python -m unittest discover -s tests -p 'test_result_pages*.py' -v 2>&1 | Tee-Object -FilePath build/test-windows.log -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build source-based Windows distribution including launchers
         run: python ci/package.py dist/Arus-Suite-Windows-source.zip
       - uses: actions/upload-artifact@v4

@@ -56,9 +56,12 @@ def run(args, **kw):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cad",action="store_true",help="also install optional CAD kernel and mesher")
+    p.add_argument("--mcp",action="store_true",help="also install MCP SDK")
+    p.add_argument("--complete",action="store_true",help="single setup for core, CAD/Gmsh and MCP")
     p.add_argument("--solver-archive",type=Path,help="use a local official archive (still SHA256 verified)")
     p.add_argument("--wheelhouse",type=Path,help="install dependencies from local wheel directory")
     opts=p.parse_args()
+    if opts.complete:opts.cad=opts.mcp=True
     system=platform.system()
     if system not in ASSETS or platform.machine().lower() not in {"x86_64","amd64"}:
         p.error("This installation supports 64-bit Windows and Linux x86_64 only.")
@@ -70,8 +73,9 @@ def main():
     pip+=["--no-index","--find-links",opts.wheelhouse.resolve()] if opts.wheelhouse else ["--index-url","https://pypi.org/simple"]
     run(pip+["-r","requirements-lock.txt"])
     if opts.cad:
-        run(pip+["-r","requirements-cad-lock.txt"])
+        run(pip+["-c","requirements-lock.txt","-r","requirements-cad-lock.txt"])
         run([py,"-c","import cadquery,gmsh; gmsh.initialize(); gmsh.finalize(); print('CAD worker OK')"])
+    if opts.mcp:run(pip+["-r","requirements-mcp.txt"]);run([py,"-c","from arus.mcp_server import create_server; print('MCP SDK OK')"])
     run([py,"-m","pip","check"])
     run([py,"-m","arus.preflight"])
     solver=acquire(system,ROOT/".tools"/"foehncraft-2.3.0",opts.solver_archive)

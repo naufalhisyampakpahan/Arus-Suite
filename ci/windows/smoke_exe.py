@@ -20,7 +20,7 @@ def main():
         assert (install/".tools/foehncraft-2.3.0/foehn.exe").is_file()
         run([install/"runtime/python.exe","-m","arus.preflight"])
         # Verify shortcut is genuine and points to installed EXE.
-        ps='$p=(New-Object -ComObject WScript.Shell).SpecialFolders.Item("Desktop"); $l=Join-Path $p "Arus Suite.lnk"; if (!(Test-Path $l)) {throw "Desktop shortcut missing"}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut($l); [Console]::Write($s.TargetPath)'
+        ps='$p=(New-Object -ComObject WScript.Shell).SpecialFolders.Item("Desktop"); $l=Join-Path $p "Arus Suite 1.2 Preview.lnk"; if (!(Test-Path $l)) {throw "Desktop shortcut missing"}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut($l); [Console]::Write($s.TargetPath)'
         encoded=base64.b64encode(ps.encode("utf-16le")).decode("ascii")
         target=subprocess.check_output(["powershell.exe","-NoProfile","-NonInteractive","-EncodedCommand",encoded],env=shell_env,text=True,timeout=30).strip()
         print("Shortcut target:",repr(target),"expected:",repr(str(exe)),flush=True)
@@ -44,6 +44,7 @@ def main():
             else:raise AssertionError("Unauthenticated shutdown accepted")
             snap=json.loads(call("/api/state",token=t))
             assert Path(snap["solver"]).resolve().is_relative_to(install.resolve())
+            assert snap["cad_available"],"Bundled CAD missing before any add-on installation"
             call("/api/project",{"action":"new","template":"plate-exchanger","name":"Installed EXE plate exchanger"},t)
             call("/api/run",{"kind":"flow","threads":2},t)
             deadline=time.monotonic()+120
@@ -61,17 +62,14 @@ def main():
             assert process.wait(timeout=30)==0
             assert not (data/".suite-instance.json").exists()
             print("PASS: actual compiled setup + EXE + desktop shortcut + native heat exchanger + shared engine + secure shutdown.")
-            # Optional add-on from official wheels is a separately authorized action;
-            # exercise it in the isolated runner, not on the user's device.
-            run([exe,"--wait","--no-browser","--install-cad","--data",data],timeout=360)
-            run([install/"runtime/python.exe","-c","import cadquery,gmsh;gmsh.initialize();gmsh.finalize();print('CAD installed and validated')"])
+            run([install/"runtime/python.exe","-c","import cadquery,gmsh,mcp;gmsh.initialize();gmsh.finalize();print('Already bundled CAD and MCP validated')"])
             saved=list(data.glob("*/project.arus.json"));assert saved
             uninstaller=next(install.glob("unins*.exe"));run([uninstaller,"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"],timeout=180)
             assert all(p.exists() for p in saved),"Uninstall removed project data"
             deadline=time.monotonic()+40
             while exe.exists() and time.monotonic()<deadline:time.sleep(.4)
             assert not exe.exists(),"Uninstaller left Arus.exe"
-            print("PASS: optional CAD installation, uninstall and independent project preservation.")
+            print("PASS: bundled CAD/MCP, uninstall and independent project preservation.")
         finally:
             if process.poll() is None:subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],capture_output=True);process.wait(timeout=30)
             # Logs from the private QA runner only; no user projects or system state.

@@ -1,0 +1,359 @@
+{
+  "version": "2.6 Resource Preview",
+  "platform": "fresh Dot Cloud Linux; pinned original FoehnCraft 2.3.0; physical Windows not tested",
+  "baseline": "2.5 installed: test_native_estimate failed import for missing estimate_case; no cost preview UI",
+  "native_server_unittest": {
+    "passed": 100,
+    "elapsed_s": 223.151,
+    "failed": 0,
+    "includes_real_mcp_stdio_tools": 31
+  },
+  "focused_native_estimate": {
+    "passed": 4,
+    "sweep": [
+      16,
+      128,
+      1024
+    ],
+    "effective_run_limit": 80,
+    "steady_channel_cells": 1536,
+    "heated_transient_steps": 8,
+    "elbow_cells": 7056,
+    "annulus_cells": 576,
+    "native_cli_envelope_parity": true,
+    "source_unchanged": true,
+    "native_rejection": "CASE002"
+  },
+  "gui": {
+    "ui26-final2.log": "PASS actual native cost preview, budgets, transient count, outputs/exports, stale identity, token/idle, diagnostic and oversized rejection, locale/no solver",
+    "ui25-regression.log": "PASS native engine/backends, 324-code registry with search/pagination, actual resolver, native rejection→lookup, exports, locale, token/stale and no mutations",
+    "ui-cap-regression.log": "PASS capability registry from real native binary, filters, token, locale, no project mutation, missing solver"
+  },
+  "persona": [
+    {
+      "id": "P01",
+      "name": "Rani",
+      "background": "Mahasiswa baru, belum kenal CFD; mengikuti petunjuk",
+      "goal": "Mulai demo dengan panduan",
+      "recommended_next": "Perlu latihan interaktif berjenjang dan istilah visual.",
+      "observed": "6 tahap dijelaskan; latihan saluran baru benar-benar dibuat.",
+      "status": "PASS",
+      "seconds": 2.83
+    },
+    {
+      "id": "P02",
+      "name": "Bayu",
+      "background": "Pemula terburu-buru; langsung menekan Solve",
+      "goal": "Engine belum terpasang",
+      "recommended_next": "Tawarkan satu jalur menuju pengaturan engine.",
+      "observed": "Tombol Solve terkunci dengan alasan engine belum ditemukan.",
+      "status": "PASS",
+      "seconds": 2.79
+    },
+    {
+      "id": "P03",
+      "name": "Dhea",
+      "background": "Desainer amatir; menggambar tanpa menutup",
+      "goal": "Extrude profil terbuka",
+      "recommended_next": "Sediakan indikator penutupan profil lebih jelas.",
+      "observed": "Profil terbuka tidak dapat diekstrusi; syaratnya terbaca.",
+      "status": "PASS",
+      "seconds": 2.4
+    },
+    {
+      "id": "P04",
+      "name": "Lukman",
+      "background": "Visual learner; lebih suka mouse daripada koordinat",
+      "goal": "Sketsa dua loop",
+      "recommended_next": "Tambah handle lubang yang dapat diseret dan multi-loop polygon.",
+      "observed": "Lingkaran dalam digambar lewat mouse; volume analitik cocok.",
+      "status": "PASS",
+      "seconds": 5.18
+    },
+    {
+      "id": "P05",
+      "name": "Nisa",
+      "background": "Eksploratif; mencoba titik silang",
+      "goal": "Profil menyilang",
+      "recommended_next": "Sorot segmen yang berpotongan, tidak hanya status.",
+      "observed": "Poligon menyilang tidak menghasilkan solid; extrude diblokir.",
+      "status": "PASS",
+      "seconds": 2.17
+    },
+    {
+      "id": "P06",
+      "name": "Rizal",
+      "background": "Mahasiswa mekanik; pengetahuan CAD tingkat dasar",
+      "goal": "Loft transisi offset",
+      "recommended_next": "Tambah preview antara profil dan loft melingkar.",
+      "observed": "Loft persegi 2 bidang menghasilkan volume prismoidal tepat; navigasi orientasi bekerja.",
+      "status": "PASS",
+      "seconds": 4.77
+    },
+    {
+      "id": "P07",
+      "name": "Tio",
+      "background": "Teknisi tooling; mengubah ukuran berulang",
+      "goal": "Pola lubang dan timeline",
+      "recommended_next": "Buat timeline visual di bawah viewport dan constraint dependency.",
+      "observed": "Pola empat lubang dan rebuild tinggi berhasil; revisi awal tetap ada.",
+      "status": "PASS",
+      "seconds": 8.41
+    },
+    {
+      "id": "P08",
+      "name": "Wawan",
+      "background": "Tukang gambar baru; salah angka koordinat",
+      "goal": "Potong di luar solid",
+      "recommended_next": "Kegagalan fitur harus terlihat di CAD tanpa membuka Flow.",
+      "observed": "Potong di luar model ditolak; model lama aman dan penyebab terlihat.",
+      "status": "PASS",
+      "seconds": 6.37
+    },
+    {
+      "id": "P09",
+      "name": "Sari",
+      "background": "Laptop kentang; takut jumlah sel terlalu besar",
+      "goal": "Budget mesh",
+      "recommended_next": "Tambahkan profil kapasitas perangkat terukur dan overhead viewer; estimasi native bukan total.",
+      "observed": "Budget mesh kecil ditolak; 192 sel aktual dibuat. Skenario RAM 1 MiB memunculkan peringatan jelas sebelum solve.",
+      "status": "PASS",
+      "seconds": 4.06
+    },
+    {
+      "id": "P10",
+      "name": "Yusuf",
+      "background": "Pengguna instalasi pertama; tidak tahu add-on",
+      "goal": "CAD dependency hilang",
+      "recommended_next": "Paket offline harus menguji add-on otomatis.",
+      "observed": "Ketiadaan mesher dijelaskan, bukan tombol bisu.",
+      "status": "PASS",
+      "seconds": 4.1
+    },
+    {
+      "id": "P11",
+      "name": "Amel",
+      "background": "Pengguna CAD eksternal; mengira semua muka otomatis BC",
+      "goal": "Pemetaan batas hilang",
+      "recommended_next": "Wizard penamaan muka dan templat BC yang tidak menebak fisika.",
+      "observed": "Model STEP hasil fitur meminta konfirmasi inlet/outlet/wall sebelum mesh.",
+      "status": "PASS",
+      "seconds": 5.98
+    },
+    {
+      "id": "P12",
+      "name": "Fikri",
+      "background": "Mahasiswa teknik kimia; heat exchanger",
+      "goal": "Refinement zona",
+      "recommended_next": "Remesh STEP multizona yang mempertahankan interface masih perlu.",
+      "observed": "Refinement 5.600 → 44.800 sel, tanpa perubahan zona dan split asli.",
+      "status": "PASS",
+      "seconds": 3.27
+    },
+    {
+      "id": "P13",
+      "name": "Bobby",
+      "background": "Asal masukkan satu iterasi; ingin lihat hasil",
+      "goal": "Hasil gagal konvergen",
+      "recommended_next": "Panduan residual dan neraca perlu contoh visual.",
+      "observed": "1 iterasi gagal cek; Post tetap dapat dibuka untuk diagnosis, bukan hasil valid.",
+      "status": "PASS",
+      "seconds": 3.54
+    },
+    {
+      "id": "P14",
+      "name": "Citra",
+      "background": "Analis CFD; mesh lebih dari 65 ribu sel",
+      "goal": "Visualisasi multi-block asli",
+      "recommended_next": "Batas viewer >250k dan polyhedral perlu jalur LOD yang aman.",
+      "observed": "Medan 2 partisi disatukan: 69120 sel unik; 1874 ghost dibuang.",
+      "status": "PASS",
+      "seconds": 3.62
+    },
+    {
+      "id": "P15",
+      "name": "Maya",
+      "background": "Dosen; skeptis atas klaim hasil",
+      "goal": "Watermark diagnostik laporan",
+      "recommended_next": "Sertakan tabel validasi dan ketidakpastian yang belum selesai.",
+      "observed": "Laporan HTML dapat diunduh dan tetap menyatakan cek gagal.",
+      "status": "PASS",
+      "seconds": 2.9
+    },
+    {
+      "id": "P16",
+      "name": "Adit",
+      "background": "Sering mengganti parameter setelah solve",
+      "goal": "Hasil kedaluwarsa",
+      "recommended_next": "Tambah tombol buat run pembanding.",
+      "observed": "Perubahan fisika membatalkan tampilan run lama; tidak menyamarkan hasil usang.",
+      "status": "PASS",
+      "seconds": 3.59
+    },
+    {
+      "id": "P17",
+      "name": "Fahri",
+      "background": "Peneliti; ingin reproduksi hasil lama",
+      "goal": "Riwayat hasil",
+      "recommended_next": "Tambahkan tag, cap versi dan catatan eksperimen.",
+      "observed": "Riwayat run identik dapat dibuka kembali dan menampilkan medan asli.",
+      "status": "PASS",
+      "seconds": 2.91
+    },
+    {
+      "id": "P18",
+      "name": "Elena",
+      "background": "Pengguna bilingual; mengandalkan istilah Inggris",
+      "goal": "Lokalisasi bantuan dan ikon",
+      "recommended_next": "Periksa semua istilah bantuan, bukan hanya tombol utama.",
+      "observed": "Bahasa Inggris dan ikon CAD sesuai; petunjuk tombol juga berubah.",
+      "status": "PASS",
+      "seconds": 2.46
+    },
+    {
+      "id": "P19",
+      "name": "Andi",
+      "background": "Perangkat RAM rendah; memilih tampilan sederhana",
+      "goal": "Viewport low mode",
+      "recommended_next": "Tetap ukur RAM/CPU Windows fisik; contoh cloud tidak digeneralisasi.",
+      "observed": "Mode ringan dan surface berjalan. Estimasi memperlihatkan ketidakpastian dan contoh RAM aktual; hasil lama tidak berubah.",
+      "status": "PASS",
+      "seconds": 2.87
+    },
+    {
+      "id": "P20",
+      "name": "Veri",
+      "background": "Engineer kritis; mencoba koordinat di luar domain",
+      "goal": "Probe invalid",
+      "recommended_next": "Tampilkan koordinat dan unit langsung di overlay.",
+      "observed": "Probe di luar geometri tidak mengarang nilai.",
+      "status": "PASS",
+      "seconds": 2.83
+    }
+  ],
+  "personas_passed": 20,
+  "personas_simulated": true,
+  "independent_native_steady_benchmark": {
+    "estimate": {
+      "cells": 1536,
+      "faces": 5056,
+      "interior_faces": 4160,
+      "level_cells": [
+        1536
+      ],
+      "ranks": 1,
+      "gpus": 0,
+      "steps": [
+        120
+      ],
+      "steps_approximate": true,
+      "host_memory": 22789760.0,
+      "device_memory": 0.0,
+      "output_bytes": 1038401.0,
+      "outputs": [
+        {
+          "name": "residuals.csv",
+          "count": 1,
+          "bytes": 10890.0
+        },
+        {
+          "name": "balance.csv",
+          "count": 1,
+          "bytes": 630.0
+        },
+        {
+          "name": "fields.vtkhdf",
+          "count": 1,
+          "bytes": 443033.0
+        },
+        {
+          "name": "restart.h5",
+          "count": 1,
+          "bytes": 462848.0
+        },
+        {
+          "name": "wall_ymax.csv",
+          "count": 1,
+          "bytes": 19200.0
+        },
+        {
+          "name": "wall_ymin.csv",
+          "count": 1,
+          "bytes": 19200.0
+        },
+        {
+          "name": "wall_zmax.csv",
+          "count": 1,
+          "bytes": 19200.0
+        },
+        {
+          "name": "wall_zmin.csv",
+          "count": 1,
+          "bytes": 19200.0
+        },
+        {
+          "name": "flow.log, flow.json, flow.md, result.json, run.jsonl, boundaries.csv, case.resolved.toml, SVG charts",
+          "count": 1,
+          "bytes": 44200.0
+        }
+      ],
+      "wall_time": null,
+      "wall_time_basis": "RUN012: no benchmark of this hardware (AMD EPYC 9V45 96-Core Processor, backend cpu); a first run writes one into run.jsonl",
+      "cell_hours": null,
+      "gpu_hours": null,
+      "iteration_budget": {
+        "iterations": 120,
+        "source": "solver.max_iterations",
+        "diagnose_at": null,
+        "diagnosis": "record"
+      }
+    },
+    "actual": {
+      "cells": 1536,
+      "iterations": 29,
+      "converged": true,
+      "logical_output_bytes": 1306928,
+      "files": {
+        "wall_zmax.csv": 20593,
+        "balance.csv": 1756,
+        "fields.vtkhdf": 487667,
+        "residuals.svg": 2364,
+        "flow.json": 15375,
+        "flow.log": 29274,
+        "result.json": 13965,
+        "residuals.csv": 3844,
+        "wall_ymin.csv": 20430,
+        "balance.svg": 1796,
+        "restart.h5": 624935,
+        "boundaries.csv": 1704,
+        "flow.md": 2058,
+        "wall_zmin.csv": 20458,
+        "case.resolved.toml": 4668,
+        "run.jsonl": 35461,
+        "wall_ymax.csv": 20580
+      },
+      "elapsed_s": 0.11426454299999023,
+      "peak_rss_kib": 54052
+    }
+  },
+  "dependencies": {
+    "clean_install": "setup.sh --complete passed",
+    "pip_check": "No broken requirements found",
+    "new_runtime_dependencies": 0
+  },
+  "updater": {
+    "unit_tests_passed": 2,
+    "full_payload_fixtures_passed": 14,
+    "payload_files": 54,
+    "windows_physical_run": false
+  },
+  "catalogue": {
+    "tool_ids": 61,
+    "groups": 23,
+    "workflow_verified": 12,
+    "partial": 10,
+    "unverified": 39,
+    "mcp_tools": 31
+  },
+  "limits": "No physical Windows test, native estimate not guarantee of runtime, memory/disk usage or solver readiness; bounded topology preview, not full native tool coverage or Fusion parity."
+}
