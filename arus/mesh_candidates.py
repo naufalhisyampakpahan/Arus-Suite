@@ -1,6 +1,6 @@
 """Bounded same-STEP mesh candidate comparison; no solver validity claims."""
 import math
-from .cad_worker import mesh_box_config
+from .cad_worker import mesh_box_config,mesh_boxes_config,mesh_face_rule
 
 def _number(v):
     if type(v) not in (int,float) or not math.isfinite(v):raise ValueError('Missing or nonfinite native quality metric')
@@ -26,7 +26,9 @@ def plan(case,meta,budget=None):
     if alg not in ('hxt','delaunay') or opt not in ('standard','relocate','netgen'):raise ValueError('Unsupported saved mesher settings')
     base={'mesh_size':size,'algorithm':alg,'optimizer':opt,'max_cells':budget,
           'local_group':c.get('local_group','none'),'local_ratio':c.get('local_ratio',1),'local_distance_mm':c.get('local_distance_mm',0)}
-    if c.get('local_box'):base['local_box']=mesh_box_config({'local_box':c['local_box']},meta)
+    if c.get('local_boxes'):base['local_boxes']=mesh_boxes_config({'local_boxes':c['local_boxes']},meta)
+    elif c.get('local_box'):base['local_box']=mesh_box_config({'local_box':c['local_box']},meta)
+    if c.get('local_faces'):base['local_faces']=mesh_face_rule({'local_faces':c['local_faces']},meta)
     if meta.get('meshable'):base.update(assignments=meta['assignments'],fluid_confirmed=True)
     alt='delaunay' if alg=='hxt' else 'hxt'
     combos=[(alt,'standard'),(alg,'netgen'),(alt,'netgen'),(alg,'relocate'),(alt,'relocate'),(alg,'standard')]

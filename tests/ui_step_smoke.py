@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as temp:
   names=[r[0] for r in srv.app.quality_report['quality']['boundaries']]
   for i,n in enumerate(names):
    page.select_option(f'#bcType{i}',{'inlet':'velocity-inlet','outlet':'static-pressure-outlet','wall':'wall'}[n]);page.fill(f'#bcVal{i}','0.06' if n=='inlet' else '0')
-  page.click('#setupMesh');page.wait_for_selector('dialog[open]');page.click('#dialogClose');page.click('#runBtn')
+  page.click('#setupMesh');expect(page.locator('#setupSaved')).to_be_visible(timeout=15000);expect(page.locator('#dialog')).not_to_be_visible();page.click('#runBtn')
   expect(page.locator('#pageTitle')).to_contain_text('Hasil aliran',timeout=60000);expect(page.locator('#phaseTag')).to_have_text('SELESAI');expect(page.locator('#viewbadge')).to_contain_text('speed',timeout=15000)
   page.check('#streams');page.wait_for_timeout(1000);page.screenshot(path='build/v04-Imported-Result.png')
   assert srv.app.result['solves'][-1]['converged']

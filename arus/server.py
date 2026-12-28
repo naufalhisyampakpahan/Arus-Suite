@@ -8,13 +8,45 @@ from urllib.parse import urlparse,parse_qs
 from .core import *
 from .viewer import quality_geometry,load_data,meta,geometry
 from .post import PostSeries,probe
+from .run_comparison import compare as compare_runs, fingerprint as comparison_fingerprint, FIELDS as COMPARISON_FIELDS
+from .native_datums import measure as measure_native_datums
+from .advanced_datums import measure as measure_advanced_datums
+from .native_surface import audit as audit_native_surface, MAX_BYTES as SURFACE_MAX_BYTES
+from .native_wall_audit import audit as audit_native_wall, catalogue as native_wall_catalogue
+from .native_upgrade import preview as preview_native_upgrade, digest as upgrade_digest
+from .native_expression import evaluate as evaluate_native_expression
+from .native_schema import browse as browse_native_schema
+from .native_poisson import run_poisson as native_poisson_benchmark
+from .native_scalar_lab import study as native_scalar_study
+from .native_bench_lab import run as native_cpu_bench
+from .native_mie_lab import run as native_mie_bench
+from .native_spring_lab import run as native_spring_bench
+from .native_oscillator_lab import run as native_oscillator_bench
+from .native_session_lab import run as native_session_audit
+from .velocity_vectors import sampled_vectors
+from .native_dataset import export as export_native_dataset, fields as dataset_fields, fingerprint as dataset_fingerprint, MAX_CELLS as DATASET_MAX_CELLS, MAX_OUTPUT as DATASET_MAX_OUTPUT, MAX_SOURCE as DATASET_MAX_SOURCE
+from .native_derived import derive as derive_native, fingerprint as derived_fingerprint, FIELDS as DERIVED_FIELDS, MAX_CELLS as DERIVED_MAX_CELLS, MAX_RESTART as DERIVED_MAX_RESTART
 from .steam_table import steam_state,steam_saturation_table
 from .solver_audit import result_audit,solve_audit
+from .mesh_segments import preview as preview_segments, apply as apply_segments, inspect as inspect_segments
 from .mesh_tools import mesh_config,plan as mesh_plan,quality_histogram,quality_selection,read_study
+from .mesh_hotspots import clusters as mesh_quality_clusters
 from .mesh_candidates import plan as candidate_plan,quality_row,eligibility,recommend
 from .cad_study import cad_plan,mesh_row,compare as cad_compare,sha_file
-from .cad import cad_available,worker_args,surface_preview,cad_case,import_surface,cad_python
-from .cad_worker import dimensions,sketch_plane,hole_list,curve_profile,mesh_box_config
+from .cad import cad_detected,worker_args,surface_preview,cad_case,import_surface,cad_python
+from .cad_worker import dimensions,sketch_plane,hole_list,curve_profile,mesh_boxes_config,mesh_face_rule
+from .sweep_path import normalize_sweep_draft
+from .loft_stations import normalize_loft
+from .polygon_holes import normalize_polygon_holes,normalize_pending
+from .sketch_patterns import preview as preview_hole_pattern
+from .sketch_topology import preview as preview_topology
+from .sketch_offset import preview as preview_profile_offset
+from .corner_geometry import corner_profile,normalize_features
+from .rigid_transform import normalize as normalize_rigid
+from .cad_mirror import normalize as normalize_mirror
+from .circular_pattern import normalize as normalize_circular
+from .boundary_groups import role as boundary_role,validate as validate_boundary_groups
+from .shell_cavity import normalize as normalize_shell
 from .bundle import imported_zip,export_bundle,migrate_elbow_bundle
 from .suite import MODULES,NAMES,module_url,native_open,SuiteLock
 from .multiphase import vof_summary
@@ -77,7 +109,7 @@ class Workbench:
         self.root=Path(root).resolve();self.root.mkdir(parents=True,exist_ok=True)
         self.exe=Path(exe).resolve() if exe else find_solver()
         self.project=None;self.grid=None;self.grid_path=None;self.result=None;self.out=None;self.quality_report={};self.logs=deque(maxlen=1800);self.phase="idle";self.process=None;self.lock=threading.RLock();self.cancel=False;self.check_estimate=None
-        self.post=None;self._post_key=None;self.study_task=None;self.study_process=None;self.study_cancel=False;self._inspection_cache=None;self.cad_ref=None;self.cad_status=cad_available();self._mesh_cache={};self.open_default()
+        self.post=None;self._post_key=None;self._derived=None;self._comparison=None;self._dataset_export=None;self.study_task=None;self.study_process=None;self.study_cancel=False;self._inspection_cache=None;self.cad_ref=None;self.cad_status=cad_detected();self.cad_kernel_verified=False;self.cad_mesh_verified=False;self.cad_problem=None;self._mesh_cache={};self.open_default()
     def open_default(self):
         p=self.root/"channel-demo"
         selection=self.root/"last-project.json"
@@ -94,6 +126,83 @@ class Workbench:
         p=self.project.folder/"sketch-draft.json"
         try:return json.loads(p.read_text(encoding="utf-8"))
         except (OSError,ValueError):return None
+    def sweep_draft(self):
+        p=self.project.folder/"sweep-draft.json"
+        if p.is_symlink():raise ValueError("Invalid sweep draft symlink")
+        if not p.exists():return None
+        if not p.is_file() or p.stat().st_size>65536:raise ValueError("Invalid sweep draft file")
+        try:
+            data=json.loads(p.read_text(encoding="utf-8"))
+            if set(data)!={"version","draft"} or not isinstance(data["version"],str) or not re.fullmatch(r"[0-9a-f]{32}",data["version"]):raise ValueError("Invalid sweep draft version")
+            return {"version":data["version"],"draft":normalize_sweep_draft(data["draft"])}
+        except (TypeError,ValueError,KeyError) as exc:raise ValueError("Saved sweep draft is invalid; original file preserved") from exc
+    def save_sweep_draft(self,d):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(d,dict) or set(d)!={"expected_version","draft"}:raise ValueError("Expected draft and version")
+            old=self.sweep_draft()
+            if d["expected_version"]!=(old["version"] if old else None):raise ValueError("Sweep draft changed in another window; reopen the saved draft before saving")
+            record={"version":uuid.uuid4().hex,"draft":normalize_sweep_draft(d["draft"])}
+            atomic_write(self.project.folder/"sweep-draft.json",json.dumps(record,indent=2));return record
+    def sweep_draft_status(self):
+        try:return {"record":self.sweep_draft(),"error":None}
+        except (OSError,ValueError) as e:return {"record":None,"error":str(e)}
+    def loft_draft(self):
+        p=self.project.folder/"loft-draft.json"
+        if p.is_symlink():raise ValueError("Invalid loft draft symlink")
+        if not p.exists():return None
+        if not p.is_file() or p.stat().st_size>65536:raise ValueError("Invalid loft draft file")
+        try:
+            d=json.loads(p.read_text(encoding="utf-8"))
+            if set(d)!={"version","draft"} or not isinstance(d["version"],str) or not re.fullmatch(r"[0-9a-f]{32}",d["version"]):raise ValueError("Invalid loft draft version")
+            return {"version":d["version"],"draft":normalize_loft(d["draft"],draft=True)}
+        except (TypeError,ValueError,KeyError) as exc:raise ValueError("Saved loft draft is invalid; original file preserved") from exc
+    def save_loft_draft(self,d):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(d,dict) or set(d)!={"expected_version","draft"}:raise ValueError("Expected loft draft and version")
+            old=self.loft_draft()
+            if d["expected_version"]!=(old["version"] if old else None):raise ValueError("Loft draft changed in another window; reopen saved draft before saving")
+            record={"version":uuid.uuid4().hex,"draft":normalize_loft(d["draft"],draft=True)}
+            atomic_write(self.project.folder/"loft-draft.json",json.dumps(record,indent=2));return record
+    def loft_draft_status(self):
+        try:return {"record":self.loft_draft(),"error":None}
+        except (OSError,ValueError) as e:return {"record":None,"error":str(e)}
+    def sketch_corners(self,d):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(d,dict) or set(d)!={"points","corner_features"}:raise ValueError("Choose polygon points and corner features only")
+            before=self.revision()
+            result=corner_profile(d["points"],d["corner_features"])
+            if before!=self.revision():raise ValueError("Project changed during corner preview")
+            result.update(revision_token=before,project_id=self.project.folder.name);return result
+    def sketch_offset(self,data):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(data,dict) or set(data)!={"draft","distance_mm","mode"}:raise ValueError("Offset accepts sketch draft, distance, and edit mode only")
+            before=self.revision();draft=self.normalize_sketch(data["draft"])
+            if draft["mode"] not in ("polygon","rectangle","circle"):raise ValueError("Offset requires a closed ordinary polygon, rectangle, or circle")
+            out=preview_profile_offset(draft,data["distance_mm"],data["mode"])
+            if before!=self.revision():raise ValueError("Project changed during offset preview")
+            out.update(revision_token=before,project_id=self.project.folder.name);return out
+    def sketch_topology(self,data):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(data,dict) or set(data)!={"draft","operation","index","fraction"} or not isinstance(data["draft"],dict):raise ValueError("Topology preview accepts polygon draft, operation, index and fraction only")
+            before=self.revision();draft=self.normalize_sketch(data["draft"])
+            out=preview_topology(draft,data["operation"],data["index"],data["fraction"])
+            out["candidate_draft"]=self.normalize_sketch(out["candidate_draft"])
+            if before!=self.revision():raise ValueError("Project changed during topology preview")
+            out.update(revision_token=before,project_id=self.project.folder.name);return out
+    def sketch_pattern(self,data):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(data,dict) or set(data)!={"draft","selection","pattern"}:raise ValueError("Pattern accepts sketch draft, selection and options only")
+            before=self.revision();draft=self.normalize_sketch(data["draft"])
+            if draft["mode"] not in ("polygon","rectangle","circle"):raise ValueError("Pattern currently supports ordinary closed polygon/rectangle/circle sketches")
+            out=preview_hole_pattern(draft,data["selection"],data["pattern"])
+            if before!=self.revision():raise ValueError("Project changed during pattern preview")
+            out.update(revision_token=before,project_id=self.project.folder.name);return out
     def save_sketch(self,data):
         self.guard_idle()
         d=self.normalize_sketch(data)
@@ -120,6 +229,14 @@ class Workbench:
         d={"mode":mode,"points":[point(v) for v in pts],"center":point(center) if center is not None else None,"radius":r,"height":h,"snap":step,"closed":bool(data.get("closed"))}
         if "plane" in data or "offset" in data:d.update(sketch_plane(data))
         if "holes" in data:d["holes"]=hole_list(data)
+        if "polygon_holes" in data:d["polygon_holes"]=normalize_polygon_holes(data["polygon_holes"],circles=d.get("holes",[]))
+        if "inner_draft" in data:d["inner_draft"]=normalize_pending(data["inner_draft"])
+        if "corner_features" in data:
+            if data["corner_features"] and (not d["closed"] or mode not in ("polygon","rectangle") or d.get("holes") or d.get("polygon_holes") or d.get("inner_draft")):raise ValueError("Corner features require ordinary closed polygon/rectangle without inner holes")
+            pts=d["points"]
+            if mode=="rectangle" and len(pts)==2:
+                (x,y),(u,v)=pts;pts=[[x,y],[u,y],[u,v],[x,v]]
+            d["corner_features"]=normalize_features(pts,data["corner_features"])
         if mode=="rectangle":
             for k in ("lockWidth","lockHeight"):
                 if k in data:d[k]=bool(data[k])
@@ -233,7 +350,7 @@ class Workbench:
     def restore(self,run_id):
         self.guard_idle();out=self.project.folder/"runs"/safe_name(run_id);d=json.loads((out/"arus-run.json").read_text())
         if d.get("case_hash")!=self.case_digest() or (d.get("mesh_hash") is not None and d.get("mesh_hash")!=self.mesh_digest()) or d.get("status") not in ("done","diagnostic"):raise ValueError("Run belongs to a different case revision or did not finish")
-        self.post=None;self._post_key=None;self.grid=None;self.grid_path=None;self.result=None;self.quality_report={};self.logs.clear();self.out=out;self.check_estimate=d.get("estimate_mb")
+        self.post=None;self._post_key=None;self._derived=None;self._comparison=None;self._dataset_export=None;self.grid=None;self.grid_path=None;self.result=None;self.quality_report={};self.logs.clear();self.out=out;self.check_estimate=d.get("estimate_mb")
         if d.get("kind")=="flow":
             self.result=read_summary(out);p=out/"fields.vtkhdf"
             if not p.is_file():
@@ -274,17 +391,56 @@ class Workbench:
         self.guard_idle();m=self.cad_meta()
         if not m or not m.get("meshable"):raise ValueError("Import a meshing-capable STEP solid first")
         assign=d.get("assignments",{})
-        if set(assign)!=set(str(f["id"]) for f in m["faces"]) or set(assign.values())-{"wall","inlet","outlet","symmetry"}:raise ValueError("Assign every face")
-        if not d.get("fluid_confirmed") or not {"inlet","outlet"}.issubset(set(assign.values())):raise ValueError("Confirm fluid volume and select inlet/outlet")
+        validate_boundary_groups(assign,[f["id"] for f in m["faces"]],d.get("fluid_confirmed"))
         atomic_write(self.project.folder/"face-mapping.json",json.dumps({"geometry_hash":m["geometry_hash"],"assignments":assign,"fluid_confirmed":True},sort_keys=True))
         if assign!=m.get("assignments"):self.clear()
 
+    def _surface_sources(self):
+        source={}
+        if self.cad_ref is None or self.cad_ref.resolve()!=self.cad_ref or not self.cad_ref.is_relative_to(self.project.folder):return source
+        m=self.cad_meta() or {};raw=m.get("source")
+        if isinstance(raw,str) and raw.lower().endswith(".stl") and m.get("source_units") in ("mm","cm","m"):
+            try:source["original"]=(self.project.folder/safe_name(raw),m["source_units"])
+            except ValueError:pass
+        source["fluid"]=(self.cad_ref/"fluid.stl","mm")
+        if m.get("wall_available"):source["wall"]=(self.cad_ref/"wall.stl","mm")
+        return {k:(p,u) for k,(p,u) in source.items() if not p.is_symlink() and p.resolve()==p and p.is_file() and p.is_relative_to(self.project.folder)}
+    def native_surface_status(self):
+        rows=[]
+        for k,(p,u) in self._surface_sources().items():
+            try:n=p.stat().st_size
+            except OSError:continue
+            rows.append({"id":k,"filename":p.name,"units":u,"bytes":n,"eligible":0<n<=SURFACE_MAX_BYTES})
+        free=available_mb();reason=("solver" if not self.exe else "memory" if free is None or free<256 else "no_geometry" if not rows else "size" if not any(r["eligible"] for r in rows) else None)
+        return {"available":reason is None,"reason":reason,"variants":rows}
+    def native_surface_check(self,data):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(data,dict) or set(data)!={"variant"} or not isinstance(data["variant"],str):raise ValueError("Choose only STL source variant")
+            status=self.native_surface_status()
+            if not status["available"]:raise ValueError("Native surface audit unavailable: "+status["reason"])
+            variant=data["variant"];source=self._surface_sources()
+            if variant not in source or not any(r["id"]==variant and r["eligible"] for r in status["variants"]):raise ValueError("STL source not available or exceeds 8 MiB")
+            before=self.revision();p,units=source[variant]
+            r=audit_native_surface(self.exe,p,self.project.folder,units,variant,available_mb())
+            if before!=self.revision():raise ValueError("Project changed during native surface audit")
+            r.update(revision_token=before,project_id=self.project.folder.name);return r
     def cad_download(self,name):
         if self.cad_ref is None or name not in ("fluid.step","fluid.stl","wall.step","wall.stl","fluid.msh","case.toml","cad-meta.json"):
             raise ValueError("Unknown CAD file")
         p=self.cad_ref/name
         if not p.is_file():raise ValueError("File has not been generated")
         return p.read_bytes()
+    def cad_readiness(self):
+        status="failed" if self.cad_problem else "missing" if not self.cad_status else "verified" if self.cad_kernel_verified and self.cad_mesh_verified else "partial" if self.cad_kernel_verified or self.cad_mesh_verified else "detected"
+        return {"status":status,"detected":self.cad_status,"kernel_verified":self.cad_kernel_verified,"mesh_verified":self.cad_mesh_verified,"problem":self.cad_problem}
+    def _cad_dependency_failure(self,text):
+        # Only explicit Python/native-loader errors mark dependencies broken; geometric
+        # kernel failures continue to be recoverable without disabling installed CAD.
+        signals=("ModuleNotFoundError:","ImportError:","DLL load failed","cannot open shared object file","Library not loaded:")
+        hits=[line.strip()[:300] for line in text.splitlines() if any(sig in line for sig in signals)]
+        if hits:
+            self.cad_status=False;self.cad_problem=hits[-1];self.cad_kernel_verified=False;self.cad_mesh_verified=False
     def cad_edges(self):
         self.guard_idle()
         if not self.cad_ref or not (self.cad_ref/"fluid.step").is_file():raise ValueError("Create or import a valid STEP solid first")
@@ -293,8 +449,24 @@ class Workbench:
         if not self.cad_status:raise ValueError("CAD worker unavailable")
         cfg=self.cad_ref/"edge-input.json";atomic_write(cfg,"{}")
         r=subprocess.run(worker_args("edges",self.cad_ref,cfg),capture_output=True,text=True,timeout=45)
-        if r.returncode:raise ValueError("Could not inspect CAD edges")
+        if r.returncode:
+            self._cad_dependency_failure(r.stderr+"\n"+r.stdout);raise ValueError("Could not inspect CAD edges: "+r.stderr[-400:])
+        self.cad_kernel_verified=True
         return self.cad_meta().get("edges",[])
+    def cad_edge_catalogue(self,metadata_only=False):
+        """Return native catalogue identity; never silently bind IDs to changed STEP bytes."""
+        edges=self.cad_edges();m=self.cad_meta();source=self.cad_ref/"fluid.step"
+        digest=hashlib.sha256(source.read_bytes()).hexdigest()
+        if digest!=m.get("edge_hash"):raise ValueError("Stale edge catalogue; reimport or restore the current STEP revision")
+        return {"edge_hash":digest,"edges":[{k:v for k,v in e.items() if k!="points_m"} for e in edges] if metadata_only else edges,"status":"ready" if edges else "unavailable_or_limit","max_catalogue_edges":200,"max_selected_edges":50,"amount_range_mm":[.1,100]}
+
+    def cad_mesh_face_catalogue(self):
+        self.guard_idle();m=self.cad_meta()
+        if not m or not m.get("meshable") or not self.cad_ref:raise ValueError("Mesh face catalogue requires native meshing-capable STEP geometry")
+        faces=m.get("faces",[]);p=self.cad_ref/"fluid.step"
+        if not 1<=len(faces)<=500 or p.is_symlink() or not p.is_file() or sha_file(p)!=m.get("geometry_hash"):raise ValueError("Mesh face catalogue unavailable, stale, or over 500 faces")
+        groups=m.get("draft_assignments",m.get("assignments",{}))
+        return {"geometry_hash":m["geometry_hash"],"basis":"Gmsh STEP surface tags, not OCC sketch/workplane face IDs","faces":[{**f,"group":groups.get(str(f["id"]))} for f in faces],"max_selected_faces":16}
     def cad_workplanes(self):
         self.guard_idle()
         m=self.cad_meta()
@@ -309,12 +481,34 @@ class Workbench:
             except (OSError,ValueError):pass
         cfg=self.cad_ref/"workplane-input.json";atomic_write(cfg,"{}")
         r=subprocess.run(worker_args("workplanes",self.cad_ref,cfg),capture_output=True,text=True,timeout=45)
-        if r.returncode:raise ValueError("Could not inspect planar faces: "+r.stderr[-700:])
+        if r.returncode:
+            self._cad_dependency_failure(r.stderr+"\n"+r.stdout);raise ValueError("Could not inspect planar faces: "+r.stderr[-700:])
+        self.cad_kernel_verified=True
         return json.loads(cache.read_text(encoding="utf-8"))
     def face_drafts(self,d):
         with self.lock:
             self.guard_idle()
             return face_draft_action(self,d)
+    def mesh_segments_preview(self,data):
+        with self.lock:
+            self.guard_idle()
+            if self.cad_ref is not None:raise ValueError("Use generated regular hex meshes, not imported CAD")
+            before=self.revision();p=preview_segments(Case(self.project.case),data)
+            if before!=self.revision():raise ValueError("Case changed during segment preview")
+            p.update(revision_token=before,project_id=self.project.folder.name);return p
+    def mesh_segments_inspect(self,data):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(data,dict) or set(data)!={"axis"} or not isinstance(data["axis"],str):raise ValueError("Choose one segmented axis")
+            if self.cad_ref is not None or self.phase!="done" or not self.out or not self.grid_path or self.grid_path.name not in ("mesh.vtkhdf","fields.vtkhdf"):raise ValueError("Generate or restore the matching native steady mesh first")
+            before=self.revision();p=self.grid_path;manifest=self.out/"arus-run.json";root=self.project.folder
+            if self.out.parent!=root/"runs" or self.out.resolve()!=self.out or p.parent!=self.out or p.resolve()!=p or p.is_symlink() or not p.is_file() or p.stat().st_size>64*1024**2 or manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size>65536:raise ValueError("Native mesh source unavailable or exceeds 64 MiB")
+            m=json.loads(manifest.read_text(encoding="utf-8"));free=available_mb()
+            if m.get("kind") not in ("mesh","flow") or m.get("status")!="done" or m.get("mesh_hash")!=self.mesh_digest():raise ValueError("Native mesh does not match the current configured mesh")
+            if free is None or free<256:raise ValueError("Actual mesh verification requires 256 MiB available RAM")
+            digest=sha_file(p);r=inspect_segments(Case(self.project.case),load_data(p),data["axis"])
+            if before!=self.revision() or sha_file(p)!=digest:raise ValueError("Mesh source changed during coordinate verification")
+            r.update(revision_token=before,project_id=root.name,run_id=self.out.name,source_sha256=digest);return r
     def cad_history(self):
         root=self.project.folder/"geometry";rows=[]
         for p in sorted(root.glob("*/cad-meta.json"),key=lambda q:q.stat().st_mtime,reverse=True)[:80]:
@@ -338,23 +532,52 @@ class Workbench:
     def cad_start(self,kind,data):
         with self.lock:
             self.guard_idle();preserve_case=None
-            if kind not in ("build","mesh","feature","replay"):raise ValueError("Unknown CAD action")
+            if kind not in ("build","mesh","feature","replay","map-boundaries"):raise ValueError("Unknown CAD action")
             if not self.cad_status:raise ValueError("Optional CadQuery/Gmsh worker unavailable. Install optional dependencies or set ARUS_CAD_PYTHON.")
+            free=available_mb()
+            if free is not None and free<256:raise ValueError(f"Native CAD operation needs at least 256 MiB available RAM; measured {free:.0f} MiB. Close other applications and retry. Previous model preserved.")
             if kind=="build":
                 data=dimensions(data)
                 folder=self.project.folder/"geometry"/("cad-"+uuid.uuid4().hex[:8]);folder.mkdir(parents=True,exist_ok=False)
             elif kind=="feature":
                 op=data.get("operation")
-                if op not in ("hole","hole_pattern","cut","union","fillet","chamfer","revolve","face_extrude"):raise ValueError("Unsupported CAD feature")
+                if op not in ("hole","hole_pattern","circular_holes","cut","union","fillet","chamfer","revolve","face_extrude","translate","rotate","mirror","shell_cavity"):raise ValueError("Unsupported CAD feature")
+                if op in ("translate","rotate"):
+                    data=normalize_rigid(data)
+                    if self.cad_ref is not None and (self.cad_meta() or {}).get("wall_available") and not (self.cad_ref/"wall.step").is_file():raise ValueError("Wall source not available; cannot transform both solids safely")
+                if op=="circular_holes":
+                    data=normalize_circular(data)
+                    if self.cad_ref is not None and (self.cad_meta() or {}).get("wall_available"):raise ValueError("Circular drilling requires a single solid without a separate wall. Use a sketch solid or create wall after drilling.")
+                if op=="mirror":
+                    data=normalize_mirror(data)
+                    if self.cad_ref is not None and (self.cad_meta() or {}).get("wall_available"):
+                        if data["mode"]=="join":raise ValueError("Mirror Join requires a single fluid solid without a separate wall; use Replace to preserve both solids")
+                        if not (self.cad_ref/"wall.step").is_file():raise ValueError("Wall source not available; cannot mirror both solids safely")
+                if op=="shell_cavity":
+                    planes=self.cad_workplanes();data=normalize_shell(data,planes["faces"],planes["face_hash"])
                 if op=="face_extrude":
                     planes=self.cad_workplanes();i=data.get("face_id")
                     if data.get("face_hash")!=planes["face_hash"]:raise ValueError("Stale face reference; reselect face on current STEP revision")
                     if type(i) is not int or not 1<=i<=len(planes["faces"]) or not planes["faces"][i-1]["planar"]:raise ValueError("Select a planar face")
-                folder=self.project.folder/"geometry"/("feature-"+uuid.uuid4().hex[:8]);folder.mkdir(parents=True,exist_ok=False)
                 if op!="revolve":
                     if self.cad_ref is None or not (self.cad_ref/"fluid.step").is_file() or not self.cad_meta().get("cad_valid"):raise ValueError("Create a valid STEP solid first")
-                    if op in ("fillet","chamfer"):self.cad_edges()
+                    if op in ("fillet","chamfer"):
+                        self.cad_edges()
+                        digest=hashlib.sha256((self.cad_ref/"fluid.step").read_bytes()).hexdigest()
+                        if digest!=self.cad_meta().get("edge_hash") or ("edge_hash" in data and data["edge_hash"]!=digest):raise ValueError("Stale edge reference; reselect edges on current STEP revision")
+                folder=self.project.folder/"geometry"/("feature-"+uuid.uuid4().hex[:8]);folder.mkdir(parents=True,exist_ok=False)
+                if op!="revolve":
                     shutil.copy2(self.cad_ref/"fluid.step",folder/"source.step");atomic_write(folder/"source-cad.json",json.dumps(self.cad_meta(),indent=2))
+                    if op in ("translate","rotate","mirror") and (self.cad_ref/"wall.step").is_file():shutil.copy2(self.cad_ref/"wall.step",folder/"source-wall.step")
+            elif kind=="map-boundaries":
+                m=self.cad_meta() or {}
+                if not isinstance(data,dict) or set(data)!={"geometry_hash"} or not self.cad_ref or not m.get("cad_valid") or m.get("meshable"):raise ValueError("Select a valid unmapped native CAD solid")
+                source=self.cad_ref/"fluid.step"
+                if source.is_symlink() or not source.is_file() or data["geometry_hash"]!=sha_file(source):raise ValueError("Stale native geometry; reopen CAD before mapping")
+                folder=self.project.folder/"geometry"/("map-"+uuid.uuid4().hex[:8]);folder.mkdir(exist_ok=False)
+                for name in ("fluid.step","fluid.stl","wall.step","wall.stl","cad-meta.json","edge-info.json"):
+                    old=self.cad_ref/name
+                    if old.is_file() and not old.is_symlink():shutil.copy2(old,folder/name)
             elif kind=="replay":
                 history=(self.cad_meta() or {}).get("parametric_history")
                 if not history or not history.get("replayable") or len(history.get("steps",[]))>16:raise ValueError("Current model has no safe editable parametric history")
@@ -364,11 +587,11 @@ class Workbench:
             else:
                 if self.cad_ref is None:raise ValueError("Build CAD first")
                 m=self.cad_meta()
-                mesh_box_config(data,m)
+                mesh_boxes_config(data,m);mesh_face_rule(data,m)
                 if m.get("preview_only") and not m.get("meshable"):raise ValueError("Imported surface needs a valid closed fluid solid and explicit boundary assignment before meshing.")
                 if m.get("meshable"):
-                    if not data.get("fluid_confirmed"):raise ValueError("Confirm solid is the fluid domain")
-                    if set(data.get("assignments",{}))!=set(str(f["id"]) for f in m["faces"]):raise ValueError("Assign every imported face")
+                    roles=validate_boundary_groups(data.get("assignments",{}),[f["id"] for f in m["faces"]],data.get("fluid_confirmed"))
+                    if data.get("local_group","none")!="none" and data.get("local_group") not in roles:raise ValueError("Selected local sizing group is not assigned to a face")
                 if not self.exe:raise ValueError("Select FoehnCraft before mesh generation")
                 # Remeshing the same fluid solid and unchanged groups must retain configured physics.
                 if m.get("mesh_ready") and (not m.get("meshable") or data.get("assignments")==m.get("assignments")):
@@ -385,9 +608,9 @@ class Workbench:
                 for name in ("fluid.step","fluid.stl","wall.step","wall.stl","cad-meta.json","face-preview.json","edge-info.json"):
                     old=self.cad_ref/name
                     if old.is_file():shutil.copy2(old,folder/name)
-            config=folder/"cad-input.json" if kind in ("build","feature","replay") else folder/"mesh-input.json"
+            config=folder/"cad-input.json" if kind in ("build","feature","replay","map-boundaries") else folder/"mesh-input.json"
             atomic_write(config,json.dumps(data,indent=2))
-            self.phase="running";self.cancel=False;self.logs.clear();self.check_estimate=None
+            self._derived=None;self._comparison=None;self.phase="running";self.cancel=False;self.logs.clear();self.check_estimate=None
             def invoke(cmd,cwd):
                 with self.lock:
                     if self.cancel:raise RuntimeError("Cancelled")
@@ -398,11 +621,18 @@ class Workbench:
                     for line in proc.stdout:
                         with self.lock:self.logs.append(line.rstrip())
                 code=proc.wait()
-                if code or self.cancel:raise RuntimeError(f"CAD/mesh operation stopped or failed (exit {code})")
+                if code or self.cancel:
+                    if code and not self.cancel and len(cmd)>1 and Path(cmd[1]).name=="cad_worker.py":
+                        with self.lock:self._cad_dependency_failure("\n".join(list(self.logs)[-80:]))
+                    raise RuntimeError(f"CAD/mesh operation stopped or failed (exit {code})")
+                if len(cmd)>1 and Path(cmd[1]).name=="cad_worker.py":
+                    with self.lock:
+                        if kind=="mesh":self.cad_mesh_verified=True
+                        else:self.cad_kernel_verified=True
             def work():
                 try:
                     invoke(worker_args(kind,folder,config),folder)
-                    if kind in ("build","feature","replay"):
+                    if kind in ("build","feature","replay","map-boundaries"):
                         data=json.loads((folder/"cad-meta.json").read_text())
                         if not data.get("cad_valid"):raise ValueError("CAD validation failed")
                         with self.lock:
@@ -434,7 +664,7 @@ class Workbench:
     def guard_idle(self):
         if self.phase=="running" or self.study_task is not None:raise ValueError("Wait for or stop the current run/study")
     def clear(self):
-        self._inspection_cache=None;self.post=None;self._post_key=None;self.grid=None;self.grid_path=None;self.result=None;self.out=None;self.quality_report={};self.logs.clear();self.check_estimate=None;self.phase="idle"
+        self._inspection_cache=None;self.post=None;self._post_key=None;self._derived=None;self._comparison=None;self._dataset_export=None;self.grid=None;self.grid_path=None;self.result=None;self.out=None;self.quality_report={};self.logs.clear();self.check_estimate=None;self.phase="idle"
     def project_list(self):
         return [{"id":p.parent.name,"name":json.loads(p.read_text()).get("name",p.parent.name)} for p in self.root.glob("*/project.arus.json") if p.is_file()]
     def change_project(self,d):
@@ -543,12 +773,15 @@ class Workbench:
             self.guard_idle();c=Case(self.project.case);action=d["action"]
             if action=="dimensions":
                 if c.value("mesh","generate",default=None) is None:raise ValueError("Geometry imported: edit with CAD and remesh")
-                if c.value("mesh","generate","zones",default=None):raise ValueError("Zone-aware geometry requires TOML or a new mesh; existing zones are preserved")
+                if any(c.value("mesh","generate",k,default=None) for k in ("zones","segments","split")):raise ValueError("Zone/segment-aware geometry requires TOML or reset segments before changing dimensions; original settings preserved")
                 if c.value("mesh","generate","dimension",default=3)!=3:raise ValueError("This dimension editor is for 3D generated boxes")
                 L=[float(x) for x in d["lengths"]];N=[int(x) for x in d["cells"]];block_case(L,N) # validates
                 c.set(("mesh","generate","upper"),L);c.set(("mesh","generate","cells"),N)
             elif action=="mesh_config":
                 mesh_config(c,d)
+            elif action=="mesh_segments":
+                if self.cad_ref is not None:raise ValueError("Use generated regular hex meshes, not imported CAD")
+                apply_segments(c,{k:v for k,v in d.items() if k!="action"})
             elif action=="configure_mesh":
                 if c.value("fluid",default=None) or c.value("boundary",default=None):raise ValueError("Use existing case editor for an already configured case")
                 names=[str(b[0]) for b in self.quality_report.get("quality",{}).get("boundaries",[])]
@@ -632,6 +865,95 @@ class Workbench:
     def resolve_input(self,d):
         self.guard_idle()
         return resolve_case(self.exe,self.project.case,self.project.folder,d)
+    def native_session_lab(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            report=native_session_audit(self.exe,d,available_mb())
+            if before!=self.revision():raise ValueError("Project changed during native session audit")
+            report.update(revision_token=before,project_id=self.project.folder.name);return report
+    def native_oscillator(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            report=native_oscillator_bench(self.exe,d,available_mb())
+            if before!=self.revision():raise ValueError("Project changed during native oscillator")
+            report.update(revision_token=before,project_id=self.project.folder.name);return report
+    def native_spring(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            report=native_spring_bench(self.exe,d,available_mb())
+            if before!=self.revision():raise ValueError("Project changed during native spring curve")
+            report.update(revision_token=before,project_id=self.project.folder.name);return report
+    def native_mie(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            report=native_mie_bench(self.exe,d,available_mb())
+            if before!=self.revision():raise ValueError("Project changed during native optical table")
+            report.update(revision_token=before,project_id=self.project.folder.name);return report
+    def native_bench(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            report=native_cpu_bench(self.exe,d,available_mb())
+            if before!=self.revision():raise ValueError("Project changed during native benchmark")
+            report.update(revision_token=before,project_id=self.project.folder.name);return report
+    def native_scalar(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            report=native_scalar_study(self.exe,d,available_mb())
+            if before!=self.revision():raise ValueError("Project changed during native scalar study")
+            report.update(revision_token=before,project_id=self.project.folder.name);return report
+    def native_poisson(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            report=native_poisson_benchmark(self.exe,d,available_mb())
+            if before!=self.revision():raise ValueError("Project changed during native benchmark")
+            report.update(revision_token=before,project_id=self.project.folder.name);return report
+    def native_schema(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            result=browse_native_schema(self.exe,d)
+            if before!=self.revision():raise ValueError("Project changed during native schema query")
+            result.update(project_id=self.project.folder.name,revision_token=before);return result
+    def native_expression(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision()
+            result=evaluate_native_expression(self.exe,d)
+            if before!=self.revision():raise ValueError("Project changed while previewing expression")
+            result.update(revision_token=before,project_id=self.project.folder.name)
+            return result
+    def native_case_upgrade(self,d):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(d,dict) or d.get("mode") not in ("preview","apply"):raise ValueError("Choose preview or apply")
+            expected={"mode"} if d["mode"]=="preview" else {"mode","case_sha256","candidate_sha256"}
+            if set(d)!=expected:raise ValueError("Only migration mode and exact preview hashes accepted")
+            before=self.revision();old=self.project.case;root=self.project.folder
+            if self.cad_ref is not None and not self.cad_meta().get("mesh_ready"):
+                raise ValueError("Generate current CAD mesh before migrating its flow case")
+            report,raw=preview_native_upgrade(self.exe,old,root)
+            if before!=self.revision():raise ValueError("Project changed during migration")
+            report.update(project_id=root.name,revision_token=before)
+            if d["mode"]=="preview":return report
+            if d["case_sha256"]!=report["case_sha256"] or d["candidate_sha256"]!=report["candidate_sha256"]:
+                raise ValueError("Migration preview is stale; run preview again")
+            if not report["changed"]:raise ValueError("Case already uses current native format")
+            dest=old.parent/("case-upgraded-"+uuid.uuid4().hex[:12]+".toml");created=False
+            try:
+                with dest.open("xb") as f:
+                    created=True;f.write(raw);f.flush();os.fsync(f.fileno())
+                validate_case(dest,root)
+                resolved=resolve_case(self.exe,dest,root,{})
+                if resolved["native"]["status"]!="finished":raise ValueError("Upgraded copy rejected by native resolver: "+str(resolved["native"]["diagnostics"])[:1500])
+                if before!=self.revision() or upgrade_digest(dest.read_bytes())!=report["candidate_sha256"]:
+                    raise ValueError("Case changed during migration; original preserved")
+                self.project.case=dest
+                try:self.project.persist()
+                except Exception:self.project.case=old;raise
+            except Exception:
+                if created:dest.unlink(missing_ok=True)
+                raise
+            self.clear();self.logs.append("Native format migration: "+old.name+" → "+dest.name+"; original preserved.")
+            report.update(applied=True,new_case=dest.name,original_preserved=True,revision_token=self.revision(),native_resolve_passed=True)
+            return report
     def estimate_input(self,d):
         self.guard_idle()
         if self.cad_ref is not None and not self.cad_meta().get("mesh_ready"):
@@ -661,6 +983,151 @@ class Workbench:
         if before!=self.revision():raise ValueError("Project changed during result inspection")
         r.update(project_id=self.project.folder.name,run_id=run.name,revision_token=before,run_status=self.phase)
         return r
+    def _derived_identity(self):
+        return (self.project.folder,self.out,self.case_digest(),self.mesh_digest(),self.phase)
+    def native_derived_status(self):
+        reason=None
+        if self.phase not in ("done","diagnostic") or self.out is None or not self.result or self.grid is None:reason="no_result"
+        elif not self.result.get("solves"):reason="no_result"
+        elif self.result["solves"][-1].get("transient"):reason="transient"
+        elif self.grid.GetNumberOfCells()>DERIVED_MAX_CELLS:reason="cell_limit"
+        else:
+            p=self.out/"restart.h5"
+            try:
+                if p.is_symlink() or not p.is_file():reason="no_restart"
+                elif not 0<p.stat().st_size<=DERIVED_MAX_RESTART:reason="restart_limit"
+            except OSError:reason="no_restart"
+            free=available_mb()
+            if reason is None and (free is None or free<256):reason="memory"
+        if self._derived and (reason or self._derived[0]!=self._derived_identity()):self._derived=None
+        return {"available":reason is None,"reason":reason,"current":self._derived[2] if self._derived else None,"supported":list(DERIVED_FIELDS)}
+    def _derived_scope(self,operation="Native derive"):
+        self.guard_idle();status=self.native_derived_status()
+        if not status["available"]:raise ValueError(operation+" unavailable: "+status["reason"]+"; requires a loaded steady run with restart.h5, <=100000 cells and <=64 MiB restart")
+        run=self.out;root=self.project.folder;manifest=run/"arus-run.json"
+        if run.parent!=root/"runs" or run.resolve()!=run or manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size>65536:raise ValueError("Unsafe selected run manifest")
+        m=json.loads(manifest.read_text(encoding="utf-8"))
+        if m.get("kind")!="flow" or m.get("status")!=self.phase or m.get("case_hash")!=self.case_digest() or m.get("mesh_hash")!=self.mesh_digest():raise ValueError("Native derive requires the matching flow run and active case/mesh revision")
+        return run,root
+    def comparison_status(self):
+        ds=self.native_dataset_status();reason=ds["reason"]
+        if reason is None and (available_mb() is None or available_mb()<512):reason="memory"
+        candidates=[]
+        if reason is None:
+            mh=self.mesh_digest()
+            for r in self.history():
+                if r["id"]!=self.out.name and r.get("kind")=="flow" and r.get("status")=="done" and mh and r.get("mesh_hash")==mh:
+                    candidates.append({"id":r["id"],"case":r.get("case","")})
+            if not candidates:reason="no_baseline"
+        if self._comparison and (reason or self._comparison[0]!=self._derived_identity()):self._comparison=None
+        return {"available":reason is None,"reason":reason,"candidates":candidates,"fields":[x for x in COMPARISON_FIELDS if self.grid is not None and x in meta(self.grid)["fields"]],"current":self._comparison[2] if self._comparison else None}
+    def compare_flow_runs(self,d):
+        with self.lock:
+            self.guard_idle()
+            if not isinstance(d,dict) or set(d)!={"baseline_run_id","field"} or not isinstance(d["baseline_run_id"],str) or not isinstance(d["field"],str):raise ValueError("Choose baseline run and scalar field only")
+            status=self.comparison_status()
+            if not status["available"]:raise ValueError("Flow comparison unavailable: "+status["reason"])
+            rid=safe_name(d["baseline_run_id"])
+            if rid not in [r["id"] for r in status["candidates"]]:raise ValueError("Baseline must be another accepted run of the same mesh in this project")
+            identity=self._derived_identity();root=self.project.folder
+            g,info,sources=compare_runs(self.out,root/"runs"/rid,root,d["field"],self.case_digest(),self.mesh_digest())
+            if identity!=self._derived_identity():raise ValueError("Project changed during flow comparison")
+            info["key"]=uuid.uuid4().hex;self._comparison=(identity,g,info,sources);return info
+    def _comparison_grid(self,key,field):
+        self.guard_idle();entry=self._comparison
+        if not entry or key!=entry[2]["key"] or field!=entry[2]["delta_field"] or entry[0]!=self._derived_identity():raise ValueError("Comparison selection is stale; recompute")
+        root=self.project.folder
+        try:valid=all(comparison_fingerprint(root/"runs"/rid,root)==source for rid,source in entry[3].items())
+        except (OSError,ValueError):valid=False
+        if not valid:self._comparison=None;raise ValueError("Comparison source changed; recompute")
+        return entry[1],entry[2]
+    def native_wall_status(self):
+        reason=None
+        if self.phase!="done" or not self.out or not self.result or not self.result.get("solves") or self.result["solves"][-1].get("converged") is not True:reason="no_result"
+        elif len(self.result["solves"])!=1 or self.result["solves"][-1].get("transient"):reason="transient"
+        elif not self.exe:reason="solver"
+        elif not any(self.out.glob("wall_*.csv")):reason="no_wall"
+        return {"available":reason is None,"reason":reason}
+    def native_wall(self,d):
+        with self.lock:
+            self.guard_idle();status=self.native_wall_status()
+            if not status["available"]:raise ValueError("Native wall audit unavailable: "+status["reason"])
+            if not isinstance(d,dict) or d.get("mode") not in ("catalogue","query") or set(d)!=( {"mode"} if d.get("mode")=="catalogue" else {"mode","series","metric","lower","upper","source_sha256"}):raise ValueError("Choose wall catalogue or selected wall metric query")
+            root=self.project.folder;run=self.out;before=self.revision()
+            manifest=run/"arus-run.json";summary=run/"result.json";resolved=run/"case.resolved.toml"
+            if run.parent!=root/"runs" or run.resolve()!=run or any(p.is_symlink() or p.resolve()!=p or not p.is_file() or p.stat().st_size>16*1024**2 for p in (manifest,summary,resolved)):raise ValueError("Unsafe native wall source")
+            import tomllib
+            m=json.loads(manifest.read_text(encoding="utf-8"));result=read_summary(run)
+            if m.get("kind")!="flow" or m.get("status")!="done" or m.get("case_hash")!=self.case_digest() or m.get("mesh_hash")!=self.mesh_digest() or result.get("format")!="foehncraft.result" or result.get("status")!="finished" or len(result.get("solves",[]))!=1 or result["solves"][0].get("converged") is not True or result["solves"][0].get("transient"):raise ValueError("Selected source is not a matching accepted native steady flow run")
+            hashes={p:sha_file(p) for p in (manifest,summary,resolved)};c=tomllib.loads(resolved.read_text(encoding="utf-8-sig"));s=result["solves"][0]
+            if d["mode"]=="catalogue":r=native_wall_catalogue(self.exe,run)
+            else:r=audit_native_wall(self.exe,run,root,result["case"],s["iterations"],d["series"],d["metric"],d["lower"],d["upper"],d["source_sha256"])
+            if before!=self.revision() or any(sha_file(p)!=h for p,h in hashes.items()):raise ValueError("Native wall audit source changed")
+            r.update(project_id=root.name,run_id=run.name,revision_token=before,iteration=s["iterations"],pressure_values=c.get("fluid",{}).get("pressure_values") or "unknown",turbulence_model=c.get("turbulence",{}).get("model","laminar"),wall_treatment=c.get("turbulence",{}).get("wall_treatment"));return r
+    def native_dataset_status(self):
+        reason=None
+        if self.phase=="diagnostic":reason="diagnostic"
+        elif self.phase!="done" or self.out is None or self.grid is None or not self.result or not self.result.get("solves") or not self.result["solves"][-1].get("converged"):reason="no_result"
+        elif self.result["solves"][-1].get("transient"):reason="transient"
+        elif self.grid.GetNumberOfCells()>DATASET_MAX_CELLS:reason="cell_limit"
+        elif meta(self.grid)["partitions"]!=1 or meta(self.grid)["ghost_cells_removed"]:reason="partition"
+        elif self.grid_path is None or self.grid_path!=self.out/"fields.vtkhdf" or self.grid_path.is_symlink() or not self.grid_path.is_file():reason="source"
+        else:
+            try:
+                if self.grid_path.stat().st_size>DATASET_MAX_SOURCE:reason="size"
+            except OSError:reason="source"
+            free=available_mb()
+            if reason is None and (free is None or free<256):reason="memory"
+        return {"available":reason is None,"reason":reason,"fields":dataset_fields(self.grid) if reason is None else []}
+    def native_dataset_export(self,d):
+        with self.lock:
+            self.guard_idle();status=self.native_dataset_status()
+            if not status["available"]:raise ValueError("Native dataset unavailable: "+status["reason"])
+            run=self.out;root=self.project.folder;before=self.revision()
+            manifest=run/"arus-run.json"
+            if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size>65536:raise ValueError("Invalid selected run manifest")
+            m=json.loads(manifest.read_text(encoding="utf-8"))
+            if m.get("kind")!="flow" or m.get("status")!="done" or m.get("case_hash")!=self.case_digest() or m.get("mesh_hash")!=self.mesh_digest():raise ValueError("Dataset requires matching accepted flow run")
+            path,report=export_native_dataset(self.exe,self.project.case,run,root,self.grid_path,self.grid,d)
+            if before!=self.revision():path.unlink(missing_ok=True);raise ValueError("Project changed during dataset export")
+            report.update(revision_token=before,project_id=root.name)
+            self._dataset_export=(path,report);return report
+    def native_dataset_download(self,ticket):
+        self.guard_idle();entry=self._dataset_export
+        if not entry or ticket!=entry[1]["ticket"] or entry[1]["revision_token"]!=self.revision():raise ValueError("Dataset ticket stale; export again")
+        p,report=entry
+        if p.is_symlink() or p.resolve()!=p or p.parent!=self.project.folder/"exports" or not p.is_file() or p.stat().st_size!=report["size_bytes"] or p.stat().st_size>DATASET_MAX_OUTPUT:raise ValueError("Dataset file changed")
+        if sha_file(p)!=report["dataset_sha256"] or dataset_fingerprint(self.project.case,self.out,self.project.folder,self.grid_path)!=report["source_sha256"]:raise ValueError("Dataset or source changed; export again")
+        return p
+    def native_datum_measure(self,d):
+        with self.lock:
+            run,root=self._derived_scope("Native datum");before=self.revision()
+            result=measure_native_datums(self.exe,self.project.case,run,root,self.grid,d)
+            if before!=self.revision():raise ValueError("Project changed during native datum inspection")
+            result.update(project_id=root.name,run_status=self.phase,revision_token=before);return result
+    def native_advanced_datums(self,d):
+        with self.lock:
+            run,root=self._derived_scope("Native advanced datum");before=self.revision()
+            boundaries=[b["name"] for b in self.result["solves"][-1].get("boundaries",[]) if isinstance(b,dict) and isinstance(b.get("name"),str)]
+            result=measure_advanced_datums(self.exe,self.project.case,run,root,self.grid,d,boundaries)
+            if before!=self.revision():raise ValueError("Project changed during native datum inspection")
+            result.update(project_id=root.name,run_status=self.phase,revision_token=before);return result
+    def native_derived_compute(self,d):
+        if not isinstance(d,dict) or set(d)!={"fields"}:raise ValueError("Only supported derived field names are accepted; no paths or overrides")
+        with self.lock:
+            run,root=self._derived_scope();identity=self._derived_identity()
+            free=available_mb()
+            if free is None or free<256:raise ValueError("Native derive needs at least 256 MiB measured available RAM")
+            g,info=derive_native(self.exe,self.project.case,run,root,self.grid,d["fields"])
+            if self._derived_identity()!=identity:raise ValueError("Project changed during native derive")
+            info.update(key=secrets.token_hex(16),run_status=self.phase,project_id=root.name)
+            self._derived=(identity,g,info);return info
+    def _derived_grid(self,key,field):
+        run,root=self._derived_scope();entry=self._derived
+        if not entry or key!=entry[2]["key"] or field not in entry[2]["fields"] or entry[0]!=self._derived_identity():raise ValueError("Native derived field selection is stale; recompute for the current run")
+        if derived_fingerprint(self.project.case,run,root)[1]!=entry[2]["source_sha256"]:
+            self._derived=None;raise ValueError("Native derived source changed; recompute")
+        return entry[1]
     def steam_properties(self,d):
         return steam_state(self.exe,d)
     def steam_table(self,d):
@@ -674,7 +1141,7 @@ class Workbench:
             rr=residuals(self.out,2500) if self.out and self.out.exists() else []
             try:post=self.post_series();timeline=post.frames if post else []
             except (OSError,ValueError,KeyError):timeline=[]
-            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad":self.cad_meta(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"solution_audit":self.solution_audit(False),"mesh_zones":self.zone_catalog(),"multizone_meta":self.multizone_meta(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"exchanger_summary":exchanger_summary(d,self.result) if self.phase=="done" else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"parameter_options":parameter_options(c),"files":self.out.name if self.out else None}
+            return {"revision_token":self.revision(),"sketch":self.sketch_draft(),"sweep_draft":self.sweep_draft_status(),"loft_draft":self.loft_draft_status(),"pipeline":self.pipeline(),"project":{"id":self.project.folder.name,"name":self.project.label,"case":self.project.case.name,"language":self.project.language,"quality":self.project.quality},"projects":self.project_list(),"cad_available":self.cad_status,"cad_readiness":self.cad_readiness(),"cad":self.cad_meta(),"surface_audit":self.native_surface_status(),"history":self.history(),"case_hash":self.case_digest(),"case":d,"case_text":c.path.read_text(encoding="utf-8-sig"),"solver":str(self.exe) if self.exe else None,"phase":self.phase,"logs":list(self.logs)[-300:],"estimate_mb":self.check_estimate,"available_mb":available_mb(),"mesh":meta(self.grid) if self.grid is not None else None,"quality_report":self.quality_report,"inspection":self.inspection()[0],"summary":self.result,"solution_audit":self.solution_audit(False),"native_derived":self.native_derived_status(),"native_dataset":self.native_dataset_status(),"native_wall":self.native_wall_status(),"comparison":self.comparison_status(),"mesh_zones":self.zone_catalog(),"multizone_meta":self.multizone_meta(),"vof_summary":vof_summary(self.out) if self.out and self.phase=="done" and d.get("vof") else None,"exchanger_summary":exchanger_summary(d,self.result) if self.phase=="done" else None,"two_fluid_summary":two_fluid_summary(self.out) if self.out and self.phase=="done" and d.get("two_fluid") else None,"residuals":rr,"timeline":timeline,"study":self.study_snapshot(),"parameter_options":parameter_options(c),"files":self.out.name if self.out else None}
     def study_snapshot(self):
         root=self.project.folder/"studies"
         for p in sorted(root.glob("*/study.json"),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -1025,6 +1492,19 @@ class Workbench:
         report,g=self.inspection(True)
         if g is None:raise ValueError("Generate a native mesh preview first")
         return quality_selection(g,d)[1]
+    def mesh_hotspots(self,d):
+        with self.lock:
+            self.guard_idle();before=self.revision();run=self.inspection_source();root=self.project.folder.resolve()
+            if run is None or run.is_symlink() or run.resolve()!=run or run.parent!=root/"runs":raise ValueError("Generate a matching native mesh preview first")
+            free=available_mb()
+            if free is None or free<256:raise ValueError("Native hotspot grouping needs at least 256 MiB available RAM")
+            mesh=run/"mesh.vtkhdf";manifest=run/"arus-run.json"
+            if any(p.is_symlink() or p.resolve()!=p or not p.is_file() or not 0<p.stat().st_size<=cap for p,cap in ((mesh,64*1024**2),(manifest,65536))):raise ValueError("Invalid or oversized native mesh source")
+            m=json.loads(manifest.read_text(encoding="utf8"))
+            if m.get("kind")!="mesh" or m.get("status")!="done" or m.get("mesh_hash")!=self.mesh_digest():raise ValueError("Mesh preview no longer matches active mesh")
+            mesh_sha=sha_file(mesh);source_sha=sha_file(manifest);g=load_data(mesh);report=mesh_quality_clusters(g,d)
+            if before!=self.revision() or sha_file(mesh)!=mesh_sha or sha_file(manifest)!=source_sha:raise ValueError("Mesh source changed during hotspot grouping")
+            report.update(mesh_run=run.name,mesh_file_sha256=mesh_sha,manifest_sha256=source_sha,mesh_hash=m["mesh_hash"],revision_token=before,project_id=root.name);return report
     def mesh_hist(self,d):
         report,g=self.inspection(True)
         if g is None:raise ValueError("Generate a native mesh preview first")
@@ -1038,7 +1518,7 @@ class Workbench:
             if not self.exe:raise ValueError("Choose FoehnCraft executable")
             if not 1<=int(threads)<=max(1,(os.cpu_count() or 2)):raise ValueError("Invalid thread count")
             validate_case(self.project.case,self.project.folder)
-            self.phase="running";self.cancel=False;self.logs.clear();self.check_estimate=None
+            self._derived=None;self._comparison=None;self.phase="running";self.cancel=False;self.logs.clear();self.check_estimate=None
             out=self.project.run_folder(kind);self.post=None;self._post_key=None;self.out=out;self.result=None;self.grid=None;self.grid_path=None;self.quality_report={}
             s=Solver(self.exe);case=self.project.case
             manifest={"kind":kind,"case":case.name,"case_hash":self.case_digest(),"mesh_hash":self.mesh_digest(),"status":"running","estimate_mb":None};atomic_write(out/"arus-run.json",json.dumps(manifest,indent=2))
@@ -1128,6 +1608,19 @@ class Workbench:
                         else:os.killpg(p.pid,signal.SIGINT)
                     except Exception:p.terminate()
                 self.logs.append("Stop requested; checkpoint depends on solver")
+    def velocity_vector_sample(self,d):
+        with self.lock:
+            if not isinstance(d,dict) or set(d)!={"mode","axis","position","frame","vectors"}:raise ValueError("Only bounded vector view options accepted")
+            self.guard_idle();before=self.revision()
+            if self.grid is None or not self.result or self.phase not in ("done","diagnostic"):raise ValueError("Load an actual flow result with native velocity")
+            g=self.grid;entry=None;index=d["frame"]
+            if index is not None:
+                p=self.post_series()
+                if not p or type(index) is not int or not 0<=index<len(p.frames):raise ValueError("Select an actual saved transient frame")
+                g=p.grid(index);entry=p.frames[index]
+            r=sampled_vectors(g,d["mode"],d["axis"],d["position"],d["vectors"])
+            if before!=self.revision():raise ValueError("Run changed during velocity sampling")
+            r.update(revision_token=before,project_id=self.project.folder.name,run_id=self.out.name,run_status=self.phase,frame=entry);return r
     def view(self,q):
         with self.lock:
             if q.get("mesh_inspection"):
@@ -1139,19 +1632,38 @@ class Workbench:
             if self.grid is None:raise ValueError("No preview data. Mesh or solve first.")
             post=self.post_series();index=q.get("frame")
             g=self.grid;extent=None;entry=None;field=q.get("field") or None
+            comparison=None
+            if q.get("comparison_key") is not None:
+                if index is not None or q.get("derived_key") is not None or q.get("vectors") is not None or q.get("streams"):raise ValueError("Comparison is a steady scalar delta; disable vectors and streamlines")
+                g,comparison=self._comparison_grid(q["comparison_key"],field)
+                limit=comparison["max_abs"];extent=(-limit,limit)
+            if q.get("derived_key") is not None:
+                if index is not None:raise ValueError("Native derived fields are steady-only")
+                g=self._derived_grid(q["derived_key"],field)
             if index is not None:
                 if not post or not post.frames:raise ValueError("No saved transient frames")
                 g=post.grid(index);entry=post.frames[index]
                 if field and q.get("global_range",True):extent=post.scalar_range(field)
             if field=="volume_fraction":extent=(0.,1.)
-            v=geometry(g,field,q.get("mode","surface"),q.get("axis","z"),float(q.get("position",.5)),q.get("quality","low"),bool(q.get("streams",False)),extent)
-            v["frame"]=entry;return v
+            vectors=q.get("vectors")
+            if vectors is not None and (not self.result or self.phase not in ("done","diagnostic") or q.get("derived_key") is not None):raise ValueError("Velocity arrows require an original loaded flow field")
+            v=geometry(g,field,q.get("mode","surface"),q.get("axis","z"),float(q.get("position",.5)),q.get("quality","low"),bool(q.get("streams",False)),extent,vectors=vectors)
+            if comparison is not None:
+                v["comparison"]=comparison
+                if not comparison["max_abs"]:v["values"]=[.5]*len(v["values"])
+            v["frame"]=entry
+            if q.get("derived_key") is not None:v["derived"]={"iteration":self._derived[2]["iteration"],"run_status":self.phase}
+            return v
     def sample(self,q):
+        if q.get("comparison_key") is not None:raise ValueError("Delta probing is not supported; choose the original field")
         if not self.result or self.grid is None or self.pipeline()["post"]["state"]!="ready":raise ValueError("Load the current solved result first")
         p=self.post_series();i=q.get("frame")
         if i is not None and not p:raise ValueError("No native time series")
-        g=p.grid(i) if i is not None else self.grid
-        return {"samples":probe(g,q["field"],q["start"],q.get("end"),q.get("count",1)),"frame":p.frames[i] if i is not None else None,"method":"containing-cell constant"}
+        if q.get("derived_key") is not None and i is not None:raise ValueError("Native derived fields are steady-only")
+        g=self._derived_grid(q["derived_key"],q["field"]) if q.get("derived_key") is not None else p.grid(i) if i is not None else self.grid
+        result={"samples":probe(g,q["field"],q["start"],q.get("end"),q.get("count",1)),"frame":p.frames[i] if i is not None else None,"method":"containing-cell constant"}
+        if q.get("derived_key") is not None:result["derived"]={k:self._derived[2][k] for k in ("run_id","source_sha256","iteration","run_status","native_tool")}
+        return result
     def report(self):
         if not self.result or self.pipeline()["flow"]["state"] not in ("ready","warning"):raise ValueError("Run the current case first")
         r=self.result
@@ -1215,6 +1727,18 @@ class Handler(BaseHTTPRequestHandler):
             if p.startswith(("/api/bundle","/api/cad/file/","/api/report","/api/study/archive","/api/study/field","/api/vof/csv","/api/twofluid/csv")):
                 expected=self.headers.get("X-Arus-Revision")
                 if expected and expected!=self.server.app.revision():return self.reply({"error":"Project changed in another module. Refresh first."},409)
+            if p=="/api/native/dataset-file":
+                if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
+                a=self.server.app
+                with a.lock:
+                    if self.headers.get("X-Arus-Revision")!=a.revision():raise ValueError("Refresh project before downloading dataset")
+                    ticket=parse_qs(urlparse(self.path).query).get("ticket",[""])[0]
+                    file=a.native_dataset_download(ticket)
+                    self.send_response(200);self.send_header("Content-Type","application/octet-stream");self.send_header("Content-Length",str(file.stat().st_size));self.send_header("Content-Disposition",f'attachment; filename="{file.name}"');self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.end_headers()
+                    with file.open("rb") as src:
+                        try:shutil.copyfileobj(src,self.wfile,length=65536)
+                        except (BrokenPipeError,ConnectionResetError):pass
+                return
             if p=="/api/bundle":
                 if self.headers.get("X-Arus-Token")!=TOKEN:raise PermissionError("Local token required")
                 self.server.app.guard_idle();
@@ -1276,7 +1800,8 @@ class Handler(BaseHTTPRequestHandler):
             with a.lock:
                 if getattr(self.server,"closing",False):return self.reply({"error":"Arus engine is stopping."},409)
                 expected=self.headers.get("X-Arus-Revision")
-                if p in ("/api/native/resolve","/api/native/estimate","/api/native/result-page","/api/cad/face-drafts") and not expected:return self.reply({"error":"Read current project revision before native inspection or face draft access."},409)
+                if p in ("/api/native/resolve","/api/native/upgrade","/api/native/expression","/api/native/schema","/api/native/dataset","/api/native/poisson","/api/native/scalar","/api/native/bench","/api/native/mie","/api/native/spring","/api/native/oscillator","/api/native/session-lab","/api/velocity-vectors","/api/cad/sketch-pattern","/api/cad/sketch-topology","/api/cad/sketch-corners","/api/cad/sketch-offset","/api/native/surface-audit","/api/mesh/segments-preview","/api/mesh/segments-inspect","/api/mesh/hotspots","/api/native/wall","/api/native/advanced-datums","/api/native/estimate","/api/native/result-page","/api/cad/face-drafts","/api/faces","/api/post/compare") and not expected:return self.reply({"error":"Read current project revision before native inspection or face draft access."},409)
+                if p=="/api/edit" and d.get("action")=="mesh_segments" and not expected:return self.reply({"error":"Read current project revision before segment edit."},409)
                 if expected and expected!=a.revision():return self.reply({"error":"Project changed in another module. Refresh current state before saving."},409)
                 return self.dispatch(d,p,a)
         except PermissionError as e:self.reply({"error":str(e)},403)
@@ -1295,15 +1820,42 @@ class Handler(BaseHTTPRequestHandler):
             elif p=="/api/run":a.start(d["kind"],int(d.get("threads",2)))
             elif p=="/api/stop":a.stop()
             elif p=="/api/sketch":a.save_sketch(d)
+            elif p=="/api/cad/sketch-pattern":return self.reply(a.sketch_pattern(d))
+            elif p=="/api/cad/sketch-topology":return self.reply(a.sketch_topology(d))
+            elif p=="/api/mesh/segments-preview":return self.reply(a.mesh_segments_preview(d))
+            elif p=="/api/mesh/segments-inspect":return self.reply(a.mesh_segments_inspect(d))
+            elif p=="/api/native/wall":return self.reply(a.native_wall(d))
+            elif p=="/api/native/surface-audit":return self.reply(a.native_surface_check(d))
+            elif p=="/api/cad/sketch-offset":return self.reply(a.sketch_offset(d))
+            elif p=="/api/cad/sketch-corners":return self.reply(a.sketch_corners(d))
+            elif p=="/api/cad/sweep-draft":return self.reply({"record":a.save_sweep_draft(d)})
+            elif p=="/api/cad/loft-draft":return self.reply({"record":a.save_loft_draft(d)})
             elif p=="/api/native/resolve":return self.reply(a.resolve_input(d))
+            elif p=="/api/native/upgrade":return self.reply(a.native_case_upgrade(d))
+            elif p=="/api/native/expression":return self.reply(a.native_expression(d))
+            elif p=="/api/native/schema":return self.reply(a.native_schema(d))
+            elif p=="/api/native/dataset":return self.reply(a.native_dataset_export(d))
+            elif p=="/api/native/bench":return self.reply(a.native_bench(d))
+            elif p=="/api/native/mie":return self.reply(a.native_mie(d))
+            elif p=="/api/native/spring":return self.reply(a.native_spring(d))
+            elif p=="/api/native/oscillator":return self.reply(a.native_oscillator(d))
+            elif p=="/api/native/session-lab":return self.reply(a.native_session_lab(d))
+            elif p=="/api/native/scalar":return self.reply(a.native_scalar(d))
+            elif p=="/api/native/poisson":return self.reply(a.native_poisson(d))
+            elif p=="/api/velocity-vectors":return self.reply(a.velocity_vector_sample(d))
             elif p=="/api/native/estimate":return self.reply(a.estimate_input(d))
             elif p=="/api/native/result-page":return self.reply(a.native_result_page(d))
+            elif p=="/api/post/compare":return self.reply(a.compare_flow_runs(d))
+            elif p=="/api/native/derived":return self.reply(a.native_derived_compute(d))
+            elif p=="/api/native/datums":return self.reply(a.native_datum_measure(d))
+            elif p=="/api/native/advanced-datums":return self.reply(a.native_advanced_datums(d))
             elif p=="/api/flow/catalog":return self.reply(catalogue(a.exe))
             elif p=="/api/flow/steam":return self.reply(a.steam_properties(d))
             elif p=="/api/flow/steam-table":return self.reply(a.steam_table(d))
             elif p=="/api/flow/material":return self.reply(material_at(a.exe,d.get("name"),flow_number(d,"temperature",10,5000,293.15),flow_number(d,"pressure",1,1e9,101325)))
             elif p=="/api/faces":a.save_face_map(d)
-            elif p=="/api/cad/edges":return self.reply({"edges":a.cad_edges()})
+            elif p=="/api/cad/edges":return self.reply(a.cad_edge_catalogue(d.get("metadata_only") is True))
+            elif p=="/api/cad/mesh-faces":return self.reply(a.cad_mesh_face_catalogue())
             elif p=="/api/cad/workplanes":
                 data=a.cad_workplanes()
                 if d.get("metadata_only") is True:data={"face_hash":data["face_hash"],"faces":[{k:v for k,v in f.items() if k!="outline_uv_mm"} for f in data["faces"]]}
@@ -1321,6 +1873,7 @@ class Handler(BaseHTTPRequestHandler):
             elif p=="/api/post/probe":return self.reply(a.sample(d))
             elif p=="/api/result/audit":return self.reply(a.solution_audit())
             elif p=="/api/mesh/histogram":return self.reply(a.mesh_hist(d))
+            elif p=="/api/mesh/hotspots":return self.reply(a.mesh_hotspots(d))
             elif p=="/api/mesh/filter":return self.reply(a.mesh_filter_count(d))
             elif p=="/api/study/start":a.start_study(d)
             elif p=="/api/study/cad":a.start_cad_study(d)

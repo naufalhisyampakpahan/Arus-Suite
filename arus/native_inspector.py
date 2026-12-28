@@ -9,7 +9,7 @@ from pathlib import Path
 
 _MAX_CASE=512*1024
 _MAX_OUTPUT=2*1024*1024
-_SYSTEM_TOOLS=("system.info","system.backends","diag.codes")
+_SYSTEM_TOOLS=("system.info","system.backends","diag.codes","case.schema")
 def _text(v,limit):
     return isinstance(v,str) and 0<len(v)<=limit
 def _string_list(v):
@@ -30,7 +30,7 @@ def _envelope(raw,tool,rc):
 def _native(exe,tool,payload=None,read_root=None,cwd=None):
     p=Path(exe).resolve() if exe else None
     if p is None or not p.is_file():raise ValueError("Select original FoehnCraft executable first")
-    if tool not in (*_SYSTEM_TOOLS,"case.resolve","case.estimate","result.page"):raise ValueError("Unsupported native inspector tool")
+    if tool not in (*_SYSTEM_TOOLS,"case.resolve","case.estimate","result.page","expression.eval"):raise ValueError("Unsupported native inspector tool")
     if tool in _SYSTEM_TOOLS and payload is not None:raise ValueError("System inspector takes no input")
     env={k:v for k,v in os.environ.items() if k!="FOEHN_JOURNAL"}
     with tempfile.TemporaryDirectory(prefix="arus-inspector-") as td:
@@ -44,7 +44,7 @@ def _native(exe,tool,payload=None,read_root=None,cwd=None):
             if out.tell()>_MAX_OUTPUT:raise ValueError("Native inspector response exceeds 2 MiB")
             out.seek(0);raw=out.read()
         result=_envelope(raw,tool,r.returncode)
-    if r.returncode and tool not in ("case.resolve","case.estimate","result.page"):
+    if r.returncode and tool not in ("case.resolve","case.estimate","result.page","expression.eval"):
         codes=[x.get("code","") for x in result["diagnostics"] if isinstance(x,dict)]
         raise ValueError("Native inspector rejected query"+(": "+", ".join(codes) if codes else ""))
     return result

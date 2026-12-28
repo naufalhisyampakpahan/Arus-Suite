@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as temp:
   names=[r[0] for r in srv.app.quality_report['quality']['boundaries']]
   for i,n in enumerate(names):
    page.select_option(f'#bcType{i}',{'inlet':'velocity-inlet','outlet':'static-pressure-outlet','wall':'wall'}[n]);page.fill(f'#bcVal{i}','0.075' if n=='inlet' else '0')
-  page.screenshot(path='build/v03-Boundary-Wizard.png');page.click('#setupMesh');page.wait_for_selector('dialog[open]');page.click('#dialogClose');page.click('#runBtn')
+  page.screenshot(path='build/v03-Boundary-Wizard.png');page.click('#setupMesh');expect(page.locator('#setupSaved')).to_be_visible(timeout=15000);expect(page.locator('#dialog')).not_to_be_visible();page.click('#runBtn')
   expect(page.locator('#pageTitle')).to_contain_text('Hasil aliran',timeout=60000);expect(page.locator('#phaseTag')).to_have_text('SELESAI');expect(page.locator('#viewbadge')).to_contain_text('speed',timeout=15000)
   page.once('dialog',lambda d:d.accept('mm'))
   imp(['fluid.stl']);expect(page.locator('#pageTitle')).to_contain_text('Bentuk geometri',timeout=20000);expect(page.locator('#viewbadge')).to_contain_text('Model impor',timeout=20000);expect(page.locator('#runBtn')).to_be_disabled();page.screenshot(path='build/v03-Imported-STL.png')

@@ -20,6 +20,8 @@ class PartitionViewer(unittest.TestCase):
             self.assertEqual(meta(w.grid)["cells"],69120);self.assertGreater(meta(w.grid)["partitions"],1)
             self.assertGreater(meta(w.grid)["ghost_cells_removed"],0)
             p=w.out/"fields.vtkhdf"
+            from arus.native_dataset import _source_check
+            with self.assertRaisesRegex(ValueError,"one native block"):_source_check(p,69120)
             with h5py.File(p) as h:
                 d=h["VTKHDF/internal"];mask=d["CellData/vtkGhostType"][:]==0
                 expected=d["CellData/pressure"][:][mask]

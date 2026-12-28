@@ -29,7 +29,7 @@ def _number(v,lo,hi):
 def _point(p):
     return isinstance(p,list) and len(p)==2 and all(_number(x,-1000,1000) for x in p)
 def normalize_face_sketch(w,d):
-    if not isinstance(d,dict) or set(d)-{"mode","points","center","radius","height","snap","closed","plane","offset","holes","constraints","lockWidth","lockHeight"}:
+    if not isinstance(d,dict) or set(d)-{"mode","points","center","radius","height","snap","closed","plane","offset","holes","polygon_holes","inner_draft","corner_features","constraints","lockWidth","lockHeight"}:
         raise ValueError("Unsupported face draft keys")
     mode=d.get("mode");pts=d.get("points");center=d.get("center");closed=d.get("closed")
     if mode not in ("polygon","rectangle","circle") or type(closed) is not bool or not isinstance(pts,list) or len(pts)>20 or any(not _point(p) for p in pts) or len(set(map(tuple,pts)))!=len(pts):
@@ -37,7 +37,7 @@ def normalize_face_sketch(w,d):
     if center is not None and not _point(center):raise ValueError("Invalid circle center")
     if (not _number(d.get("height"),10,1000) or not _number(d.get("radius"),0,500) or
         type(d.get("snap")) not in (int,float) or d["snap"] not in (0,1,2,5,10,20) or
-        d.get("plane","XY")!="XY" or not _number(d.get("offset",0),0,0) or d.get("holes",[])!=[]):
+        d.get("plane","XY")!="XY" or not _number(d.get("offset",0),0,0) or d.get("holes",[])!=[] or d.get("polygon_holes",[])!=[] or d.get("inner_draft",[])!=[] or d.get("corner_features",[])!=[]):
         raise ValueError("Face draft requires fixed UV plane, valid height/radius/snap and no inner holes")
     for k in ("lockWidth","lockHeight"):
         if k in d and type(d[k]) is not bool:raise ValueError("Invalid rectangle lock")

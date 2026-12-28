@@ -4,6 +4,26 @@ Accepts a fixed parametric JSON schema, never executes user scripts.
 from __future__ import annotations
 import argparse,json,math,sys
 from pathlib import Path
+if __package__:
+    from .sweep_path import sweep_spec,make_sweep,make_pipe_wall
+    from .loft_stations import normalize_loft,make_loft
+    from .polygon_holes import normalize_polygon_holes,area as polygon_area
+    from .corner_geometry import corner_profile
+    from .rigid_transform import native_rigid
+    from .cad_mirror import native_mirror
+    from .circular_pattern import native_pattern
+    from .boundary_groups import role as boundary_role,validate as validate_boundary_groups
+    from .shell_cavity import normalize as normalize_shell,make_shell
+else:
+    from sweep_path import sweep_spec,make_sweep,make_pipe_wall
+    from loft_stations import normalize_loft,make_loft
+    from polygon_holes import normalize_polygon_holes,area as polygon_area
+    from corner_geometry import corner_profile
+    from rigid_transform import native_rigid
+    from cad_mirror import native_mirror
+    from circular_pattern import native_pattern
+    from boundary_groups import role as boundary_role,validate as validate_boundary_groups
+    from shell_cavity import normalize as normalize_shell,make_shell
 
 def number(d,key,lo,hi,default=None):
     v=float(d.get(key,default))
@@ -44,6 +64,8 @@ def hole_list(d, outer=None):
 def attach_holes(d,outer):
     holes=hole_list(d,outer)
     if holes:outer["holes"]=holes
+    inner=normalize_polygon_holes(d.get("polygon_holes",[]),outer,holes)
+    if inner:outer["polygon_holes"]=inner
     return outer
 
 def curve_profile(data):
@@ -73,6 +95,10 @@ def curve_profile(data):
 
 def dimensions(d):
     kind=d.get("shape")
+    if kind=="loft_stations":return normalize_loft(d)
+    if kind=="sweep_pipe":
+        p,_,_,_=sweep_spec(d)
+        return {**p,**sketch_plane(d)}
     if kind=="box":
         L=number(d,"length",20,2000,300);W=number(d,"width",10,1000,100);H=number(d,"height",10,1000,100)
         return {"shape":kind,"length":L,"width":W,"height":H,"wall":number(d,"wall",1,20,4)}
@@ -111,6 +137,12 @@ def dimensions(d):
         cx=number(d,"cx",-1000,1000,0);cy=number(d,"cy",-1000,1000,0);r=number(d,"radius",3,500,30)
         if abs(cx)+r>1000 or abs(cy)+r>1000:raise ValueError("Circle outside sketch bounds")
         return attach_holes(d,{"shape":kind,"cx":cx,"cy":cy,"radius":r,"height":number(d,"height",10,1000,150),**sketch_plane(d)})
+    if kind=="polygon_corner_extrude":
+        if d.get("holes") or d.get("polygon_holes") or d.get("inner_draft"):raise ValueError("Rounded outer sketch currently excludes inner profiles")
+        base=dimensions({**d,"shape":"extrude"})
+        profile=corner_profile(base["points"],d.get("corner_features",[]))
+        if not profile["corner_features"]:raise ValueError("Choose at least one corner feature")
+        return {**base,"shape":kind,"corner_features":profile["corner_features"]}
     if kind=="extrude":
         pts=d.get("points")
         if not isinstance(pts,list) or not 3<=len(pts)<=20:raise ValueError("Sketch requires 3..20 vertices")
@@ -148,7 +180,8 @@ def edge_catalogue(path):
     for i,e in enumerate(edges,1):
         c=e.Center();length=e.Length();points=[]
         try:
-            pts,_=e.sample(min(36,max(4,int(length/10)+2)))
+            pts,_=e.sample(4 if e.geomType()=="LINE" else 36)
+            if e.IsClosed():pts.append(pts[0])
             points=[[v.x*.001,v.y*.001,v.z*.001] for v in pts]
         except Exception:pass
         rows.append({"id":i,"type":e.geomType(),"length_mm":length,"center_mm":[c.x,c.y,c.z],"points_m":points})
@@ -204,7 +237,7 @@ def face_extrusion(source,data):
     mode=data.get("mode")
     if mode not in ("join","cut"):raise ValueError("Choose join or cut")
     raw=data.get("profile")
-    if not isinstance(raw,dict) or raw.get("shape") not in ("extrude","circle_extrude") or raw.get("holes"):raise ValueError("Face sketch supports a polygon/rectangle or circle without inner holes")
+    if not isinstance(raw,dict) or raw.get("shape") not in ("extrude","circle_extrude") or raw.get("holes") or raw.get("polygon_holes") or raw.get("inner_draft"):raise ValueError("Face sketch supports a polygon/rectangle or circle without inner holes")
     p=dimensions({**raw,"plane":"XY","offset":0})
     a=read_solid(source);face=a.Faces()[i-1];r=rows[i-1]
     n=cq.Vector(*r["normal"]);plane=cq.Plane(origin=tuple(r["center_mm"]),xDir=tuple(r["x_dir"]),normal=tuple(r["normal"]))
@@ -224,9 +257,9 @@ def face_extrusion(source,data):
 def make_feature(data,folder):
     import cadquery as cq,hashlib
     op=data.get("operation")
-    allowed=("hole","hole_pattern","cut","union","fillet","chamfer","revolve","face_extrude")
+    allowed=("hole","hole_pattern","circular_holes","cut","union","fillet","chamfer","revolve","face_extrude","translate","rotate","mirror","shell_cavity")
     if op not in allowed:raise ValueError("Unsupported CAD feature")
-    parent={}
+    parent={};rigid=None;wall=None;wall_proof=None;shell=None;mirror_proof=None;wall_mirror=None;pattern_proof=None
     if op=="revolve":
         p=dimensions({"shape":"extrude","points":data.get("points"),"height":10})
         pts=p["points"]
@@ -242,12 +275,29 @@ def make_feature(data,folder):
         source=folder/"source.step";a=read_solid(source);before=a.Volume()
         parent=json.loads((folder/"source-cad.json").read_text(encoding="utf-8"))
         bb=a.BoundingBox()
-        if op=="face_extrude":
+        if op=="shell_cavity":
+            rows,digest,_=workplane_catalogue(source);params=normalize_shell(data,rows,digest)
+            f,wall,shell=make_shell(a,params);args={k:v for k,v in params.items() if k!="operation"}
+        elif op in ("translate","rotate"):
+            f,args,rigid=native_rigid(a,data)
+            if parent.get("wall_available"):
+                wall,args2,wall_proof=native_rigid(read_solid(folder/"source-wall.step"),data)
+                if args2!=args:raise ValueError("Fluid and wall transformation disagree")
+        elif op=="mirror":
+            if parent.get("wall_available") and data["mode"]=="join":raise ValueError("Mirror Join requires a single fluid solid without a separate wall; use Replace to preserve both solids")
+            f,args,mirror_proof=native_mirror(a,data)
+            if parent.get("wall_available"):
+                wall,args2,wall_mirror=native_mirror(read_solid(folder/"source-wall.step"),data)
+                if args2!=args:raise ValueError("Fluid and wall reflection parameters disagree")
+        elif op=="face_extrude":
             a,tool,args=face_extrusion(source,data);f=(a.fuse(tool) if args["mode"]=="join" else a.cut(tool)).clean()
         elif op=="hole":
             x=number(data,"x",-2000,2000,0);y=number(data,"y",-2000,2000,0);r=number(data,"radius",.5,500,10)
             tool=cq.Solid.makeCylinder(r,bb.zlen+2,cq.Vector(x,y,bb.zmin-1),cq.Vector(0,0,1));f=a.cut(tool).clean()
             args={"x":x,"y":y,"radius":r,"axis":"Z"}
+        elif op=="circular_holes":
+            if parent.get("wall_available"):raise ValueError("Circular drilling requires a single fluid solid without a separate wall. Use a sketch solid or explicitly create the wall after drilling.")
+            f,args,pattern_proof=native_pattern(a,data)
         elif op=="hole_pattern":
             x=number(data,"x",-2000,2000,0);y=number(data,"y",-2000,2000,0);r=number(data,"radius",.5,500,5)
             nx=data.get("nx",2);ny=data.get("ny",2)
@@ -270,36 +320,78 @@ def make_feature(data,folder):
             amount=number(data,"amount",.1,100,2);ids=data.get("edges")
             if not isinstance(ids,list) or not 1<=len(ids)<=50 or any(type(i) is not int for i in ids) or len(set(ids))!=len(ids):raise ValueError("Select 1–50 distinct edges")
             rows,digest=edge_catalogue(source);expected=parent.get("edges")
-            if not expected or digest!=parent.get("edge_hash") or len(rows)!=len(expected):raise ValueError("Edge catalogue no longer matches this STEP revision")
+            if not expected or digest!=parent.get("edge_hash") or ("edge_hash" in data and data["edge_hash"]!=digest) or len(rows)!=len(expected):raise ValueError("Edge catalogue no longer matches this STEP revision")
             for current,prior in zip(rows,expected):
                 if current["id"]!=prior["id"] or current["type"]!=prior["type"] or not math.isclose(current["length_mm"],prior["length_mm"],rel_tol=1e-7,abs_tol=1e-5) or any(not math.isclose(x,y,rel_tol=1e-7,abs_tol=1e-5) for x,y in zip(current["center_mm"],prior["center_mm"])):raise ValueError("Edge signatures changed")
             edges=a.Edges()
             if any(i<1 or i>len(edges) for i in ids):raise ValueError("Unknown edge")
             selected=[edges[i-1] for i in ids]
-            f=(a.fillet(amount,selected) if op=="fillet" else a.chamfer(amount,None,selected)).clean()
+            try:
+                f=(a.fillet(amount,selected) if op=="fillet" else a.chamfer(amount,None,selected)).clean()
+            except Exception as exc:
+                raise ValueError(f"Edge feature rejected by CAD kernel: {op} {amount:g} mm on edges {ids}. Reduce the size or select fewer edges. Previous solid preserved. ({type(exc).__name__}: {exc})") from exc
             args={"amount":amount,"edges":ids}
     solids=f.Solids()
     if len(solids)!=1 or not f.isValid() or f.Volume()<=1e-6:raise ValueError("Feature did not produce one valid connected solid")
     f=solids[0];after=f.Volume()
     if before is not None:
         if (op=="union" or op=="face_extrude" and args["mode"]=="join") and after<=before+max(1e-6,before*1e-8):raise ValueError("Union must add volume and connect to the solid")
-        if (op in ("hole","hole_pattern","cut") or op=="face_extrude" and args["mode"]=="cut") and after>=before-max(1e-6,before*1e-8):raise ValueError("Tool does not remove material; check position/dimensions")
+        if (op in ("hole","hole_pattern","circular_holes","cut") or op=="face_extrude" and args["mode"]=="cut") and after>=before-max(1e-6,before*1e-8):raise ValueError("Tool does not remove material; check position/dimensions")
         if op in ("fillet","chamfer") and abs(after-before)<max(1e-6,before*1e-8):raise ValueError("Feature produced no volume change")
     cq.exporters.export(cq.Workplane(obj=f),str(folder/"fluid.step"))
     cq.exporters.export(cq.Workplane(obj=f),str(folder/"fluid.stl"),tolerance=.12,angularTolerance=.12)
+    if wall is not None:
+        cq.exporters.export(cq.Workplane(obj=wall),str(folder/"wall.step"))
+        cq.exporters.export(cq.Workplane(obj=wall),str(folder/"wall.stl"),tolerance=.12,angularTolerance=.12)
     b=f.BoundingBox();chain=list(parent.get("feature_chain",[]))[-49:]
     chain.append({"operation":op,"parameters":args,"before_mm3":before,"after_mm3":after})
-    history=parent.get("parametric_history");history=({**history,"steps":[*history["steps"],{"operation":op,**args}],"replayable":history.get("replayable",False) and op in ("hole","hole_pattern","cut","union")} if history else None)
+    history=parent.get("parametric_history");history=({**history,"steps":[*history["steps"],{"operation":op,**args}],"replayable":history.get("replayable",False) and op in ("hole","hole_pattern","circular_holes","cut","union","translate","rotate","mirror")} if history else None)
     meta={"parameters":{"shape":"imported"},"cad_valid":True,"preview_only":True,"meshable":False,"bounds_m":[b.xmin*.001,b.xmax*.001,b.ymin*.001,b.ymax*.001,b.zmin*.001,b.zmax*.001],"volume_m3":after*1e-9,"cad_units":"mm","mesh_units":"m","wall_available":False,"source":"STEP","source_units":"STEP","feature_chain":chain,"operation":op}
     if history:meta["parametric_history"]=history
+    if rigid is not None:meta["rigid_transform"]=rigid
+    if mirror_proof is not None:meta["mirror_proof"]=mirror_proof
+    if pattern_proof is not None:meta["circular_pattern"]=pattern_proof
+    if wall_mirror is not None:meta["wall_mirror_proof"]=wall_mirror
+    if wall is not None:meta.update(wall_available=True,wall_volume_m3=wall.Volume()*1e-9)
+    if wall_proof is not None:meta["wall_rigid_transform"]=wall_proof
+    if shell is not None:meta["shell_cavity"]=shell
     try:inspect_step(folder,meta)
     except Exception as e:meta["mesh_error"]=str(e)
+    if shell is not None:
+        for opening in shell["openings"]:
+            matches=[face["id"] for face in meta.get("faces",[]) if math.dist(face["center_mm"],opening["center_mm"])<1e-5 and math.isclose(face["area_mm2"],opening["area_mm2"],rel_tol=1e-6,abs_tol=1e-5)]
+            opening["mesh_face_id"]=matches[0] if len(matches)==1 else None
     add_edges(folder,meta)
     (folder/"cad-meta.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")
 
 def build(data,folder):
     import cadquery as cq
     p=dimensions(data);kind=p["shape"];V=cq.Vector
+    if kind=="loft_stations":
+        f,p,exact,caps=make_loft(p);b=f.BoundingBox();cq.exporters.export(cq.Workplane(obj=f),str(folder/"fluid.step"));cq.exporters.export(cq.Workplane(obj=f),str(folder/"fluid.stl"),tolerance=.12,angularTolerance=.12)
+        m={"parameters":p,"parametric_history":{"base":p,"steps":[],"replayable":True},"source":"STEP","source_units":"STEP","cad_units":"mm","mesh_units":"m","cad_valid":True,"preview_only":True,"meshable":False,"wall_available":False,"volume_m3":f.Volume()*1e-9,"analytical_volume_m3":exact*1e-9,"loft_station_count":len(p["stations"]),"bounds_m":[b.xmin*.001,b.xmax*.001,b.ymin*.001,b.ymax*.001,b.zmin*.001,b.zmax*.001]}
+        inspect_step(folder,m);add_edges(folder,m);found=[]
+        for center,area in caps:
+            rows=[face for face in m.get("faces",[]) if face.get("type","").lower()=="plane" and math.dist(face["center_mm"],center)<1e-5 and math.isclose(face["area_mm2"],area,rel_tol=1e-6,abs_tol=1e-5)]
+            if len(rows)==1:found.append(rows[0]["id"])
+        if len(found)==2 and found[0]!=found[1]:
+            m["draft_assignments"]={str(face["id"]):"inlet" if face["id"]==found[0] else "outlet" if face["id"]==found[1] else "wall" for face in m["faces"]};m["draft_confirmed"]=False;m["loft_caps_suggested"]=True
+        (folder/"cad-meta.json").write_text(json.dumps(m,indent=2),encoding="utf-8");return
+    if kind=="sweep_pipe":
+        f,p,length,exact,caps=make_sweep(p);b=f.BoundingBox();wall,wexact=make_pipe_wall(p,f,length)
+        cq.exporters.export(cq.Workplane(obj=f),str(folder/"fluid.step"));cq.exporters.export(cq.Workplane(obj=f),str(folder/"fluid.stl"),tolerance=.12,angularTolerance=.12)
+        if wall is not None:
+            cq.exporters.export(cq.Workplane(obj=wall),str(folder/"wall.step"));cq.exporters.export(cq.Workplane(obj=wall),str(folder/"wall.stl"),tolerance=.12,angularTolerance=.12)
+        m={"parameters":p,"parametric_history":{"base":p,"steps":[],"replayable":True},"source":"STEP","source_units":"STEP","cad_units":"mm","mesh_units":"m","cad_valid":True,"preview_only":True,"meshable":False,"wall_available":wall is not None,"wall_volume_m3":wall.Volume()*1e-9 if wall is not None else None,"wall_analytical_volume_m3":wexact*1e-9 if wall is not None else None,"volume_m3":f.Volume()*1e-9,"analytical_volume_m3":exact*1e-9,"sweep_length_mm":length,"bounds_m":[b.xmin*.001,b.xmax*.001,b.ymin*.001,b.ymax*.001,b.zmin*.001,b.zmax*.001]}
+        inspect_step(folder,m);add_edges(folder,m)
+        # Identify circular caps from actual imported STEP face centres and areas; require user confirmation.
+        area=math.pi*(p["diameter"]/2)**2;found=[]
+        for center in caps:
+            rows=[face for face in m.get("faces",[]) if face.get("type","").lower()=="plane" and math.dist(face["center_mm"],center)<1e-5 and math.isclose(face["area_mm2"],area,rel_tol=1e-6,abs_tol=1e-5)]
+            if len(rows)==1:found.append(rows[0]["id"])
+        if len(found)==2 and found[0]!=found[1]:
+            m["draft_assignments"]={str(face["id"]):"inlet" if face["id"]==found[0] else "outlet" if face["id"]==found[1] else "wall" for face in m["faces"]};m["draft_confirmed"]=False;m["sweep_caps_suggested"]=True
+        (folder/"cad-meta.json").write_text(json.dumps(m,indent=2),encoding="utf-8");return
     def wrap(s):return cq.Workplane(obj=s)
     def cyl(r,l,pt,axis):return cq.Solid.makeCylinder(r,l,V(*pt),V(*axis))
     wall=None
@@ -330,6 +422,15 @@ def build(data,folder):
         L,W,H,R=p["length"],p["width"],p["height"],p["obstacle"]/2
         f=cq.Solid.makeBox(L,W,H).cut(cyl(R,H+2,(L/2,W/2,-1),(0,0,1))).clean()
         exact=L*W*H-math.pi*R*R*H;caps={"inlet":[0,0],"outlet":[0,L]}
+    elif kind=="polygon_corner_extrude":
+        cp=corner_profile(p["points"],p["corner_features"]);h=p["height"];wp=cq.Workplane(p["plane"]).workplane(offset=p["offset"]).moveTo(*cp["start"])
+        for seg in cp["segments"]:
+            if seg["kind"]=="line":wp=wp.lineTo(*seg["end"])
+            else:wp=wp.threePointArc(tuple(seg["mid"]),tuple(seg["end"]))
+        wp=wp.close();wire=wp.val();face=cq.Face.makeFromWires(wire)
+        if not wire.isValid() or not face.isValid() or not math.isclose(face.Area(),cp["area_mm2"],rel_tol=1e-7,abs_tol=1e-5):raise ValueError("Native corner profile failed exact area validation")
+        exact=cp["area_mm2"]*h;f=wp.extrude(h).val()
+        axis,sign={"XY":(2,1),"YZ":(0,1),"XZ":(1,-1)}[p["plane"]];caps={"inlet":[axis,sign*p["offset"]],"outlet":[axis,sign*(p["offset"]+h)]}
     elif kind=="curve_extrude":
         h=p["height"];wp=cq.Workplane(p["plane"]).workplane(offset=p["offset"]).moveTo(*p["start"])
         for seg in p["segments"]:
@@ -370,6 +471,9 @@ def build(data,folder):
             cut=cq.Workplane(p["plane"]).workplane(offset=p["offset"]-1).center(h0["x"],h0["y"]).circle(h0["radius"]).extrude(p["height"]+2).val()
             f=f.cut(cut).clean()
             exact-=math.pi*h0["radius"]**2*p["height"]
+    for loop in p.get("polygon_holes",[]):
+        cut=cq.Workplane(p["plane"]).workplane(offset=p["offset"]-1).polyline(loop).close().extrude(p["height"]+2).val()
+        f=f.cut(cut).clean();exact-=polygon_area(loop)*p["height"]
     solids=f.Solids() if hasattr(f,"Solids") else []
     volume=f.Volume()
     if not f.isValid() or len(solids)!=1 or volume<=0 or abs(volume-exact)/exact>1e-6:raise ValueError("CAD solid or analytical volume validation failed")
@@ -396,30 +500,79 @@ def mesh_box_config(data,meta):
     transition=number(box,"transition_mm",0,1000)
     return {"bounds_mm":bounds,"ratio":ratio,"transition_mm":transition}
 
-def mesh_region_stats(gmsh,box,vols,n):
+def mesh_boxes_config(data,meta):
+    """Normalize legacy one-region and explicit multi-region inputs; no ambiguous mixes."""
+    if "local_boxes" not in data:
+        one=mesh_box_config(data,meta)
+        return [one] if one else []
+    if data.get("local_box") is not None:raise ValueError("Use local_box or local_boxes, not both")
+    boxes=data["local_boxes"]
+    if not isinstance(boxes,list) or not 1<=len(boxes)<=3:raise ValueError("Select 1–3 local region boxes")
+    out=[]
+    for i,box in enumerate(boxes,1):
+        try:
+            result=mesh_box_config({"local_box":box},meta)
+            if result is None:raise ValueError("Region may not be null")
+            out.append(result)
+        except ValueError as exc:raise ValueError(f"Region {i}: {exc}") from exc
+    return out
+
+def mesh_face_rule(data,meta):
+    rule=data.get("local_faces")
+    if rule is None:return None
+    if not isinstance(rule,dict) or set(rule)!={"geometry_hash","face_ids","ratio","distance_mm"}:raise ValueError("Face refinement requires geometry_hash, face_ids, ratio and distance_mm")
+    faces=meta.get("faces")
+    if not meta.get("meshable") or not isinstance(faces,list) or not 1<=len(faces)<=500 or rule["geometry_hash"]!=meta.get("geometry_hash") or not isinstance(rule["geometry_hash"],str):raise ValueError("Face refinement requires the matching STEP Gmsh face catalogue (maximum 500 faces)")
+    ids=rule["face_ids"];allowed={f["id"] for f in faces}
+    if not isinstance(ids,list) or not 1<=len(ids)<=16 or any(type(i) is not int or i not in allowed for i in ids) or len(set(ids))!=len(ids):raise ValueError("Select 1–16 distinct actual Gmsh face IDs from this STEP revision")
+    if any(type(rule[k]) not in (int,float) for k in ("ratio","distance_mm")):raise ValueError("Face refinement ratio and distance must be numeric")
+    return {"geometry_hash":rule["geometry_hash"],"face_ids":ids,"ratio":number(rule,"ratio",.25,.999999),"distance_mm":number(rule,"distance_mm",1,1000)}
+
+def mesh_face_statistics(gmsh,rule):
     import numpy as np
-    # Default linear tetrahedra only; verify barycenters and element tags align.
+    def triangle_areas(face=None):
+        tags,_=gmsh.model.mesh.getElementsByType(2,-1 if face is None else face)
+        areas=np.asarray(gmsh.model.mesh.getElementQualities(tags,"volume"))
+        if len(tags)!=len(areas) or not len(areas) or not np.isfinite(areas).all() or (areas<=0).any():raise ValueError("Native boundary triangle areas unavailable")
+        return areas
+    all_areas=triangle_areas();rows=[];count=0;total=0.
+    for face in rule["face_ids"]:
+        a=triangle_areas(face);rows.append({"face_id":face,"triangles":len(a),"mean_triangle_area_m2":float(a.mean()),"total_area_m2":float(a.sum())});count+=len(a);total+=float(a.sum())
+    other=len(all_areas)-count;other_area=float(all_areas.sum())-total
+    if other<0 or other_area < -1e-12:raise ValueError("Native face triangle count/area mismatch")
+    return {"basis":"Gmsh native boundary triangle area","geometry_hash":rule["geometry_hash"],"faces":rows,"selected_triangles":count,"selected_mean_triangle_area_m2":total/count,"other_triangles":other,"other_mean_triangle_area_m2":max(0.,other_area)/other if other else None}
+
+def mesh_regions_stats(gmsh,boxes,vols,n):
+    import numpy as np
+    # Native linear tetrahedron centroid and individual element volumes, obtained once.
     tags,_=gmsh.model.mesh.getElementsByType(4,vols[0][1])
     centers=np.asarray(gmsh.model.mesh.getBarycenters(4,vols[0][1],False,True)).reshape(-1,3)
     volumes=np.asarray(gmsh.model.mesh.getElementQualities(tags,"volume"))
     if len(tags)!=n or len(centers)!=n or len(volumes)!=n or not np.isfinite(centers).all() or not np.isfinite(volumes).all() or (volumes<=0).any():
         raise ValueError("Could not measure native tetrahedron region statistics")
-    b=np.asarray(box["bounds_mm"])*.001
-    inside=np.all((centers>=b[::2])&(centers<=b[1::2]),axis=1)
-    count=int(inside.sum())
-    return {"method":"tetrahedron centroid","inside_cells":count,"outside_cells":n-count,
+    membership=np.zeros(n,dtype=np.uint8);rows=[]
+    for i,box in enumerate(boxes,1):
+        b=np.asarray(box["bounds_mm"])*.001
+        inside=np.all((centers>=b[::2])&(centers<=b[1::2]),axis=1)
+        membership+=inside;count=int(inside.sum())
+        rows.append({"region":i,"box":box,"method":"tetrahedron centroid","inside_cells":count,"outside_cells":n-count,
             "mean_inside_volume_m3":float(volumes[inside].mean()) if count else None,
-            "mean_outside_volume_m3":float(volumes[~inside].mean()) if count<n else None}
+            "mean_outside_volume_m3":float(volumes[~inside].mean()) if count<n else None})
+    return {"method":"tetrahedron centroid","regions":rows,"total_cells":n,"union_cells":int((membership>0).sum()),"overlap_cells":int((membership>1).sum())}
+
+def mesh_region_stats(gmsh,box,vols,n):
+    """Legacy single-box report shape."""
+    return {k:v for k,v in mesh_regions_stats(gmsh,[box],vols,n)["regions"][0].items() if k not in ("region","box")}
 
 def mesh(data,folder):
     import gmsh
     m=json.loads((folder/"cad-meta.json").read_text())
     h=number(data,"mesh_size",1,250,15)*.001
     local_group=data.get("local_group","none")
-    if local_group not in ("none","wall","inlet","outlet","symmetry"):raise ValueError("Unknown local sizing group")
+    if local_group!="none" and boundary_role(local_group) is None:raise ValueError("Unknown or invalid local sizing group")
     local_ratio=number(data,"local_ratio",.25,1,.6) if local_group!="none" else 1.0
     local_distance=number(data,"local_distance_mm",1,1000,20)*.001 if local_group!="none" else 0.0
-    box=mesh_box_config(data,m);min_ratio=min(local_ratio,box["ratio"] if box else 1.0)
+    boxes=mesh_boxes_config(data,m);face_rule=mesh_face_rule(data,m);min_ratio=min([local_ratio,*[box["ratio"] for box in boxes],face_rule["ratio"] if face_rule else 1.0])
     algorithm=data.get("algorithm","hxt")
     if algorithm not in ("hxt","delaunay"):raise ValueError("Unknown tetrahedral algorithm")
     optimizer=data.get("optimizer","standard")
@@ -446,12 +599,10 @@ def mesh(data,folder):
             if [f["id"] for f in actual]!=[f["id"] for f in m["faces"]]:raise ValueError("Face topology changed; reimport STEP")
             for a,b in zip(actual,m["faces"]):
                 if not math.isclose(a["area_mm2"],b["area_mm2"],rel_tol=1e-7,abs_tol=1e-5) or any(not math.isclose(x,y,rel_tol=1e-7,abs_tol=1e-5) for x,y in zip(a["center_mm"],b["center_mm"])):raise ValueError("Face signatures changed; reimport STEP")
-            if set(assign)!=set(str(f["id"]) for f in actual):raise ValueError("Assign every imported face")
+            group_roles=validate_boundary_groups(assign,[f["id"] for f in actual],data.get("fluid_confirmed"))
             groups={}
-            for tag,name in assign.items():
-                if name not in ("inlet","outlet","wall","symmetry"):raise ValueError("Unknown face group")
-                groups.setdefault(name,[]).append(int(tag))
-            if not groups.get("inlet") or not groups.get("outlet"):raise ValueError("For this flow setup assign at least one inlet and one outlet")
+            for tag,name in assign.items():groups.setdefault(name,[]).append(int(tag))
+            m["boundary_roles"]=group_roles
             m["assignments"]=assign;m["preview_only"]=False
             gmsh.model.occ.dilate(vols,0,0,0,.001,.001,.001);gmsh.model.occ.synchronize()
         else:
@@ -480,7 +631,12 @@ def mesh(data,folder):
             for key,val in (("InField",dist),("SizeMin",h*local_ratio),("SizeMax",h),("DistMin",0),("DistMax",local_distance)):
                 gmsh.model.mesh.field.setNumber(threshold,key,val)
             fields.append(threshold)
-        if box:
+        if face_rule:
+            dist=gmsh.model.mesh.field.add("Distance");gmsh.model.mesh.field.setNumbers(dist,"FacesList",face_rule["face_ids"]);gmsh.model.mesh.field.setNumber(dist,"Sampling",100)
+            threshold=gmsh.model.mesh.field.add("Threshold")
+            for key,val in (("InField",dist),("SizeMin",h*face_rule["ratio"]),("SizeMax",h),("DistMin",0),("DistMax",face_rule["distance_mm"]*.001)):gmsh.model.mesh.field.setNumber(threshold,key,val)
+            fields.append(threshold)
+        for box in boxes:
             region=gmsh.model.mesh.field.add("Box")
             for key,val in zip(("XMin","XMax","YMin","YMax","ZMin","ZMax"),box["bounds_mm"]):
                 gmsh.model.mesh.field.setNumber(region,key,val*.001)
@@ -496,11 +652,14 @@ def mesh(data,folder):
         if optimizer!="standard":gmsh.model.mesh.optimize({"relocate":"Relocate3D","netgen":"Netgen"}[optimizer],niter=3)
         _,ids,_=gmsh.model.mesh.getElements(3);n=sum(len(a) for a in ids)
         if n>max_cells:raise ValueError(f"Generated {n} cells exceeds configured budget {max_cells}")
-        region_stats=mesh_region_stats(gmsh,box,vols,n) if box else None
+        region_stats=mesh_regions_stats(gmsh,boxes,vols,n) if boxes else None;face_stats=mesh_face_statistics(gmsh,face_rule) if face_rule else None
         gmsh.write(str(folder/"fluid.msh"))
-        m.update(mesh_cells=n,mesh_size_mm=h*1000,mesh_controls={"max_cells":max_cells,"algorithm":algorithm,"optimizer":optimizer,"local_group":local_group,"local_ratio":local_ratio,"local_distance_mm":local_distance*1000,**({"local_box":box} if box else {})},boundaries={name:len(ids) for name,ids in groups.items()})
-        m.pop("mesh_region_stats",None)
-        if region_stats is not None:m["mesh_region_stats"]=region_stats
+        m.update(mesh_cells=n,mesh_size_mm=h*1000,mesh_controls={"max_cells":max_cells,"algorithm":algorithm,"optimizer":optimizer,"local_group":local_group,"local_ratio":local_ratio,"local_distance_mm":local_distance*1000,**({"local_boxes":boxes} if "local_boxes" in data else {"local_box":boxes[0]} if boxes else {}),**({"local_faces":face_rule} if face_rule else {})},boundaries={name:len(ids) for name,ids in groups.items()})
+        m.pop("mesh_region_stats",None);m.pop("mesh_regions_stats",None);m.pop("mesh_face_stats",None)
+        if face_stats is not None:m["mesh_face_stats"]=face_stats
+        if region_stats is not None:
+            if "local_boxes" in data:m["mesh_regions_stats"]=region_stats
+            else:m["mesh_region_stats"]={k:v for k,v in region_stats["regions"][0].items() if k not in ("region","box")}
         (folder/"cad-meta.json").write_text(json.dumps(m,indent=2),encoding="utf-8")
     finally:gmsh.finalize()
 
@@ -567,14 +726,15 @@ def replay(data,folder):
     base=data.get("base");steps=data.get("steps")
     if not isinstance(base,dict) or not isinstance(steps,list) or len(steps)>16:
         raise ValueError("Parametric rebuild supports one base and at most 16 features")
-    allowed={"hole","hole_pattern","cut","union"}
+    allowed={"hole","hole_pattern","circular_holes","cut","union","translate","rotate","mirror"}
     if any(not isinstance(step,dict) or step.get("operation") not in allowed for step in steps):
-        raise ValueError("Only position-based holes, patterns, cuts and unions can be replayed; edge-dependent operations need manual reselection")
+        raise ValueError("Only position-based holes, patterns, cuts, unions and rigid transformations can be replayed; edge-dependent operations need manual reselection")
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         root=Path(tmp);active=root/"base";active.mkdir();build(base,active)
         for index,step in enumerate(steps):
             nxt=root/f"step-{index+1}";nxt.mkdir()
             shutil.copy2(active/"fluid.step",nxt/"source.step");shutil.copy2(active/"cad-meta.json",nxt/"source-cad.json")
+            if (active/"wall.step").is_file():shutil.copy2(active/"wall.step",nxt/"source-wall.step")
             try:make_feature(step,nxt)
             except Exception as exc:raise ValueError(f"Feature {index+1} ({step['operation']}) failed: {exc}") from exc
             active=nxt
@@ -583,14 +743,45 @@ def replay(data,folder):
         m=json.loads((folder/"cad-meta.json").read_text());m["operation"]="rebuild"
         (folder/"cad-meta.json").write_text(json.dumps(m,indent=2),encoding="utf-8")
 
+def map_boundaries(data,folder):
+    """Native Gmsh face catalogue on exact cloned STEP; no OCC geometry edit."""
+    import hashlib
+    m=json.loads((folder/"cad-meta.json").read_text(encoding="utf8"))
+    source=folder/"fluid.step";digest=hashlib.sha256(source.read_bytes()).hexdigest()
+    if set(data)!={"geometry_hash"} or data["geometry_hash"]!=digest or m.get("meshable") or not m.get("cad_valid"):raise ValueError("Mapped or stale native solid; select a valid unmapped geometry")
+    volume=m.get("volume_m3")
+    wall=folder/"wall.step"
+    wall_sha=hashlib.sha256(wall.read_bytes()).hexdigest() if wall.is_file() else None
+    if m.get("wall_available") and wall_sha is None:raise ValueError("Separate wall source unavailable")
+    old_caps=m.get("caps_mm",{})
+    inspect_step(folder,m)
+    if not m.get("meshable") or not m.get("faces") or m.get("geometry_hash")!=digest:raise ValueError("Native face catalogue could not be generated; previous geometry preserved")
+    if not math.isclose(m["volume_m3"],volume,rel_tol=1e-7,abs_tol=1e-12) or hashlib.sha256(source.read_bytes()).hexdigest()!=digest or (wall_sha and hashlib.sha256(wall.read_bytes()).hexdigest()!=wall_sha):raise ValueError("Face mapping changed native geometry or volume")
+    # Suggest original primitive cap mapping only if one exact matching
+    # plane per inlet and outlet. Other groups are not silently inferred.
+    candidate={};caps={"inlet":[],"outlet":[]}
+    for f in m["faces"]:
+        matches=[]
+        for name,v in old_caps.items():
+            if name not in caps or not isinstance(v,list) or len(v)!=2:continue
+            a,x=v;b=f["bounds_mm"];tol=.002
+            if abs(b[a]-x)<tol and abs(b[a+3]-x)<tol:matches.append(name)
+        if len(matches)==1:caps[matches[0]].append(f["id"])
+        candidate[str(f["id"])]=matches[0] if len(matches)==1 else "wall"
+    if all(len(v)==1 for v in caps.values()):m["draft_assignments"]=candidate;m["draft_confirmed"]=False
+    else:m.pop("draft_assignments",None);m.pop("draft_confirmed",None)
+    for k in ("mesh_cells","mesh_size_mm","mesh_controls","boundaries","boundary_roles","assignments","mesh_region_stats","mesh_regions_stats","mesh_face_stats"):m.pop(k,None)
+    m.update(operation="map_boundaries",preview_only=True,boundary_mapping_proof={"original_step_sha256":digest,"wall_step_sha256":wall_sha,"previous_volume_m3":volume,"mapped_volume_m3":m["volume_m3"],"face_count":len(m["faces"])})
+    (folder/"cad-meta.json").write_text(json.dumps(m,indent=2),encoding="utf8")
+
 def scan_edges(data,folder):
     rows,digest=edge_catalogue(folder/"fluid.step")
     (folder/"edge-info.json").write_text(json.dumps({"edges":rows,"edge_hash":digest},indent=2),encoding="utf-8")
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("kind",choices=["build","mesh","import-step","feature","replay","edges","workplanes"]);ap.add_argument("folder",type=Path);ap.add_argument("--input",required=True,type=Path);a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument("kind",choices=["build","mesh","import-step","feature","replay","edges","workplanes","map-boundaries"]);ap.add_argument("folder",type=Path);ap.add_argument("--input",required=True,type=Path);a=ap.parse_args()
     folder=a.folder.resolve();folder.mkdir(exist_ok=True,parents=True);data=json.loads(a.input.read_text())
-    {"build":build,"mesh":mesh,"import-step":import_step,"feature":make_feature,"replay":replay,"edges":scan_edges,"workplanes":scan_workplanes}[a.kind](data,folder)
+    {"build":build,"mesh":mesh,"import-step":import_step,"feature":make_feature,"replay":replay,"edges":scan_edges,"workplanes":scan_workplanes,"map-boundaries":map_boundaries}[a.kind](data,folder)
     print("CAD_WORKER_OK",flush=True)
 if __name__=="__main__":main()
 

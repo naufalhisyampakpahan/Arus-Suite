@@ -1,7 +1,9 @@
-/* Read-only native inspection centre. It never applies case overrides or starts a solve. */
+import {renderNativeSchema} from "./native-schema.js";
+import {renderNativeExpression} from "./native-expression.js";
+/* Native inspection centre: explicit migration creates a new case; never starts a solve. */
 export function openNativeInspector(o,initial='engine',initialCode=''){
- const {$,L,esc,field,select,btn,bind,api,getState,csvDownload,openEditor}=o,d=$('dialogContent'),dialog=$('dialog');
- let seq=0,tab=initial,inventory=null,registry=null,result=null,resultProject=null,lastOptions={},page=0,search=initialCode,severity='all',diffSearch='',diffStatus='different',estimate=null;
+ const {$,L,esc,field,select,btn,bind,api,getState,csvDownload,openEditor,refreshAll}=o,d=$('dialogContent'),dialog=$('dialog');
+ let seq=0,tab=initial,inventory=null,registry=null,result=null,resultProject=null,lastOptions={},page=0,search=initialCode,severity='all',diffSearch='',diffStatus='different',estimate=null,migration=null;
  const sev=s=>({error:L('Galat','Error'),warning:L('Peringatan','Warning'),note:L('Catatan','Note')})[s]||s;
  const hint=c=>({
   CASE001:L('Sintaks TOML tidak valid. Periksa kurung, kutip, atau tanda sama dengan pada lokasi yang dilaporkan.','Invalid TOML syntax. Check brackets, quotes, or equals signs at the reported location.'),
@@ -23,9 +25,9 @@ export function openNativeInspector(o,initial='engine',initialCode=''){
  function err(message){return '<div class="inspector-error" role="alert">'+esc(message)+'</div>'}
  function render(){
   const n=++seq;page=0;
-  d.innerHTML='<div class="cap-title"><div><small>ARUS / NATIVE INSPECTOR</small><h3>'+L('INSPEKSI ENGINE & INPUT','ENGINE & INPUT INSPECTOR')+'</h3></div>'+btn(L('TUTUP','CLOSE'),'nativeClose','outline')+'</div><div class="inspector-tabs" aria-label="'+L('Jenis inspeksi','Inspection type')+'">'+[['engine',L('01 ENGINE','01 ENGINE')],['diag',L('02 KODE DIAGNOSTIK','02 DIAGNOSTIC CODES')],['case',L('03 INPUT EFEKTIF','03 EFFECTIVE INPUT')],['estimate',L('04 BIAYA RUN','04 RUN COST')]].map(([k,label])=>'<button data-native-tab="'+k+'" class="'+(tab===k?'chosen':'outline')+'" aria-pressed="'+(tab===k)+'">'+esc(label)+'</button>').join('')+'</div><div id="nativePanel"></div>';
+  d.innerHTML='<div class="cap-title"><div><small>ARUS / NATIVE INSPECTOR</small><h3>'+L('INSPEKSI ENGINE & INPUT','ENGINE & INPUT INSPECTOR')+'</h3></div>'+btn(L('TUTUP','CLOSE'),'nativeClose','outline')+'</div><div class="inspector-tabs" aria-label="'+L('Jenis inspeksi','Inspection type')+'">'+[['engine',L('01 ENGINE','01 ENGINE')],['diag',L('02 KODE DIAGNOSTIK','02 DIAGNOSTIC CODES')],['case',L('03 INPUT EFEKTIF','03 EFFECTIVE INPUT')],['estimate',L('04 BIAYA RUN','04 RUN COST')],['upgrade',L('05 MIGRASI FORMAT','05 FORMAT MIGRATION')],['expression',L('06 EKSPRESI','06 EXPRESSION')],['schema',L('07 SKEMA NATIVE','07 NATIVE SCHEMA')]].map(([k,label])=>'<button data-native-tab="'+k+'" class="'+(tab===k?'chosen':'outline')+'" aria-pressed="'+(tab===k)+'">'+esc(label)+'</button>').join('')+'</div><div id="nativePanel"></div>';
   if(!dialog.open)dialog.showModal();bind('nativeClose',()=>dialog.close());d.querySelectorAll('[data-native-tab]').forEach(b=>b.onclick=()=>nav(b.dataset.nativeTab));
-  if(tab==='engine')loadEngine(n);else if(tab==='diag')loadRegistry(n);else if(tab==='estimate')renderEstimate();else renderCase();
+  if(tab==='engine')loadEngine(n);else if(tab==='diag')loadRegistry(n);else if(tab==='estimate')renderEstimate();else if(tab==='upgrade')renderMigration();else if(tab==='expression')renderNativeExpression({$,L,esc,field,select,btn,bind,api,getState,csvDownload,jsonSave,err,still,nextSeq:()=>++seq,explain:code=>{search=code;severity='all';nav('diag')}});else if(tab==='schema')renderNativeSchema({$,L,esc,field,select,btn,bind,api,getState,jsonSave,err,still,nextSeq:()=>++seq});else renderCase();
  }
  function metric(k,v){return '<div><small>'+esc(k)+'</small><strong>'+esc(v??'—')+'</strong></div>'}
  async function loadEngine(n){
@@ -58,6 +60,34 @@ export function openNativeInspector(o,initial='engine',initialCode=''){
    bind('nativeCodesJSON',()=>jsonSave('Arus-native-diagnostic-codes.json',registry));
    d.querySelectorAll('[data-native-code]').forEach(b=>b.onclick=()=>{$('nativeDiagSearch').value=b.dataset.nativeCode;$('nativeDiagSeverity').value='all';page=0;draw()});draw()
   }catch(e){if(still(n))$('nativePanel').innerHTML=err(e.message||e)}
+ }
+ function renderMigration(){
+  const st=getState(),running=st.phase==='running'||st.study?.status==='running',noMesh=st.cad&&!st.cad.mesh_ready,disabled=!!(running||noMesh);
+  $('nativePanel').innerHTML='<div class="inspector-section"><p><strong>'+esc(st.project.name)+'</strong> · '+esc(st.project.case)+'</p><p class="inspector-note">'+L('Format kasus lama dapat memiliki arti parameter yang berbeda, terutama tekanan gauge dan absolut sejak 0.7. Native FoehnCraft memeriksa salinan sementara. Lihat apa yang berubah sebelum menerapkan.','Legacy case formats may differ in parameter semantics, especially gauge and absolute pressure since 0.7. Native FoehnCraft checks a temporary copy. Review changes before applying.')+'</p>'+btn(L('PRATINJAU MIGRASI NATIVE','PREVIEW NATIVE MIGRATION'),'nativeUpgradeRun','black',disabled)+(disabled?'<p class="warn">'+(running?L('Tunggu run atau studi selesai.','Wait for the run or study to finish.'):L('Buat mesh CAD aktif terlebih dahulu.','Generate the active CAD mesh first.'))+'</p>':'')+'<div id="nativeUpgradeStatus" role="status"></div><div id="nativeUpgradeOutput"></div></div>';
+  bind('nativeUpgradeRun',runMigration);
+  if(!disabled&&migration&&migration.revision_token===st.revision_token&&migration.project_id===st.project.id)displayMigration();
+ }
+ async function runMigration(){
+  migration=null;$('nativeUpgradeOutput').innerHTML='';$('nativeUpgradeRun').disabled=true;const n=++seq,st=getState();$('nativeUpgradeStatus').textContent=L('Memeriksa format kasus asli…','Inspecting original case format…');
+  try{const r=await api('native/upgrade',{mode:'preview'}),now=await api('state');if(!still(n))return;
+   if(r.revision_token!==now.revision_token||r.revision_token!==st.revision_token||r.project_id!==st.project.id)throw Error(L('Kasus berubah. Pratinjau ulang.','Case changed. Preview again.'));
+   migration=r;$('nativeUpgradeStatus').textContent='';displayMigration();
+  }catch(e){if(still(n))$('nativeUpgradeStatus').innerHTML=err(e.message||e)}
+  finally{if(still(n))$('nativeUpgradeRun').disabled=false}
+ }
+ function displayMigration(){
+  const a=migration;
+  $('nativeUpgradeOutput').innerHTML='<div id="nativeUpgradeVerdict" class="inspector-ok">'+(a.changed?L('PEMBARUAN FORMAT TERSEDIA','FORMAT UPGRADE AVAILABLE'):L('FORMAT SUDAH TERKINI','FORMAT IS CURRENT'))+' · '+esc(a.source_format??L('Tidak dinyatakan','Not declared'))+' → '+esc(a.target_format)+'</div><p class="subtle">'+L('Pemeriksaan format native lulus; bukan pemeriksaan mesh atau solver.','Native format check passed; this is not mesh or solver validation.')+'</p>'+a.notes.map(v=>'<p class="inspector-note">'+esc(v)+'</p>').join('')+(a.changed?'<div class="inspector-list" tabindex="0"><table class="table inspector-diff"><thead><tr><th>'+L('Parameter','Parameter')+'</th><th>'+L('Asli','Original')+'</th><th>'+L('Salinan native','Native copy')+'</th></tr></thead><tbody>'+a.comparison.map(r=>'<tr><td>'+esc(pathText(r.path))+'</td><td>'+esc(r.before??'—')+'</td><td>'+esc(r.after??'—')+'</td></tr>').join('')+'</tbody></table></div><details><summary>'+L('Lihat diff baris asli','View exact line diff')+'</summary><pre class="inspector-list" tabindex="0">'+esc(a.diff)+'</pre></details><p class="inspector-note">'+L('Terapkan sebagai revisi TOML baru dalam folder yang sama. Berkas asli, mesh dan run lama tetap tersimpan. Hasil lama tidak lagi dianggap hasil revisi baru. Setelah itu jalankan precheck.','Apply as a new TOML revision in the same folder. Original file, mesh and old runs remain. Old results are no longer treated as results of the new revision. Run precheck afterward.')+'</p><label><input id="nativeUpgradeConfirm" type="checkbox"> '+L('Saya telah meninjau perubahan dan ingin mengaktifkan salinan baru.','I reviewed the changes and want to activate the new copy.')+'</label>'+btn(L('BUAT & AKTIFKAN SALINAN','CREATE & ACTIVATE COPY'),'nativeUpgradeApply','black',true):'')+btn('JSON NATIVE','nativeUpgradeJSON','outline');
+  bind('nativeUpgradeJSON',()=>jsonSave('Arus-native-case-migration.json',a));
+  if(a.changed){$('nativeUpgradeConfirm').onchange=()=>{$('nativeUpgradeApply').disabled=!$('nativeUpgradeConfirm').checked};bind('nativeUpgradeApply',applyMigration)}
+ }
+ async function applyMigration(){
+  if(!migration||!$('nativeUpgradeConfirm').checked)return;const a=migration,n=++seq;$('nativeUpgradeApply').disabled=true;$('nativeUpgradeRun').disabled=true;$('nativeUpgradeConfirm').disabled=true;
+  $('nativeUpgradeStatus').textContent=L('Membuat salinan dan memeriksa native resolver…','Creating copy and checking native resolver…');
+  try{const now=await api('state');if(!still(n))return;if(now.revision_token!==a.revision_token)throw Error(L('Pratinjau kedaluwarsa. Ulangi.','Preview is stale. Repeat.'));
+   const r=await api('native/upgrade',{mode:'apply',case_sha256:a.case_sha256,candidate_sha256:a.candidate_sha256});if(!still(n))return;migration=null;await refreshAll();if(!still(n))return;
+   renderMigration();$('nativeUpgradeStatus').innerHTML='<div class="inspector-ok">'+L('SALINAN BARU AKTIF · ASLI TETAP TERSIMPAN','NEW COPY ACTIVE · ORIGINAL PRESERVED')+'<br>'+esc(r.new_case)+'<br>'+L('Native resolver lulus. Jalankan precheck sebelum solve.','Native resolver passed. Run precheck before solve.')+'</div>';
+  }catch(e){if(still(n)){migration=null;$('nativeUpgradeOutput').innerHTML='';$('nativeUpgradeStatus').innerHTML=err(e.message||e);$('nativeUpgradeRun').disabled=false}}
  }
  function renderEstimate(){
   const st=getState(),running=st.phase==='running'||st.study?.status==='running',noMesh=st.cad&&!st.cad.mesh_ready;

@@ -38,8 +38,15 @@ class FeaturesTests(unittest.TestCase):
    if not w.cad_status:self.skipTest('CAD unavailable')
    w.cad_start('build',{'shape':'box','length':120,'width':80,'height':150,'wall':4});wait(w)
    source=w.cad_ref;original=(source/'fluid.step').read_bytes()
+   before=list(source.parent.iterdir());hash0=w.cad_meta()['edge_hash']
+   with self.assertRaisesRegex(ValueError,'Stale edge reference'):
+    w.cad_start('feature',{'operation':'fillet','amount':3,'edges':[1],'edge_hash':'0'*64})
+   self.assertEqual(w.cad_ref,source);self.assertEqual(list(source.parent.iterdir()),before);self.assertEqual(w.phase,'done')
    w.cad_start('feature',{'operation':'hole','x':60,'y':40,'radius':12});wait(w)
    modified=w.cad_ref;self.assertNotEqual(source,modified)
+   with self.assertRaisesRegex(ValueError,'Stale edge reference'):
+    w.cad_start('feature',{'operation':'chamfer','amount':3,'edges':[1],'edge_hash':hash0})
+   self.assertEqual(w.cad_ref,modified)
    self.assertEqual((source/'fluid.step').read_bytes(),original)
    self.assertFalse(w.cad_meta()['mesh_ready']);self.assertTrue(w.cad_meta()['meshable'])
    # Invalid feature preserves the successful previous revision.

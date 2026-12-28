@@ -108,7 +108,7 @@ def meta(g):
         a=g.GetFieldData().GetArray(name);return int(a.GetTuple1(0)) if a else default
     return {"cells":g.GetNumberOfCells(),"points":g.GetNumberOfPoints(),"fields":fields(g),"bounds":list(g.GetBounds()),"velocity":bool(g.GetCellData().GetArray("velocity")),"partitions":field_int("ArusSourcePartitions",1),"ghost_cells_removed":field_int("ArusGhostCellsRemoved",0)}
 
-def geometry(g,field=None,mode="slice",axis="z",position=.5,quality="low",streams=False,scalar_range=None,domain_bounds=None):
+def geometry(g,field=None,mode="slice",axis="z",position=.5,quality="low",streams=False,scalar_range=None,domain_bounds=None,vectors=None):
     if field is not None and field not in fields(g):raise ValueError("Unknown field")
     if mode not in ("slice","surface","wire"):raise ValueError("Unknown display mode")
     if axis not in "xyz" or not 0<=position<=1:raise ValueError("Bad slice position")
@@ -147,7 +147,11 @@ def geometry(g,field=None,mode="slice",axis="z",position=.5,quality="low",stream
         for i in range(p.GetNumberOfCells()):
             ids=p.GetCell(i).GetPointIds();line=[list(p.GetPoint(ids.GetId(j))) for j in range(ids.GetNumberOfIds())]
             if len(line)>1:lines.append(line)
-    return {"positions":positions,"values":colors,"range":[lo,hi],"bounds":b.ravel().tolist(),"streamlines":lines,"sampled":step>1 or poly.GetNumberOfCells()>keep,"field":field,"mode":mode,"slice":float(b["xyz".index(axis),0]+position*size["xyz".index(axis)])}
+    out={"positions":positions,"values":colors,"range":[lo,hi],"bounds":b.ravel().tolist(),"streamlines":lines,"sampled":step>1 or poly.GetNumberOfCells()>keep,"field":field,"mode":mode,"slice":float(b["xyz".index(axis),0]+position*size["xyz".index(axis)])}
+    if vectors is not None:
+        from .velocity_vectors import sampled_vectors
+        out["vectors"]=sampled_vectors(g,mode,axis,position,vectors,display=f.GetOutput())
+    return out
 
 
 def quality_geometry(g,config,mode="surface",axis="z",position=.5,quality="low"):

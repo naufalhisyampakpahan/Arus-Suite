@@ -7,7 +7,18 @@ from .core import ROOT,atomic_write
 
 def cad_python():
     return Path(os.getenv("ARUS_CAD_PYTHON",sys.executable)).expanduser().resolve()
+def cad_detected():
+    """Cheap dependency discovery; intentionally does not import native CAD/Gmsh."""
+    try:
+        # Default worker shares this Python installation: no child or CAD import at all.
+        if not os.getenv("ARUS_CAD_PYTHON"):
+            return all(importlib.util.find_spec(n) is not None for n in ("cadquery","gmsh"))
+        p=subprocess.run([str(cad_python()),"-c","import importlib.util; print(1 if all(importlib.util.find_spec(n) is not None for n in ('cadquery','gmsh')) else 0)"],capture_output=True,text=True,timeout=8)
+        return p.returncode==0 and p.stdout.strip()=="1"
+    except (OSError,ImportError,ValueError,subprocess.SubprocessError):return False
+
 def cad_available():
+    """Actual heavy native initialization, still required for setup/offline verification."""
     try:
         p=subprocess.run([str(cad_python()),"-c","import cadquery,gmsh; gmsh.initialize(); gmsh.finalize(); print(1)"],capture_output=True,text=True,timeout=45)
         return p.returncode==0 and p.stdout.strip()=="1"

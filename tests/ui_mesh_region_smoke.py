@@ -39,6 +39,21 @@ with tempfile.TemporaryDirectory() as t:
    expect(page.locator("#viewbadge")).to_contain_text("Z")
    page.locator("#cadRegionResult").scroll_into_view_if_needed()
    page.screenshot(path="build/Arus18-mesh-region-result.png")
+   # Actual second editable region, overlapping first with separate sizing and transition.
+   page.select_option("#cadRegionCount","3");expect(page.locator("#viewroot")).to_have_attribute("data-region-count","3");page.select_option("#cadRegionCount","2");expect(page.locator("#viewroot")).to_have_attribute("data-region-count","2")
+   for i,v in enumerate([40,90,15,65,15,35]):page.fill(f"#cadBox2_{i}",str(v))
+   page.fill("#cadBox2_Ratio","0.55");page.fill("#cadBox2_Transition","6")
+   page.fill("#cadBox2_1","0");expect(page.locator("#cadMeshTop")).to_be_disabled();expect(page.locator("#cadMeshEstimate")).to_contain_text("#2")
+   page.fill("#cadBox2_1","90");expect(page.locator("#cadMeshTop")).to_be_enabled();expect(page.locator("#viewroot")).to_have_attribute("data-region-count","2")
+   page.screenshot(path="build/Arus-multi-region-controls.png");page.click("#cadMeshTop")
+   for _ in range(240):
+    if srv.app.cad_meta().get("mesh_regions_stats"):break
+    page.wait_for_timeout(100)
+   m=srv.app.cad_meta();assert len(m["mesh_controls"]["local_boxes"])==2;assert m["mesh_controls"]["local_boxes"][1]["ratio"]==.55
+   result=m["mesh_regions_stats"];assert result["overlap_cells"]>0;assert result["union_cells"]<sum(r["inside_cells"] for r in result["regions"])
+   expect(page.locator("#cadRegionResult")).to_contain_text("Sel unik dalam gabungan region",timeout=15000);expect(page.locator("#cadRegionCount")).to_have_value("2")
+   page.select_option("#cadRegionInspect","1");page.click("#cadRegionSlice");expect(page.locator("#viewbadge")).to_contain_text("volume");page.locator("#cadRegionResult").scroll_into_view_if_needed();page.screenshot(path="build/Arus-multi-region-result.png")
+   page.reload();expect(page.locator("#cadRegionCount")).to_have_value("2");expect(page.locator("#cadBox2_Ratio")).to_have_value("0.55")
    assert not errors,errors;browser.close()
  finally:srv.shutdown();srv.server_close()
-print("PASS mesh region UI actual native box field, invalid bounds, results and persisted controls")
+print("PASS mesh region UI actual native single and multi-box fields, invalid bounds, overlap/union counts, slice and persisted controls")

@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as t:
    page.click("#skRedo");expect(page.locator("[data-sk-constraint-remove]")).to_have_count(8)
    page.click('[data-sk-constraint-remove="7"]');length(0,130);dof(0)
    # A dimension change that would put a genuine inner circle outside must fail transactionally.
-   page.locator("#skInnerPanel summary").click()
+   page.locator("#skInnerPanel > summary").click()
    page.fill("#skHoleX","75");page.fill("#skHoleY","40");page.fill("#skHoleR","3");page.click("#skHoleApply")
    expect(page.locator("[data-hole-remove]")).to_have_count(1)
    length(0,120);msg("profil/lubang tidak valid");dof(0)

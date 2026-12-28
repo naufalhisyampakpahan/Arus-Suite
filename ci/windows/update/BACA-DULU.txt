@@ -1,10 +1,12 @@
-ARUS 2.8 RESULT PAGE UPDATE (untuk paket Windows 1.2 offline atau update 1.3/1.4/1.5/1.6/1.7/1.8/1.9/2.0/2.1/2.2/2.3/2.4/2.5/2.6/2.7 yang sudah dipasang)
-Ekstrak folder update, klik Apply-Update.cmd. Tidak perlu memasang ulang seluruh
-dependensi. Skrip menemukan shortcut Arus 1.2 Preview, memverifikasi sumber update,
-menutup engine secara aman jika idle, menyimpan backup kode lama, dan mengganti
-hanya folder arus dan web. Proyek CFD dan solver asli tetap sama.
-Jika engine masih menghitung, updater berhenti tanpa memaksa menutupnya.
-Jalankan kembali setelah simulasi selesai.
+ARUS SUITE 2.50 GUIDED QA UPDATE
+Untuk paket Windows lengkap 1.2 offline atau update privat 1.3 sampai 2.49.
+Ekstrak folder update, klik Apply-Update.cmd. Tidak perlu memasang ulang
+Python, solver, CAD/Gmsh atau MCP. Updater menemukan shortcut Arus 1.2 Preview
+atau lokasi pemasangan default, memverifikasi daftar file dan SHA-256,
+memeriksa versi asal, menutup engine secara aman jika idle, menyimpan backup
+kode, kemudian mengganti hanya folder arus dan web. Proyek, runtime, solver,
+shortcut dan ikon tidak diubah. SHA-256 memeriksa integritas, bukan tanda tangan.
+Jika engine masih menghitung atau versi tidak cocok, updater menolak perubahan.
 
-Preview privat; Windows fisik belum diuji. Tidak mengubah GitHub atau versi lama
-tanpa persetujuan. Ikon dan shortcut tetap menggunakan Arus.
+Preview privat; uji transaksi file dan instalasi Linux asli, bukan uji Windows
+fisik. Tidak mengubah GitHub atau memublikasikan binary.

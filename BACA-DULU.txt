@@ -1,27 +1,52 @@
-ARUS SUITE 1.0.0 — MULAI DI SINI
+ARUS SUITE 2.50 — MULAI DI SINI (GUIDED QA SOURCE PREVIEW)
+=================================================
 
-WINDOWS EXE: jika memakai Arus-Suite-1.0.0-Windows-x64-Setup.exe,
-ikuti wizard penginstalan. Python dan FoehnCraft inti sudah disertakan.
-Pilih Arus Suite di desktop/Start menu. Untuk CAD lanjutan, gunakan
-Install optional CAD add-on (perlu internet). Tutup engine melalui
-Stop Arus engine sebelum upgrade/uninstall; proyek tersimpan terpisah.
-Installer privat belum ditandatangani; cek SHA-256 dari GitHub Actions.
+PILIH FILE SESUAI KONDISIMU
+A. Sudah memakai installer lengkap Arus Suite 1.2 Preview (atau update
+   sebelumnya): cukup Arus-Update-2.50-preview.zip. Ekstrak, pastikan
+   solver tidak menghitung, jalankan Apply-Update.cmd. Tidak perlu
+   download Python, CAD, mesher, MCP, atau solver lagi. Proyek dan data
+   lama tidak disentuh; kode lama disimpan sebagai backup. Detail ada
+   pada BACA-DULU.txt di dalam ZIP updater. Dari source 2.50, buat
+   ZIP updater dengan python ci/package_update.py.
+B. Belum pernah memasang Arus: installer lengkap 1.2 offline yang lama
+   diperlukan untuk jalur A. Source ZIP ini bukan installer EXE baru.
+   Jika ingin memasang langsung dari source, lanjut langkah di bawah.
+   Windows fisik untuk preview 2.50 belum diuji; instalasi dan update
+   file telah diuji di Linux cloud. Jangan hapus instalasi lama.
 
-Jika memakai arsip source ZIP, ikuti langkah berikut:
-
+INSTALASI SOURCE BARU
 1. Ekstrak ZIP ke folder tersendiri (jangan timpa proyek lama).
-2. Pasang Python 3.12 64-bit dari python.org. Windows: jalankan Setup-Arus.bat.
-   Linux x86-64: sh setup.sh (Python 3.12 + venv).
-   Setup memasang paket inti di .venv lokal dan FoehnCraft resmi 2.3.0
-   di .tools; SHA-256 arsip solver diperiksa sebelum dipakai.
-   Perlu koneksi internet dan ruang kosong sekitar 2 GB; tanpa hak admin.
-   CAD opsional: Setup-Arus-CAD.bat atau sh setup.sh --cad (ruang 3 GB).
-   Linux CAD juga memerlukan libGL/libGLU dari OS.
+2. Siapkan Python 3.12 64-bit. Windows: jalankan Setup-Arus.bat --complete.
+   Linux x86-64: sh setup.sh --complete.
+   Setup lengkap memasang paket inti, CAD/Gmsh dan MCP di lingkungan
+   lokal serta FoehnCraft resmi 2.3.0; SHA-256 arsip solver diperiksa.
+   Perlu koneksi internet pada setup source dan beberapa GB ruang kosong.
+   Linux CAD juga memerlukan libGL/libGLU dari sistem operasi.
 3. Jalankan Launch-Arus.bat (Windows) atau sh launch.sh (Linux).
-   Biarkan terminal engine tetap terbuka. Tidak ada download saat launch.
-   Coba Proyek baru > Plate & frame: pasangan aliran berlawanan.
-   Baca examples/plate-exchanger-guide.md untuk geometri, kondisi batas,
-   grid dan hasil kinerja yang telah dihitung; model idealisasi pelat datar.
+   Biarkan engine lokal aktif. Tidak memerlukan download saat launch.
+   Pengguna laptop ringan: buka satu modul pada satu waktu, gunakan
+   kualitas visual Ringan, mesh kecil dahulu, dan 2 utas CPU.
+
+LATIHAN PEMULA (CAD -> MESH -> FLOW -> POST)
+- Di Workbench buka CAD; buat model kotak, misalnya 100 x 80 x 50 mm.
+- Untuk batas khusus, pilih Pemetaan Batas Lanjutan; bentuk asli tetap.
+  Pilih muka dan kelompok (Masuk/Keluar/Dinding), centang volume fluida.
+  Checklist menjelaskan syarat yang kurang. Klik Lanjut ke Jaring.
+- Di Mesh pilih ukuran awal contoh 10 mm dan generate. Periksa kualitas
+  serta budget sel; nilai ini hanya contoh belajar.
+- Di Flow pilih jenis batas secara eksplisit. Tombol Saran Jenis dari
+  Nama hanya mengisi pilihan jenis yang kosong. Masukkan nilai dan satuan
+  sesuai kasusmu, cek densitas/viskositas, lalu Simpan Setup Fisika.
+- Kartu Setup Fisika Tersimpan memberi tombol Lanjut ke Solver.
+  Periksa input, tentukan iterasi/toleransi, mulai hitung secara sadar.
+- Post menampilkan hasil native, visualisasi, tabel, dan audit neraca.
+  Konvergen bukan jaminan model fisik benar; periksa kualitas mesh,
+  konservasi, independensi mesh, serta validasi dengan referensi/eksperimen.
+- Jika tombol terkunci, baca checklist/petunjuk atau klik KENAPA?
+  Jangan memaksakan operasi. Hasil lama tetap dilindungi oleh revisi.
+
+REFERENSI FITUR (bagian di bawah juga berisi catatan versi terdahulu)
 4. Workbench menjadi halaman awal. Tiap blok CAD, Mesh, Flow,
    Post membuka jendela aplikasi terpisah namun satu engine lokal.
    Bisa juga dari Launch-Arus-CAD.bat, Launch-Arus-Mesh.bat,
@@ -54,8 +79,9 @@ MENGGAMBAR CAD SENDIRI
 - Tinggi ekstrusi 10–1000 mm, lalu Ekstrusi → CAD 3D.
   Mesin CAD menghitung volume solid sebenarnya. Lanjut ke Mesh.
 - Simpan Draf tidak mengubah hasil sebelumnya hingga ekstrusi baru dibuat.
-  Versi ini masih satu profil tertutup; belum ada solver constraint
-  lengkap, loft dan multiple bodies.
+  Profil dalam, loft multistation, sweep, pola, shell dan constraint
+  H/V tersedia pada cakupan yang diuji. General nonlinear constraint
+  solver dan assembly multi-body lengkap masih belum tersedia.
 
 OPERASI LANJUTAN & REVISI
 - Untuk revolve, buat poligon/persegi tertutup di sisi X positif.

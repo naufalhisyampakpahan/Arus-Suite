@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as temp:
   names=[r[0] for r in srv.app.quality_report['quality']['boundaries']]
   for i,n in enumerate(names):
    flow.select_option(f'#bcType{i}',{'inlet':'velocity-inlet','outlet':'static-pressure-outlet','wall':'wall'}[n]);flow.fill(f'#bcVal{i}','0.06' if n=='inlet' else '0')
-  flow.click('#setupMesh');flow.wait_for_selector('dialog[open]');flow.click('#dialogClose');flow.click('#runBtn');expect(flow.locator('#phaseTag')).to_have_text('SELESAI',timeout=60000)
+  flow.click('#setupMesh');expect(flow.locator('#setupSaved')).to_be_visible(timeout=15000);expect(flow.locator('#dialog')).not_to_be_visible();flow.click('#runBtn');expect(flow.locator('#phaseTag')).to_have_text('SELESAI',timeout=60000)
   expect(flow.locator('#pageTitle')).to_contain_text('Jalankan hitung');flow.screenshot(path='build/Suite-Flow.png')
   with flow.expect_popup() as pop:flow.click('#nextBtn')
   post=pop.value;expect(post.locator('body')).to_have_attribute('data-module','post');expect(post.locator('#viewbadge')).to_contain_text('speed',timeout=15000)

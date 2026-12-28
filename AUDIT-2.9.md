@@ -1,0 +1,20 @@
+# Arus Suite 2.9 — STEP edge picking development preview
+
+## Baseline
+Fresh local cloud installation of public main `eefeaa3014b5a7d22f78260f485b323e65b3b81d`, original pinned FoehnCraft 2.3.0; native CadQuery, Gmsh and Chromium. Public 2.8 is unchanged. New work is a private candidate, not a published release or installer.
+
+## Improvements
+- Fillet and chamfer support direct visual selection of actual STEP catalogue edge IDs. CSS-pixel hit tolerance, nearest sampled segment candidates, surface-depth occlusion check, ambiguity rejection, multi-toggle, clear, and keyboard/list fallback. Dragging/orbiting is not a click. Cyan = hover, yellow = selected edge (not a fabricated fillet preview). On small hardware the picker is throttled, only raycasts near candidate segments, and does not run while orbiting.
+- Force the fluid solid view for edge editing. Explicit 1–50 edge selection, supported 0.1–100 mm input range and disabled-button reason. Native kernel determines actual geometric feasibility. Failed operation retains the selected edges, value and prior valid solid; suggested corrective action is smaller size or fewer edges.
+- Bind UI selection to project and source STEP SHA-256. The backend verifies hash before creating a feature revision; native worker checks the same hash and the existing OCC edge signatures. Cross-window revision changes clear obsolete selected IDs. Older revision-token API clients remain compatible; GUI always supplies the hash. New curved edge samples include the endpoint of closed contours and up to 36 distinct points; the display is a polyline approximation, not the OCC curve itself. The kernel works on exact edges.
+- MCP now exposes 38 bounded tools, including `cad_edge_catalogue` and `apply_edge_feature`. Exact STEP hash is mandatory for MCP edge mutations; metadata-only catalogue avoids unnecessary visual arrays. Real stdio tests rejected stale hashes, duplicate IDs and zero amount, then native fillet and chamfer matched analytical volume changes on a face-extruded solid. Full CAD MCP 3/3 in 24.702 s.
+- Windows CI split into mandatory core MCP without CAD, native result regression, and optional dependency install followed by mandatory full CAD MCP. Linux no-CAD and installed CAD paths exercised locally. Windows runner still needs a fresh execution.
+
+## Direct evidence
+Real Chromium, original solver and native OCC/Gmsh on 120 × 80 × 150 mm solid: topology-aware top-edge click, multi-select and deselect, no interior selection, disabled zero radius, native 100 mm rejection with retained selection and original STEP, then valid 3 mm fillet. Native volume matched analytic subtraction `(1−π/4) × 3² × 120 mm³` to relative tolerance 1e−6. Second CAD window restores original STEP while first window has a selected chamfer edge: stale selection clears and Apply disables. Keyboard selects same native edge; actual 3 mm chamfer matches `0.5 × 3² × 120 mm³` removed, same tolerance. Existing hole → tagged faces → native mesh → converged flow, stale Post and exact revolve tests still pass. Three native feature tests pass, including stale hash rejection before mutation and source preservation.
+
+## Limits
+A 200-edge catalogue cap, rounded polyline screen hit, and front-surface visibility heuristic are not a parametric CAD kernel or full Fusion parity. Highly curved/small, overlapping or ambiguous edge projections may require rotation or list selection. No physical Windows or low-end PC performance claim; no public push or installer change yet.
+
+## Release gate
+Targeted native features and Chromium workflow pass. All 20 scripted persona scenarios passed; actual observations and improvement recommendations are recorded in `QA-2.9.json`. Full Linux regression: 108/108 in 317.862 s (suite launched before the final two MCP edge tools; their updated 38-tool contract was separately rerun 3/3 full CAD, 2/2 in 4.240 s isolated no-CAD). The final browser edge workflow rerun passed. No new Windows runner execution or installer build. Personas are simulated workflows, not human interviews.

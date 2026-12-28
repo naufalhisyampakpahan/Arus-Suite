@@ -10,9 +10,10 @@ class CapabilityTests(unittest.TestCase):
         by_id={r["id"]:r for r in result["tools"]}
         self.assertEqual(by_id["flow.run"]["status"],"workflow")
         self.assertEqual(by_id["materials.steam"]["status"],"workflow")
-        for tool in ("system.info","system.backends","diag.codes","case.resolve","case.estimate","result.page"):
+        for tool in ("system.info","system.backends","diag.codes","case.schema","case.resolve","case.upgrade","case.estimate","result.page","mesh.surface"):
             self.assertEqual(by_id[tool]["status"],"workflow")
-        self.assertEqual(by_id["chemistry.reactor"]["status"],"unverified")
+        self.assertEqual(by_id["chemistry.reactor"]["status"],"unverified");self.assertEqual(by_id["radiation.mie"]["status"],"partial");self.assertEqual(by_id["body.springcurve"]["status"],"partial");self.assertEqual(by_id["body.run"]["status"],"partial");self.assertEqual(by_id["session.open"]["status"],"partial");self.assertEqual(by_id["journal.replay"]["status"],"partial")
+        self.assertEqual(by_id["study.poisson"]["status"],"partial");self.assertEqual(by_id["expression.eval"]["status"],"partial");self.assertEqual(by_id["post.datums"]["status"],"partial");self.assertEqual(by_id["post.derive"]["status"],"partial")
     def test_version_mismatch_and_duplicate(self):
         row={"id":"flow.run","category":"flow","summary":"Run","action":"write"}
         version={"format":"foehn.tool-catalogue","version":1,"foehncraft_version":"2.4.0","tools":[row]}

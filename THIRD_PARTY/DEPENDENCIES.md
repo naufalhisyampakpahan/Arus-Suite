@@ -11,3 +11,6 @@ The desktop installer differs from the source archive: it bundles the official r
 
 ## Private 1.2 offline QA package
 The privately delivered complete Windows preview adds unmodified official CadQuery, OpenCascade wheel, Gmsh wheel and optional MCP SDK to the existing isolated runtime, with upstream metadata/licenses, archive hashes and wheel inventory. Source locations: https://github.com/CadQuery/cadquery, https://github.com/CadQuery/OCP, https://gitlab.onelab.info/gmsh/gmsh (corresponding Gmsh source release), https://github.com/modelcontextprotocol/python-sdk and https://www.python.org/downloads/release/python-31210/. Native kernel binaries are unchanged. The vendored Python VTKHDF internal reader is from FoehnCraft v2.3.0 (MIT, see FoehnCraft-MIT.txt), with additional resource and topology checks in Arus. This private QA bundle is not approved for public redistribution; review transitive licenses, linked-code and source redistribution obligations before a public installer release. Unsigned.
+
+## Native benchmark fixtures (2.34)
+The two unmodified FoehnCraft v2.3.0 benchmark TOML files are pinned by upstream git blob and SHA-256 in arus/native_bench_fixtures/ATTRIBUTION.md, with upstream MIT LICENSE next to them. Source-only fixtures; no additional binaries or dependencies, no reference-table modification.
