@@ -1,0 +1,14 @@
+ARUS SUITE 2.50 GUIDED QA PREVIEW
+PUBLIC ONLINE INSTALLER
+
+One installer downloads official Python, core libraries, CADQuery/Gmsh,
+MCP and FoehnCraft 2.3.0 directly from their upstream sources.
+Internet access and at least 5 GB free disk space are required for setup.
+No separate manual dependency installation or administrator rights required.
+First-time installation may take several minutes.
+
+Stop the old Arus engine before opening the new version.
+The existing project data folder is retained. Do not run both versions at once.
+This setup installs in a new program directory to avoid overwriting a private
+offline installation. It is unsigned; verify the SHA-256 on the release page.
+This is a development preview, not validated industrial simulation software.

@@ -14,3 +14,6 @@ The privately delivered complete Windows preview adds unmodified official CadQue
 
 ## Native benchmark fixtures (2.34)
 The two unmodified FoehnCraft v2.3.0 benchmark TOML files are pinned by upstream git blob and SHA-256 in arus/native_bench_fixtures/ATTRIBUTION.md, with upstream MIT LICENSE next to them. Source-only fixtures; no additional binaries or dependencies, no reference-table modification.
+
+## Public 2.50 online installer
+The public setup contains Arus application source, notices, original launcher and setup helper, and Inno Setup's ordinary installer machinery. It downloads the official Python 3.12.10 embeddable archive and pip 26.3 wheel, both hash-checked, from python.org and PyPI. Native solver and Gmsh wheel are pinned and SHA-256 verified; remaining packages are installed from official PyPI wheels on the user's machine. No upstream runtime binaries or wheels are repackaged in the public EXE. Upstream licenses still govern use and redistribution; the private full offline bundle remains outside public distribution.

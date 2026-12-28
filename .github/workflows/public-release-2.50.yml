@@ -1,0 +1,124 @@
+name: Arus Suite 2.50 public Windows release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ci/windows-public/release-2.50-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: arus-public-release-2.50
+  cancel-in-progress: false
+jobs:
+  build-and-test:
+    if: github.repository == 'naufalhisyampakpahan/Arus-Suite' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Stage only source files and icons
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: pillow
+          if ($LASTEXITCODE -ne 0) { throw 'Icon dependency install failed' }
+          python ci/windows-public/stage_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Staging failed' }
+          $stage = Join-Path $pwd 'build\windows-public'
+          python ci/windows/icon.py "$stage\Arus.ico"
+          if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
+          New-Item -ItemType Directory -Force "$stage\icons" | Out-Null
+          foreach ($module in @('workbench','cad','mesh','flow','post')) {
+            python ci/windows/icon.py "$stage\icons\$module.ico"
+            if ($LASTEXITCODE -ne 0) { throw 'Module icon generation failed' }
+          }
+      - name: Compile native launcher and setup helper
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (!(Test-Path $csc)) { throw 'Windows compiler missing' }
+          $stage = Join-Path $pwd 'build\windows-public'
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 /r:System.Windows.Forms.dll /r:System.Core.dll "/win32icon:$stage\Arus.ico" "/out:$stage\Arus.exe" (Resolve-Path 'ci/windows-public/Launcher.cs').Path
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed' }
+          & $csc /nologo /target:exe /optimize+ /platform:x64 /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/win32icon:$stage\Arus.ico" "/out:$stage\ArusBootstrap.exe" (Resolve-Path 'ci/windows-public/Bootstrap.cs').Path
+          if ($LASTEXITCODE -ne 0) { throw 'Bootstrap compilation failed' }
+      - name: Compile source-only online setup
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) { throw 'Inno Setup compiler missing' }
+          & $iscc (Resolve-Path 'ci/windows-public/Arus.iss').Path
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
+          $setup = Get-Item 'dist/Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup.exe'
+          if ($setup.Length -gt 25MB) { throw 'Setup unexpectedly contains a bundled runtime' }
+          $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($setup.Name)" | Set-Content 'dist/SHA256SUMS.txt' -Encoding ascii
+      - name: Run the actual setup and validate CAD, MCP, native solver and uninstall
+        shell: pwsh
+        run: |
+          python ci/windows-public/smoke_exe.py dist/Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup.exe 2>&1 | Tee-Object -FilePath build/online-qa.log
+          if ($LASTEXITCODE -ne 0) {
+            $log = Join-Path $env:LOCALAPPDATA 'Arus Suite Data\logs\online-setup.log'
+            if (Test-Path $log) { Get-Content $log -Tail 100 }
+            throw 'Installer smoke test failed; no release will be created'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arus-2.50-verified-online-setup
+          path: |
+            dist/Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arus-public-online-qa-log
+          path: build/online-qa.log
+          if-no-files-found: ignore
+          retention-days: 30
+  publish:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arus-2.50-verified-online-setup
+          path: dist
+      - name: Publish only the successfully tested exact-commit preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          if gh release view v2.50.0-preview --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to replace it' >&2
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY.git" refs/tags/v2.50.0-preview >/dev/null; then
+            echo 'Tag already exists; refusing to retarget it' >&2
+            exit 1
+          fi
+          cat > notes.md <<'EOF'
+          ## Arus Suite 2.50 Guided QA Preview
+          Windows x64 **online setup**. Download the EXE, verify SHA-256, and run it. No manual Python, CAD, MCP or FoehnCraft installation is required. Internet and at least 5 GB of free disk space are required during first-time setup; these dependencies are fetched from their official upstream sources rather than repackaged. Subsequent normal launches do not download dependencies.
+
+          - 74 Arus MCP tools; guided CAD, Mesh, Flow and Post workflows.
+          - Previously completed Linux QA: 190 regression tests, 77 browser scripts and 20 simulated persona scenarios.
+          - This exact EXE passed installation, native plate-exchanger CFD, CAD/MCP, shortcut, shared-engine, graceful shutdown and uninstall/project-preservation smoke checks on a Windows GitHub runner.
+          - The installer is unsigned and installs to a separate program directory. Close the old engine before opening the new version. Existing project data is retained separately.
+          - Physical Windows/low-spec testing and industrial validation remain pending. This is a prerelease, not a certified engineering solver.
+          - The full offline runtime is not redistributed in this public release.
+
+          See AUDIT-2.50.md and BACA-DULU.txt for limitations and usage.
+          EOF
+          gh release create v2.50.0-preview Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup.exe SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Arus Suite 2.50 Guided QA Preview' --notes-file notes.md --prerelease
