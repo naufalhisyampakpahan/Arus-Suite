@@ -58,7 +58,7 @@ def main():
         run([sys.executable,"-m","pip","check"])
         run([sys.executable,"-m","arus.preflight"])
         run([sys.executable,"-c","import cadquery,gmsh,mcp;gmsh.initialize();gmsh.finalize();print('CAD and MCP ready')"])
-        run([sys.executable,"-c","import sys,pathlib,numpy,vtk,h5py,tomlkit; r=pathlib.Path(sys.executable).parent;assert sys.flags.isolated;assert all(pathlib.Path(m.__file__).resolve().is_relative_to(r) for m in (numpy,vtk,h5py,tomlkit));print('isolated runtime verified')"])
+        run([sys.executable,"-c","import sys,pathlib,numpy,vtk,h5py,tomlkit; r=pathlib.Path(sys.executable).resolve().parent;paths=[pathlib.Path(m.__file__).resolve() for m in (numpy,vtk,h5py,tomlkit)];print('runtime:',r,'isolated:',sys.flags.isolated,'module locations:',paths);assert sys.flags.isolated, 'Python isolation is disabled';assert all(p.is_relative_to(r) for p in paths), ('Imported module outside isolated runtime',r,paths);print('isolated runtime verified')"])
         log("All runtime components verified.")
 if __name__=="__main__":
     LOG=pathlib.Path(os.environ.get("LOCALAPPDATA",str(pathlib.Path.home())))/"Arus Suite Data"/"logs"/"online-setup.log"

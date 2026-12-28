@@ -17,6 +17,8 @@ def main():
             raise
         exe=install/"Arus.exe";assert exe.is_file() and exe.open("rb").read(2)==b"MZ"
         assert (install/"runtime/python.exe").is_file()
+        assert not (install/"runtime.pending").exists()
+        run([install/"runtime/python.exe","-c","import sys,pathlib,numpy,vtk,h5py,tomlkit; root=pathlib.Path(sys.executable).resolve().parent; assert sys.flags.isolated; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(root) for m in (numpy,vtk,h5py,tomlkit)); print('Relocated isolated runtime validated')"])
         assert "ARUS SUITE 2.50 GUIDED QA PREVIEW" in (install/"web/app.js").read_text(encoding="utf-8")
         assert (install/".tools/foehncraft-2.3.0/foehn.exe").is_file()
         run([install/"runtime/python.exe","-m","arus.preflight"])

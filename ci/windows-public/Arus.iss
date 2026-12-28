@@ -39,13 +39,25 @@ Name: "{group}\Stop Arus engine"; Filename: "{app}\Arus.exe"; Parameters: "--sto
 Name: "{group}\Uninstall Arus Suite"; Filename: "{uninstallexe}"
 Name: "{userdesktop}\Arus Suite 2.50 Preview"; Filename: "{app}\Arus.exe"; Tasks: desktopicon
 [Run]
-Filename: "{app}\Arus.exe"; Description: "Open Arus Suite"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Arus.exe"; Description: "Open Arus Suite"; Flags: nowait postinstall skipifsilent; Check: IsRuntimeReady
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\runtime"
 Type: filesandordirs; Name: "{app}\.tools"
 
 [Code]
-var DownloadPage: TDownloadWizardPage;
+var
+  DownloadPage: TDownloadWizardPage;
+  InstallFailed: Boolean;
+
+function IsRuntimeReady(): Boolean;
+begin
+  Result := (not InstallFailed) and FileExists(ExpandConstant('{app}\runtime\python.exe'));
+end;
+
+function GetCustomSetupExitCode(): Integer;
+begin
+  if IsRuntimeReady() then Result := 0 else Result := 17;
+end;
 
 procedure InitializeWizard();
 begin
@@ -78,9 +90,17 @@ var Code: Integer;
 begin
   if CurStep = ssPostInstall then begin
     WizardForm.StatusLabel.Caption := 'Installing Python libraries, CAD, MCP and original solver. This may take several minutes.';
-    if not Exec(ExpandConstant('{app}\ArusBootstrap.exe'), '"' + ExpandConstant('{tmp}\python-embed.zip') + '" "' + ExpandConstant('{tmp}\pip-wheel.zip') + '"', ExpandConstant('{app}'), SW_SHOW, ewWaitUntilTerminated, Code) then
+    if not Exec(ExpandConstant('{app}\ArusBootstrap.exe'), '"' + ExpandConstant('{tmp}\python-embed.zip') + '" "' + ExpandConstant('{tmp}\pip-wheel.zip') + '"', ExpandConstant('{app}'), SW_SHOW, ewWaitUntilTerminated, Code) then begin
+      InstallFailed := True;
       RaiseException('Cannot start dependency setup.');
-    if Code <> 0 then
+    end;
+    if Code <> 0 then begin
+      InstallFailed := True;
       RaiseException('Dependency setup failed. See LocalAppData\Arus Suite Data\logs\online-setup.log. Retry using a new installation directory.');
+    end;
+    if not IsRuntimeReady() then begin
+      InstallFailed := True;
+      RaiseException('Runtime verification failed after dependency setup.');
+    end;
   end;
 end;

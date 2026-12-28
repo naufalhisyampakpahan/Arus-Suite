@@ -1,2 +1,4 @@
 Single authorized release: Arus Suite 2.50.0 Guided QA Preview, public online Windows x64 installer.
 The release job can publish only after the exact source commit passes installation and native CFD smoke QA.
+
+Retry 1: normalize Windows 8.3 and long paths on both sides of isolation checks; make dependency failure nonzero and block launch; verify relocated runtime.
