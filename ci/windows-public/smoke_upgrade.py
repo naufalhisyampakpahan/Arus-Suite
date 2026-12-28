@@ -1,10 +1,10 @@
-"""Test genuine Preview.1 -> Preview.2 upgrade and cleanup on clean Windows runner."""
+"""Test genuine Preview.2 -> Preview.3 upgrade and cleanup on clean Windows runner."""
 import hashlib, os, subprocess, sys, tempfile
 from pathlib import Path
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
     old,new=map(lambda s:Path(s).resolve(),sys.argv[1:3])
-    assert sha(old)=="378ddba7a58a6c7ea7398c419b1b4826f475d6257d6212d74697f2c4e96e592a"
+    assert sha(old)=="f94c8a2484f785b9388f44f147a017a3e37b84127ae14f69a2cf3b0df22a5ee3"
     with tempfile.TemporaryDirectory(prefix="Arus Upgrade QA ") as tmp:
         root=Path(tmp);app=root/"Arus Preview Upgrade";log=root/"upgrade.log"
         flags=["/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR="+str(app)]
@@ -24,5 +24,5 @@ def main():
         subprocess.run([str(uninstaller),"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"],check=True,timeout=240)
         for name in ("runtime","runtime.pending",".tools","arus","web","examples","Arus.exe"):
             assert not (app/name).exists(),f"upgrade uninstall left {name}"
-        print("PASS: actual public preview.1 upgraded in place; runtime reused; interrupted residue removed")
+        print("PASS: actual public preview.2 upgraded in place; runtime reused; interrupted residue removed")
 if __name__=="__main__":main()

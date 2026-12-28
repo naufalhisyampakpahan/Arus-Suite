@@ -76,6 +76,32 @@ def main():
             assert cavity["reports"][0]["status"]=="out_of_memory" and len(cavity["unattempted"])==1,cavity
             assert cavity["revision_token"]==rev
             print("PASS: native CPU benchmark and bounded-memory rejection on installed EXE.")
+            # Regression for portable Python's isolated ._pth: exercise actual CAD subprocesses
+            # through the installed engine, not just imports or package detection.
+            call("/api/project",{"action":"new","template":"blank","name":"Installed EXE CAD portable worker"},t)
+            def wait_cad():
+                deadline=time.monotonic()+120
+                while True:
+                    state=json.loads(call("/api/state",token=t))
+                    if state["phase"]=="done":return state
+                    if state["phase"] in ("error","failed","cancelled") or time.monotonic()>deadline:
+                        raise RuntimeError(str(state["logs"][-25:]))
+                    time.sleep(.25)
+            call("/api/cad",{"kind":"build","parameters":{"shape":"box","length":100,"width":80,"height":50}},t)
+            cad=wait_cad()
+            assert cad["cad"]["cad_valid"] and abs(cad["cad"]["volume_m3"]-.0004)<1e-10,cad["cad"]
+            assert cad["cad_readiness"]["kernel_verified"] and not cad["cad_readiness"]["problem"],cad["cad_readiness"]
+            folder=data/cad["project"]["id"]
+            sel=json.loads((folder/"cad-selection.json").read_text(encoding="utf-8"))["folder"]
+            step=(folder/sel/"fluid.step").resolve()
+            assert step.is_relative_to(folder.resolve())
+            step_sha=hashlib.sha256(step.read_bytes()).hexdigest()
+            call("/api/cad",{"kind":"map-boundaries","parameters":{"geometry_hash":step_sha}},t)
+            cad=wait_cad(); assert cad["cad"]["meshable"] and len(cad["cad"]["faces"])==6,cad["cad"]
+            call("/api/cad",{"kind":"mesh","parameters":{"mesh_size":20,"max_cells":10000,"fluid_confirmed":True,"assignments":cad["cad"]["draft_assignments"]}},t)
+            mesh=wait_cad(); assert mesh["cad_readiness"]["status"]=="verified" and mesh["cad_readiness"]["mesh_verified"],mesh["cad_readiness"]
+            assert 0<mesh["cad"]["mesh_cells"]<=10000,mesh["cad"]
+            print("PASS: actual isolated installed CAD worker build, map and native mesh:",mesh["cad"]["mesh_cells"],"cells")
             # Reopen using real launcher; the same shared engine stays alive.
             run([exe,"--wait","--no-browser","--module","mesh","--data",data])
             assert json.loads(call("/api/health"))["id"]==instance["id"]

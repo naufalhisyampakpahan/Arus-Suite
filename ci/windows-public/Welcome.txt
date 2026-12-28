@@ -1,4 +1,4 @@
-ARUS SUITE 2.50 GUIDED QA PREVIEW.2
+ARUS SUITE 2.50 GUIDED QA PREVIEW.3
 PUBLIC ONLINE INSTALLER
 
 Clean install: prepares and verifies official Python, CAD/Gmsh, MCP and

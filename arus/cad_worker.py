@@ -4,6 +4,10 @@ Accepts a fixed parametric JSON schema, never executes user scripts.
 from __future__ import annotations
 import argparse,json,math,sys
 from pathlib import Path
+if not __package__:
+    # Embedded Python's ._pth omits the script directory; resolve the bundled package explicitly.
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    __package__ = "arus"
 if __package__:
     from .sweep_path import sweep_spec,make_sweep,make_pipe_wall
     from .loft_stations import normalize_loft,make_loft

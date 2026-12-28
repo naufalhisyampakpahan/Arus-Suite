@@ -3,8 +3,8 @@
 #define MyAppVersion "2.50.0-offline-qa"
 #define SetupFilename "Arus-Suite-2.50.0-Offline-QA-Windows-x64-Setup"
 #else
-#define MyAppVersion "2.50.0-preview.2"
-#define SetupFilename "Arus-Suite-2.50.0-Preview.2-Windows-x64-Online-Setup"
+#define MyAppVersion "2.50.0-preview.3"
+#define SetupFilename "Arus-Suite-2.50.0-Preview.3-Windows-x64-Online-Setup"
 #endif
 #define OwnerMarker "ARUS-SUITE-PUBLIC-SETUP-B8A5F68C-733A-4D4A-A1CA-E73641AA2500"
 [Setup]

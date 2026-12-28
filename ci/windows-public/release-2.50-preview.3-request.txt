@@ -1,0 +1,1 @@
+Repair portable embedded Python CAD worker import observed on user's physical Windows laptop; release Preview.3 only after installed CAD build/map/mesh and all lifecycle tests pass. Prior online releases retained, offline bundle stays internal.

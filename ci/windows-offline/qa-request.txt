@@ -1,1 +1,3 @@
 Build and test internal offline candidate, do not upload runtime/EXE as a public artifact. Public redistribution review is open.
+
+Re-run after physical Windows CAD worker import fix; real installed CAD test now includes build, face map and mesh.
