@@ -1,5 +1,5 @@
 #define MyAppName "Arus Suite 2.50 Preview"
-#define MyAppVersion "2.50.0-preview"
+#define MyAppVersion "2.50.0-preview.1"
 [Setup]
 AppId={{B8A5F68C-733A-4D4A-A1CA-E73641AA2500}
 AppName={#MyAppName}
@@ -13,7 +13,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\..\dist
-OutputBaseFilename=Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup
+OutputBaseFilename=Arus-Suite-2.50.0-Preview.1-Windows-x64-Online-Setup
 SetupIconFile=..\..\build\windows-public\Arus.ico
 UninstallDisplayIcon={app}\Arus.exe
 WizardStyle=modern

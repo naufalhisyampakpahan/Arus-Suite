@@ -1,9 +1,9 @@
-name: Arus Suite 2.50 public Windows release
+name: Arus Suite 2.50 public Windows preview.1 release
 on:
   push:
     branches: [main]
     paths:
-      - 'ci/windows-public/release-2.50-request.txt'
+      - 'ci/windows-public/release-2.50-preview.1-request.txt'
 permissions:
   contents: read
 concurrency:
@@ -53,14 +53,14 @@ jobs:
           if (!(Test-Path $iscc)) { throw 'Inno Setup compiler missing' }
           & $iscc (Resolve-Path 'ci/windows-public/Arus.iss').Path
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
-          $setup = Get-Item 'dist/Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup.exe'
+          $setup = Get-Item 'dist/Arus-Suite-2.50.0-Preview.1-Windows-x64-Online-Setup.exe'
           if ($setup.Length -gt 25MB) { throw 'Setup unexpectedly contains a bundled runtime' }
           $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
           "$hash  $($setup.Name)" | Set-Content 'dist/SHA256SUMS.txt' -Encoding ascii
       - name: Run the actual setup and validate CAD, MCP, native solver and uninstall
         shell: pwsh
         run: |
-          python ci/windows-public/smoke_exe.py dist/Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup.exe 2>&1 | Tee-Object -FilePath build/online-qa.log
+          python ci/windows-public/smoke_exe.py dist/Arus-Suite-2.50.0-Preview.1-Windows-x64-Online-Setup.exe 2>&1 | Tee-Object -FilePath build/online-qa.log
           if ($LASTEXITCODE -ne 0) {
             $log = Join-Path $env:LOCALAPPDATA 'Arus Suite Data\logs\online-setup.log'
             if (Test-Path $log) { Get-Content $log -Tail 100 }
@@ -70,7 +70,7 @@ jobs:
         with:
           name: arus-2.50-verified-online-setup
           path: |
-            dist/Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup.exe
+            dist/Arus-Suite-2.50.0-Preview.1-Windows-x64-Online-Setup.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7
@@ -99,26 +99,28 @@ jobs:
           set -euo pipefail
           cd dist
           sha256sum --check SHA256SUMS.txt
-          if gh release view v2.50.0-preview --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v2.50.0-preview.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'Release already exists; refusing to replace it' >&2
             exit 1
           fi
-          if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY.git" refs/tags/v2.50.0-preview >/dev/null; then
+          if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY.git" refs/tags/v2.50.0-preview.1 >/dev/null; then
             echo 'Tag already exists; refusing to retarget it' >&2
             exit 1
           fi
           cat > notes.md <<'EOF'
-          ## Arus Suite 2.50 Guided QA Preview
+          ## Arus Suite 2.50 Guided QA Preview.1
           Windows x64 **online setup**. Download the EXE, verify SHA-256, and run it. No manual Python, CAD, MCP or FoehnCraft installation is required. Internet and at least 5 GB of free disk space are required during first-time setup; these dependencies are fetched from their official upstream sources rather than repackaged. Subsequent normal launches do not download dependencies.
 
           - 74 Arus MCP tools; guided CAD, Mesh, Flow and Post workflows.
           - Previously completed Linux QA: 190 regression tests, 77 browser scripts and 20 simulated persona scenarios.
-          - This exact EXE passed installation, native plate-exchanger CFD, CAD/MCP, shortcut, shared-engine, graceful shutdown and uninstall/project-preservation smoke checks on a Windows GitHub runner.
+          - This exact EXE passed installation, native plate-exchanger CFD, original native CPU benchmark and bounded-memory rejection, CAD/MCP, shortcut, shared-engine, graceful shutdown and uninstall/project-preservation smoke checks on a Windows GitHub runner.
           - The installer is unsigned and installs to a separate program directory. Close the old engine before opening the new version. Existing project data is retained separately.
           - Physical Windows/low-spec testing and industrial validation remain pending. This is a prerelease, not a certified engineering solver.
           - The full offline runtime is not redistributed in this public release.
 
+          This preview.1 update preserves the original FoehnCraft benchmark fixture bytes on Windows (fixes Git CRLF conversion). If preview.0 was already installed, uninstall that public preview before installing preview.1; project data remains separate. Old release and its checksum are retained.
+
           See AUDIT-2.50.md and BACA-DULU.txt for limitations and usage.
           EOF
-          gh release create v2.50.0-preview Arus-Suite-2.50.0-Preview-Windows-x64-Online-Setup.exe SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Arus Suite 2.50 Guided QA Preview' --notes-file notes.md --prerelease
+          gh release create v2.50.0-preview.1 Arus-Suite-2.50.0-Preview.1-Windows-x64-Online-Setup.exe SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Arus Suite 2.50 Guided QA Preview.1' --notes-file notes.md --prerelease

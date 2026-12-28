@@ -1,0 +1,2 @@
+# Official upstream FoehnCraft fixtures are SHA-256 pinned byte-for-byte.
+/arus/native_bench_fixtures/examples/cases/bench/*.toml -text

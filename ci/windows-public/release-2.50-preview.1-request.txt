@@ -1,0 +1,1 @@
+Public 2.50 preview.1 follow-up: preserve byte-pinned original native benchmark fixtures on Windows; require installed fixture hashes and real native benchmark checks before publishing a separate tag. Previous preview/tag is never overwritten.

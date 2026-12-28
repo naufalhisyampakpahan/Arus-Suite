@@ -1,6 +1,6 @@
 """Install and exercise the compiled Windows GUI launcher and uninstall safely."""
 from pathlib import Path
-import base64, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
+import base64, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
 def main():
     setup=Path(sys.argv[1]).resolve()
     assert setup.open("rb").read(2)==b"MZ"
@@ -18,6 +18,13 @@ def main():
         exe=install/"Arus.exe";assert exe.is_file() and exe.open("rb").read(2)==b"MZ"
         assert (install/"runtime/python.exe").is_file()
         assert not (install/"runtime.pending").exists()
+        fixtures=install/"arus/native_bench_fixtures/examples/cases/bench"
+        for name,digest in {
+            "suite_channel_sst.toml":"aabbdd7caf03b60ea481e783450c3ffb571076aa8aaaeefa194ac4e63a737838",
+            "suite_cavity_transient.toml":"59ca761fc8a6442267558cb9d32cc0fd91551087c976620880e4cbe3ccd2768b"
+        }.items():
+            assert hashlib.sha256((fixtures/name).read_bytes()).hexdigest()==digest, name
+        print("PASS: exact upstream fixture hashes in installed EXE.")
         run([install/"runtime/python.exe","-c","import sys,pathlib,numpy,vtk,h5py,tomlkit; root=pathlib.Path(sys.executable).resolve().parent; assert sys.flags.isolated; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(root) for m in (numpy,vtk,h5py,tomlkit)); print('Relocated isolated runtime validated')"])
         assert "ARUS SUITE 2.50 GUIDED QA PREVIEW" in (install/"web/app.js").read_text(encoding="utf-8")
         assert (install/".tools/foehncraft-2.3.0/foehn.exe").is_file()
@@ -36,8 +43,9 @@ def main():
                 time.sleep(.3)
             instance=json.loads((data/".suite-instance.json").read_text());url=f"http://127.0.0.1:{instance['port']}"
             op=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-            def call(endpoint,body=None,token=None):
+            def call(endpoint,body=None,token=None,revision=None):
                 h={"X-Arus-Token":token,"Content-Type":"application/json"} if token else {}
+                if revision is not None:h["X-Arus-Revision"]=revision
                 with op.open(urllib.request.Request(url+endpoint,data=json.dumps(body).encode() if body is not None else None,headers=h),timeout=40) as r:return r.read()
             assert json.loads(call("/api/health"))["id"]==instance["id"]
             t=re.search(r'<meta\s+name="arus-token"\s+content="([^"]+)"',call("/").decode()).group(1)
@@ -58,6 +66,16 @@ def main():
                 time.sleep(.4)
             hx=snap["exchanger_summary"]
             assert hx["converged"] and abs(hx["duty_w"]-97.0453)<1 and hx["imbalance_fraction"]<.001,hx
+            # Exercise the real native benchmark endpoint on the installed files.
+            rev=snap["revision_token"]
+            bench=json.loads(call("/api/native/bench",{"preset":"light","cases":["channel"],"threads":1,"iterations":5,"budget_mib":256},t,rev))
+            assert [row["status"] for row in bench["reports"]]==["no_reference","no_reference"],bench
+            assert bench["reports"][0]["native"]["metrics"]["mcell_iterations_per_s"]>0,bench
+            assert bench["revision_token"]==rev
+            cavity=json.loads(call("/api/native/bench",{"preset":"standard","cases":["cavity"],"threads":1,"iterations":5,"budget_mib":32},t,rev))
+            assert cavity["reports"][0]["status"]=="out_of_memory" and len(cavity["unattempted"])==1,cavity
+            assert cavity["revision_token"]==rev
+            print("PASS: native CPU benchmark and bounded-memory rejection on installed EXE.")
             # Reopen using real launcher; the same shared engine stays alive.
             run([exe,"--wait","--no-browser","--module","mesh","--data",data])
             assert json.loads(call("/api/health"))["id"]==instance["id"]
