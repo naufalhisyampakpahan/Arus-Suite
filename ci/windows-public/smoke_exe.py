@@ -85,11 +85,29 @@ def main():
             print("PASS: actual compiled setup + EXE + desktop shortcut + native heat exchanger + shared engine + secure shutdown.")
             run([install/"runtime/python.exe","-c","import cadquery,gmsh,mcp;gmsh.initialize();gmsh.finalize();print('Automatically installed CAD and MCP validated')"])
             saved=list(data.glob("*/project.arus.json"));assert saved
+            before={p.relative_to(data).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in data.rglob("*") if p.is_file()}
+            runtime_exe=install/"runtime/python.exe"
+            runtime_before=(runtime_exe.stat().st_mtime_ns,hashlib.sha256(runtime_exe.read_bytes()).hexdigest())
+            repairlog=base/"repair.log"
+            run([setup,"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR="+str(install),"/TASKS=desktopicon","/LOG="+str(repairlog)])
+            assert "verified and reusing installed runtime; no downloads" in repairlog.read_text(encoding="utf-8",errors="replace")
+            assert runtime_before==(runtime_exe.stat().st_mtime_ns,hashlib.sha256(runtime_exe.read_bytes()).hexdigest()),"Healthy runtime replaced during repair"
+            assert before=={p.relative_to(data).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in data.rglob("*") if p.is_file()},"Repair changed project data"
+            print("PASS: in-place repair without download and byte-identical project data")
             uninstaller=next(install.glob("unins*.exe"));run([uninstaller,"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"],timeout=180)
             assert all(p.exists() for p in saved),"Uninstall removed project data"
             deadline=time.monotonic()+40
             while exe.exists() and time.monotonic()<deadline:time.sleep(.4)
             assert not exe.exists(),"Uninstaller left Arus.exe"
+            for name in ("runtime","runtime.pending",".tools","arus","web","examples"):
+                assert not (install/name).exists(),f"Uninstall left program directory {name}"
+            assert before=={p.relative_to(data).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in data.rglob("*") if p.is_file()},"Uninstall changed project data"
+            print("PASS: program/runtime/pending/cache removal; project bytes intact")
+            # Unregistered occupied directory refusal, independent of any network.
+            foreign=base/"Unrelated folder";foreign.mkdir();sentinel=foreign/"keep.txt";sentinel.write_text("user-owned data")
+            refused=subprocess.run([str(setup),"/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR="+str(foreign)],env=shell_env,timeout=90)
+            assert refused.returncode!=0 and sentinel.read_text()=="user-owned data" and list(foreign.iterdir())==[sentinel]
+            print("PASS: refused non-Arus occupied directory without touching it")
             print("PASS: automatically installed CAD/MCP, uninstall and independent project preservation.")
         finally:
             if process.poll() is None:subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],capture_output=True);process.wait(timeout=30)

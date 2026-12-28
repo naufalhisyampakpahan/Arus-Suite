@@ -1,0 +1,1 @@
+User-requested lifecycle release: clean staged setup, runtime reuse on repair/update, guarded uninstall and project preservation. Publish distinct preview.2 only after clean install, in-place repair, authentic preview.1 upgrade, native benchmark, and uninstall smoke pass.

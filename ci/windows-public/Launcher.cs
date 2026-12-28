@@ -29,7 +29,12 @@ internal static class Launcher {
             if(!File.Exists(python))throw new FileNotFoundException("Arus runtime is missing. Reinstall the application.");
             bool wait=args.Contains("--wait");
             string command="-m arus.desktop "+String.Join(" ",args.Where(a=>a!="--wait").Select(Quote));
-            if(!args.Any(a=>a=="--data"||a.StartsWith("--data=")))command+=" --data "+Quote(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Arus Suite 1.2 Preview Data","projects"));
+            if(!args.Any(a=>a=="--data"||a.StartsWith("--data="))) {
+                string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string legacy=Path.Combine(local,"Arus Suite 1.2 Preview Data","projects");
+                string standard=Path.Combine(local,"Arus Suite Data","projects");
+                command+=" --data "+Quote(Directory.Exists(legacy)?legacy:standard);
+            }
             var start=new ProcessStartInfo(python,command) {WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
             using(var process=Process.Start(start)) {
                 if(wait) {process.WaitForExit();return process.ExitCode;}
