@@ -12,7 +12,7 @@ def main():
     dst.mkdir(parents=True)
     for folder in ("arus","examples","web","THIRD_PARTY"):
         shutil.copytree(REPO/folder,dst/folder,ignore=shutil.ignore_patterns("__pycache__","*.pyc"))
-    for name in ("README.md","MCP.md","AUDIT-1.1.md","AUDIT-1.2.md","QA-PERSONAS.md","BACA-DULU.txt","ROADMAP.md","requirements-lock.txt","requirements-cad-lock.txt","requirements-mcp.txt"):
+    for name in ("README.md","LICENSE","COPYRIGHT.md","MCP.md","AUDIT-1.1.md","AUDIT-1.2.md","QA-PERSONAS.md","BACA-DULU.txt","ROADMAP.md","requirements-lock.txt","requirements-cad-lock.txt","requirements-mcp.txt"):
         shutil.copy2(REPO/name,dst/name)
     rt=dst/"runtime";rt.mkdir()
     base=Path(sys.base_prefix)

@@ -7,7 +7,7 @@ if dst.exists():raise SystemExit("Use a clean staging directory")
 dst.mkdir(parents=True)
 for name in ("arus","examples","web","THIRD_PARTY"):
     shutil.copytree(root/name,dst/name,ignore=shutil.ignore_patterns("__pycache__","*.pyc","*.pyo"))
-for name in ("README.md","MCP.md","BACA-DULU.txt","AUDIT-2.50.md","requirements-lock.txt","requirements-cad-lock.txt","requirements-mcp.txt"):
+for name in ("README.md","LICENSE","COPYRIGHT.md","MCP.md","BACA-DULU.txt","AUDIT-2.50.md","requirements-lock.txt","requirements-cad-lock.txt","requirements-mcp.txt"):
     shutil.copy2(root/name,dst/name)
 bootstrap=root/"build"/"windows-bootstrap"
 bootstrap.mkdir()

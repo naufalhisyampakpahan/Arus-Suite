@@ -1,0 +1,6 @@
+ARUS SUITE 2.50 OFFLINE QA — INTERNAL BUILD
+This standalone setup already contains Python, solver, CAD and MCP runtime.
+No network is needed for installation; no terminal commands are required.
+Update and uninstall preserve existing project data. Finish simulations first.
+This build is for internal redistribution-readiness QA only, not a public
+binary release. Third-party redistribution review remains incomplete.

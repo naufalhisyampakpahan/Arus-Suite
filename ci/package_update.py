@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory() as t:
  manifest={f.relative_to(payload).as_posix():m.digest(f) for f in sorted(payload.rglob('*')) if f.is_file()}
  m.verify_payload(payload,manifest)
  for f in ('apply_update.py','Apply-Update.cmd','BACA-DULU.txt'):shutil.copyfile(scripts/f,stage/f)
+ for f in ('LICENSE','COPYRIGHT.md'):shutil.copyfile(root/f,stage/f)
  (stage/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True),encoding='utf8')
  with ZipFile(out,'w',ZIP_DEFLATED,compresslevel=8) as z:
   for f in sorted(stage.rglob('*')):

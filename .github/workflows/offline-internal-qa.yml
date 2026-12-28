@@ -1,0 +1,67 @@
+name: Offline installer internal QA (no redistribution)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ci/windows-offline/qa-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: arus-offline-internal-qa
+  cancel-in-progress: false
+jobs:
+  offline-build-test:
+    if: github.repository == 'naufalhisyampakpahan/Arus-Suite' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact hash-locked offline runtime inside runner
+        shell: pwsh
+        run: |
+          python ci/windows-public/stage_source.py
+          if ($LASTEXITCODE -ne 0) { throw 'Source staging failed' }
+          python ci/windows-offline/stage_runtime.py
+          if ($LASTEXITCODE -ne 0) { throw 'Offline runtime staging failed' }
+          $stage = Join-Path $pwd 'build\windows-public'
+          $py = Join-Path $stage 'runtime\python.exe'
+          & $py ci/windows/icon.py "$stage\Arus.ico"
+          if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
+          New-Item -ItemType Directory -Force "$stage\icons" | Out-Null
+          foreach ($module in @('workbench','cad','mesh','flow','post')) {
+            & $py ci/windows/icon.py "$stage\icons\$module.ico"
+            if ($LASTEXITCODE -ne 0) { throw 'Module icon generation failed' }
+          }
+      - name: Compile native launcher
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $stage = Join-Path $pwd 'build\windows-public'
+          & $csc /nologo /target:winexe /optimize+ /platform:x64 /r:System.Windows.Forms.dll /r:System.Core.dll "/win32icon:$stage\Arus.ico" "/out:$stage\Arus.exe" (Resolve-Path 'ci/windows-public/Launcher.cs').Path
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher compilation failed' }
+      - name: Compile standalone setup (no upload)
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          & $iscc /DOfflineQA (Resolve-Path 'ci/windows-public/Arus.iss').Path
+          if ($LASTEXITCODE -ne 0) { throw 'Offline setup compile failed' }
+          $exe = Get-Item 'dist/Arus-Suite-2.50.0-Offline-QA-Windows-x64-Setup.exe'
+          if ($exe.Length -lt 100MB) { throw 'Expected bundled runtime missing' }
+          Write-Host "Internal setup size $($exe.Length); SHA256 $((Get-FileHash $exe.FullName -Algorithm SHA256).Hash)"
+      - name: Test actual offline installer, native CFD, upgrade/repair and clean uninstall
+        shell: pwsh
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+          ALL_PROXY: http://127.0.0.1:9
+          NO_PROXY: localhost,127.0.0.1
+          PIP_NO_INDEX: '1'
+        run: |
+          python ci/windows-public/smoke_exe.py dist/Arus-Suite-2.50.0-Offline-QA-Windows-x64-Setup.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Offline setup smoke failed' }
+          Write-Host 'Internal QA passed. Full installer and wheelhouse are not uploaded or released.'

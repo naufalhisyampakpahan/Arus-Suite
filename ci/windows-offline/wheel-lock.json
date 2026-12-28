@@ -1,0 +1,2336 @@
+[
+  {
+    "name": "aiohappyeyeballs",
+    "version": "2.7.1",
+    "filename": "aiohappyeyeballs-2.7.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/71/43/1947f06babed6b3f1d7f38b0c767f52df66bfb2bc10b468c4a7de9eceff2/aiohappyeyeballs-2.7.1-py3-none-any.whl",
+    "sha256": "9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472",
+    "size_bytes": 15038,
+    "license_expression": null,
+    "license_field": "PSF-2.0",
+    "license_files": [
+      "aiohappyeyeballs-2.7.1.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Bug Tracker": "https://github.com/aio-libs/aiohappyeyeballs/issues",
+      "Changelog": "https://github.com/aio-libs/aiohappyeyeballs/blob/main/CHANGELOG.md",
+      "Documentation": "https://aiohappyeyeballs.readthedocs.io",
+      "Repository": "https://github.com/aio-libs/aiohappyeyeballs"
+    },
+    "source_archives": [
+      {
+        "filename": "aiohappyeyeballs-2.7.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/ce/f4/eec0465c2f67b2664688d0240b3212d5196fd89e741df67ddb81f8d35658/aiohappyeyeballs-2.7.1.tar.gz",
+        "digests": {
+          "blake2b_256": "cef4eec0465c2f67b2664688d0240b3212d5196fd89e741df67ddb81f8d35658",
+          "md5": "0f2e6f584d94d4d21d7d6911f584fb2c",
+          "sha256": "065665c041c42a5938ed220bdcd7230f22527fbec085e1853d2402c8a3615d9d"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/aiohappyeyeballs/2.7.1/json"
+  },
+  {
+    "name": "aiohttp",
+    "version": "3.14.5",
+    "filename": "aiohttp-3.14.5-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/ae/ce/1f08114679d49655b30a6e0a29858375c94b82c1de1a0bd0a20c2fee8b02/aiohttp-3.14.5-cp312-cp312-win_amd64.whl",
+    "sha256": "2cc38a4f2b516bef1714e690df87a0e043faf1a7693c82d860091684453d5111",
+    "size_bytes": 506141,
+    "license_expression": "Apache-2.0 AND MIT",
+    "license_field": "Apache-2.0 AND MIT",
+    "license_files": [
+      "aiohttp-3.14.5.dist-info/licenses/LICENSE.txt",
+      "aiohttp-3.14.5.dist-info/licenses/vendor/llhttp/LICENSE"
+    ],
+    "project_urls": {
+      "CI: GitHub Actions": "https://github.com/aio-libs/aiohttp/actions?query=workflow%3ACI",
+      "Chat: Matrix": "https://matrix.to/#/#aio-libs:matrix.org",
+      "Chat: Matrix Space": "https://matrix.to/#/#aio-libs-space:matrix.org",
+      "Coverage: codecov": "https://codecov.io/github/aio-libs/aiohttp",
+      "Docs: Changelog": "https://docs.aiohttp.org/en/stable/changes.html",
+      "Docs: RTD": "https://docs.aiohttp.org",
+      "GitHub: issues": "https://github.com/aio-libs/aiohttp/issues",
+      "GitHub: repo": "https://github.com/aio-libs/aiohttp",
+      "Homepage": "https://github.com/aio-libs/aiohttp"
+    },
+    "source_archives": [
+      {
+        "filename": "aiohttp-3.14.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/6c/4c/bdccd81e9ee225b69c60e7766c9a5b05364f118f4d383713b89a682d772d/aiohttp-3.14.5.tar.gz",
+        "digests": {
+          "blake2b_256": "6c4cbdccd81e9ee225b69c60e7766c9a5b05364f118f4d383713b89a682d772d",
+          "md5": "c31a05528821715778ebe0e56374c4dc",
+          "sha256": "5558a7f5a05af9ecf744af91e5baefc436f93c9333e656c27ec253f9a6bbe178"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/aiohttp/3.14.5/json"
+  },
+  {
+    "name": "aiosignal",
+    "version": "1.4.0",
+    "filename": "aiosignal-1.4.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/fb/76/641ae371508676492379f16e2fa48f4e2c11741bd63c48be4b12a6b09cba/aiosignal-1.4.0-py3-none-any.whl",
+    "sha256": "053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e",
+    "size_bytes": 7490,
+    "license_expression": null,
+    "license_field": "Apache 2.0",
+    "license_files": [
+      "aiosignal-1.4.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "CI: GitHub Actions": "https://github.com/aio-libs/aiosignal/actions",
+      "Chat: Gitter": "https://gitter.im/aio-libs/Lobby",
+      "Coverage: codecov": "https://codecov.io/github/aio-libs/aiosignal",
+      "Docs: RTD": "https://docs.aiosignal.org",
+      "GitHub: issues": "https://github.com/aio-libs/aiosignal/issues",
+      "GitHub: repo": "https://github.com/aio-libs/aiosignal",
+      "Homepage": "https://github.com/aio-libs/aiosignal"
+    },
+    "source_archives": [
+      {
+        "filename": "aiosignal-1.4.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/61/62/06741b579156360248d1ec624842ad0edf697050bbaf7c3e46394e106ad1/aiosignal-1.4.0.tar.gz",
+        "digests": {
+          "blake2b_256": "616206741b579156360248d1ec624842ad0edf697050bbaf7c3e46394e106ad1",
+          "md5": "9c692735b1422a94f16bd066ebf1fb7c",
+          "sha256": "f47eecd9468083c2029cc99945502cb7708b082c232f9aca65da147157b251c7"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/aiosignal/1.4.0/json"
+  },
+  {
+    "name": "annotated-types",
+    "version": "0.9.0",
+    "filename": "annotated_types-0.9.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/55/0d/2169574afa94e34f477ceba1e739ae508ddc920b8a54c9e8fa6427054fda/annotated_types-0.9.0-py3-none-any.whl",
+    "sha256": "aaec44242fa1ca64010f6ee8b9f5c19108ad9d0ffed1bdf51a6676c639261ed0",
+    "size_bytes": 13501,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "annotated_types-0.9.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/annotated-types/annotated-types/releases",
+      "Homepage": "https://github.com/annotated-types/annotated-types",
+      "Source": "https://github.com/annotated-types/annotated-types"
+    },
+    "source_archives": [
+      {
+        "filename": "annotated_types-0.9.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/e6/03/54b10bdbc876e04212438dcc5701ed3f5baa5c4ad0ab0af981ffb2479754/annotated_types-0.9.0.tar.gz",
+        "digests": {
+          "blake2b_256": "e60354b10bdbc876e04212438dcc5701ed3f5baa5c4ad0ab0af981ffb2479754",
+          "md5": "091941573f6c70e7835d426298ca21c3",
+          "sha256": "11f17b0eb9a5cfd57c449c85cc6e642cd0f741ed77b0f9edd66b90d1b693aeb4"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/annotated-types/0.9.0/json"
+  },
+  {
+    "name": "anyio",
+    "version": "4.16.0",
+    "filename": "anyio-4.16.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl",
+    "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+    "size_bytes": 134521,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "anyio-4.16.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://anyio.readthedocs.io/en/stable/versionhistory.html",
+      "Documentation": "https://anyio.readthedocs.io/en/latest/",
+      "Issue tracker": "https://github.com/agronholm/anyio/issues",
+      "Source code": "https://github.com/agronholm/anyio"
+    },
+    "source_archives": [
+      {
+        "filename": "anyio-4.16.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz",
+        "digests": {
+          "blake2b_256": "a1987e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2",
+          "md5": "33e8d5621bda0e16ea54d26021272336",
+          "sha256": "59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/anyio/4.16.0/json"
+  },
+  {
+    "name": "attrs",
+    "version": "26.1.0",
+    "filename": "attrs-26.1.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+    "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+    "size_bytes": 67548,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "attrs-26.1.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://www.attrs.org/en/stable/changelog.html",
+      "Documentation": "https://www.attrs.org/",
+      "Funding": "https://github.com/sponsors/hynek",
+      "GitHub": "https://github.com/python-attrs/attrs",
+      "Tidelift": "https://tidelift.com/subscription/pkg/pypi-attrs?utm_source=pypi-attrs&utm_medium=pypi"
+    },
+    "source_archives": [
+      {
+        "filename": "attrs-26.1.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz",
+        "digests": {
+          "blake2b_256": "9a8e82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985",
+          "md5": "633953d1aa39cfa76c733a20fdd9c196",
+          "sha256": "d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/attrs/26.1.0/json"
+  },
+  {
+    "name": "cadquery",
+    "version": "2.7.0",
+    "filename": "cadquery-2.7.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/85/46/2544f1d16a912770ecfed25602a273ab0ad4648838decf974781a8f83b78/cadquery-2.7.0-py3-none-any.whl",
+    "sha256": "13bdffe3a1c9a7b29d86d43313021173b1620f45223929d2631cf8d4c5dbe2c0",
+    "size_bytes": 182553,
+    "license_expression": null,
+    "license_field": "Apache Public License 2.0",
+    "license_files": [
+      "cadquery-2.7.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Homepage": "https://github.com/CadQuery/cadquery"
+    },
+    "source_archives": [
+      {
+        "filename": "cadquery-2.7.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/03/c7/23e200821c307b7765661f19494edea93aa3ae9d28fee0db72ab20448855/cadquery-2.7.0.tar.gz",
+        "digests": {
+          "blake2b_256": "03c723e200821c307b7765661f19494edea93aa3ae9d28fee0db72ab20448855",
+          "md5": "640c042774d18cf1e9abb8218280e898",
+          "sha256": "224e7d861c018bedd9e77b9727bc2a86b086f630596124d13ccc8a92b2151ee6"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/cadquery/2.7.0/json"
+  },
+  {
+    "name": "cadquery-ocp",
+    "version": "7.8.1.1.post1",
+    "filename": "cadquery_ocp-7.8.1.1.post1-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/b9/2f/d8473c8db5f0820449819bf5ce606292ead9e2072712cbdcc5657995f6cb/cadquery_ocp-7.8.1.1.post1-cp312-cp312-win_amd64.whl",
+    "sha256": "06982855db94fa0056b922276f0ca94154e5d1eb16f6cba854d704885844924a",
+    "size_bytes": 51755169,
+    "license_expression": null,
+    "license_field": "UNDECLARED",
+    "license_files": [
+      "cadquery_ocp/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [],
+    "api": "https://pypi.org/pypi/cadquery-ocp/7.8.1.1.post1/json"
+  },
+  {
+    "name": "casadi",
+    "version": "3.8.2",
+    "filename": "casadi-3.8.2-cp311-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/47/0a/6acf4ff5ee0039db2a5d69200937ce0500a5fafc94f5c220e8b20b1fd840/casadi-3.8.2-cp311-abi3-win_amd64.whl",
+    "sha256": "337365cf40448d368d12cf0b6561604274f8d2a979ef7c0b672086d64188c221",
+    "size_bytes": 60107861,
+    "license_expression": null,
+    "license_field": "GNU Lesser General Public License v3 or later (LGPLv3+)",
+    "license_files": [
+      "casadi/include/licenses/ghc-external/LICENSE",
+      "casadi/include/licenses/fatrop-external/LICENSE-EPL-2.0.txt",
+      "casadi/include/licenses/fatrop-external/LICENSE.txt",
+      "casadi/include/licenses/alpaqa-external/LICENSE",
+      "casadi/include/licenses/casadi-sundials/LICENSE",
+      "casadi/include/licenses/casadi-sundials/idas/LICENSE",
+      "casadi/include/licenses/casadi-sundials/cvodes/LICENSE",
+      "casadi/include/licenses/casadi-sundials/kinsol/LICENSE",
+      "casadi/include/licenses/casadi-sundials/sundials/LICENSE",
+      "casadi/include/licenses/trlib-external/LICENSE",
+      "casadi/include/licenses/uno-external/LICENSE",
+      "casadi/include/licenses/uno-external/interfaces/Julia/LICENSE",
+      "casadi/include/licenses/metis-external/LICENSE",
+      "casadi/include/licenses/metis-external/metis-4.0/LICENSE",
+      "casadi/include/licenses/protobuf-external-build/_deps/absl-src/LICENSE",
+      "casadi/include/licenses/casadi/LICENSE/LICENSE.txt",
+      "casadi/include/licenses/highs-external/LICENSE.txt",
+      "casadi/include/licenses/highs-external/highs/io/filereaderlp/LICENSE",
+      "casadi/include/licenses/highs-external/extern/rcm/LICENSE",
+      "casadi/include/licenses/highs-external/extern/zstr/LICENSE",
+      "casadi/include/licenses/highs-external/extern/metis/LICENSE.txt",
+      "casadi/include/licenses/qpOASES/LICENSE.txt",
+      "casadi/include/licenses/bonmin-external/LICENSE",
+      "casadi/include/licenses/bonmin-external/Bonmin/LICENSE",
+      "casadi/include/licenses/cgl-external/LICENSE",
+      "casadi/include/licenses/cgl-external/Cgl/LICENSE",
+      "casadi/include/licenses/piqp-external/LICENSE",
+      "casadi/include/licenses/piqp-external/tests/data/maros_meszaros/LICENSE",
+      "casadi/include/licenses/piqp-external/docs/LICENSE",
+      "casadi/include/licenses/ipopt-external/LICENSE",
+      "casadi/include/licenses/mumps-external/LICENSE",
+      "casadi/include/licenses/mumps-external/MUMPS/LICENSE",
+      "casadi/include/licenses/proxqp-external/LICENSE",
+      "casadi/include/licenses/proxqp-external/external/cereal/LICENSE",
+      "casadi/include/licenses/proxqp-external/external/cereal/include/cereal/external/LICENSE",
+      "casadi/include/licenses/proxqp-external/external/cereal/include/cereal/external/rapidjson/LICENSE",
+      "casadi/include/licenses/proxqp-external/external/cereal/include/cereal/external/rapidjson/msinttypes/LICENSE",
+      "casadi/include/licenses/proxqp-external/cmake-module/LICENSE",
+      "casadi/include/licenses/proxqp-external/cmake-module/doxygen/MathJax/LICENSE",
+      "casadi/include/licenses/proxqp-external/bindings/python/external/nanobind/LICENSE",
+      "casadi/include/licenses/proxqp-external/bindings/python/external/nanobind/ext/robin_map/LICENSE",
+      "casadi/include/licenses/protobuf-external/LICENSE",
+      "casadi/include/licenses/protobuf-external/third_party/utf8_range/LICENSE",
+      "casadi/include/licenses/FMI-Standard-2.0.2/LICENSE.txt",
+      "casadi/include/licenses/mockups-external/LICENSE",
+      "casadi/include/licenses/osi-external/LICENSE",
+      "casadi/include/licenses/osi-external/Osi/LICENSE",
+      "casadi/include/licenses/osqp-external-build/_deps/qdldl-src/LICENSE",
+      "casadi/include/licenses/daqp-external/LICENSE",
+      "casadi/include/licenses/onnx-external/LICENSE",
+      "casadi/include/licenses/onnx-external/third_party/pybind11/LICENSE",
+      "casadi/include/licenses/hpipm-external/LICENSE.txt",
+      "casadi/include/licenses/openblas-external/LICENSE",
+      "casadi/include/licenses/openblas-external/lapack-netlib/LICENSE",
+      "casadi/include/licenses/openblas-external/lapack-netlib/LAPACKE/LICENSE",
+      "casadi/include/licenses/openblas-external/relapack/LICENSE",
+      "casadi/include/licenses/openblas-external/reference/LICENSE",
+      "casadi/include/licenses/openblas-external/ctest/LICENSE",
+      "casadi/include/licenses/openblas-external/test/LICENSE",
+      "casadi/include/licenses/libzip-external/LICENSE",
+      "casadi/include/licenses/osqp-external/LICENSE",
+      "casadi/include/licenses/osqp-external/algebra/_common/lin_sys/qdldl/amd/LICENSE",
+      "casadi/include/licenses/superscs-external/LICENSE.txt",
+      "casadi/include/licenses/libz-external/LICENSE",
+      "casadi/include/licenses/libz-external/contrib/dotzlib/LICENSE_1_0.txt",
+      "casadi/include/licenses/FMI-Standard-3.0/LICENSE.txt",
+      "casadi/include/licenses/tinyxml2-9.0.0/LICENSE.txt",
+      "casadi/include/licenses/clp-external/LICENSE",
+      "casadi/include/licenses/clp-external/Clp/LICENSE",
+      "casadi/include/licenses/sleqp-external/LICENSE",
+      "casadi/include/licenses/coinutils-external/LICENSE",
+      "casadi/include/licenses/coinutils-external/CoinUtils/LICENSE",
+      "casadi/include/licenses/blasfeo-external/LICENSE.txt",
+      "casadi/include/licenses/lacemodelica-external/LICENSE",
+      "casadi/include/licenses/BQPD/LICENSE",
+      "casadi/include/licenses/lacemodelica-external-build/_deps/tinyxml2-src/LICENSE.txt",
+      "casadi/include/licenses/lacemodelica-external-build/_deps/antlr4_runtime-src/LICENSE.txt",
+      "casadi/include/licenses/lacemodelica-external-build/_deps/antlr4_runtime-src/runtime/Go/antlr/v4/LICENSE",
+      "casadi/include/licenses/lacemodelica-external-build/_deps/antlr4_runtime-src/runtime/Dart/LICENSE",
+      "casadi/include/licenses/cbc-external/LICENSE",
+      "casadi/include/licenses/cbc-external/Cbc/LICENSE",
+      "casadi/include/piqp/sparse/LDL_License.txt"
+    ],
+    "project_urls": {
+      "Bug Tracker": "https://github.com/casadi/casadi/issues",
+      "Documentation": "http://docs.casadi.org",
+      "Download": "http://install.casadi.org",
+      "Homepage": "http://casadi.org",
+      "Source Code": "https://github.com/casadi/casadi"
+    },
+    "source_archives": [
+      {
+        "filename": "casadi-3.8.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/93/d0/f314fa0cad00aec881a645d3cef25da776112cd0d6d9377b3e054728f167/casadi-3.8.2.tar.gz",
+        "digests": {
+          "blake2b_256": "93d0f314fa0cad00aec881a645d3cef25da776112cd0d6d9377b3e054728f167",
+          "md5": "38501293df0538c980422685eceee015",
+          "sha256": "d49d3a0cb27fe4787cee7e1e14b22de5fb5afd70189d829f194baf8cc2a344c7"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/casadi/3.8.2/json"
+  },
+  {
+    "name": "certifi",
+    "version": "2026.11.20",
+    "filename": "certifi-2026.11.20-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+    "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+    "size_bytes": 127913,
+    "license_expression": null,
+    "license_field": "MPL-2.0",
+    "license_files": [
+      "certifi-2026.11.20.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Homepage": "https://github.com/certifi/python-certifi",
+      "Source": "https://github.com/certifi/python-certifi"
+    },
+    "source_archives": [
+      {
+        "filename": "certifi-2026.11.20.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz",
+        "digests": {
+          "blake2b_256": "51334cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51",
+          "md5": "f8584dca42f53348e4e763529394f818",
+          "sha256": "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/certifi/2026.11.20/json"
+  },
+  {
+    "name": "cffi",
+    "version": "2.1.1",
+    "filename": "cffi-2.1.1-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/d9/79/615cc094e2fb508cade7de88d3b4f6c4ec2bab695c97bce9153dc65aadf5/cffi-2.1.1-cp312-cp312-win_amd64.whl",
+    "sha256": "f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a",
+    "size_bytes": 185919,
+    "license_expression": "MIT-0",
+    "license_field": "MIT-0",
+    "license_files": [
+      "cffi-2.1.1.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://cffi.readthedocs.io/en/latest/whatsnew.html",
+      "Contact": "https://groups.google.com/forum/#!forum/python-cffi",
+      "Documentation": "https://cffi.readthedocs.io/",
+      "Download": "https://github.com/python-cffi/cffi/releases",
+      "Issue Tracker": "https://github.com/python-cffi/cffi/issues",
+      "Source Code": "https://github.com/python-cffi/cffi"
+    },
+    "source_archives": [
+      {
+        "filename": "cffi-2.1.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz",
+        "digests": {
+          "blake2b_256": "9eef008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f",
+          "md5": "32f0067c08d797dd28cef1544105caa3",
+          "sha256": "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/cffi/2.1.1/json"
+  },
+  {
+    "name": "click",
+    "version": "8.5.1",
+    "filename": "click-8.5.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+    "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+    "size_bytes": 126163,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "click-8.5.1.dist-info/licenses/LICENSE.txt"
+    ],
+    "project_urls": {
+      "Changes": "https://click.palletsprojects.com/page/changes/",
+      "Chat": "https://discord.gg/pallets",
+      "Documentation": "https://click.palletsprojects.com/",
+      "Donate": "https://palletsprojects.com/donate",
+      "Source": "https://github.com/pallets/click/"
+    },
+    "source_archives": [
+      {
+        "filename": "click-8.5.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz",
+        "digests": {
+          "blake2b_256": "4537edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38",
+          "md5": "c14d89eb9273f2ece4ae6cb7d3b0ed90",
+          "sha256": "9bbfada76703fd1d784b83eea012e3e8c6a001a876543ef104fa56aaaeb072b4"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/click/8.5.1/json"
+  },
+  {
+    "name": "contourpy",
+    "version": "1.4.0",
+    "filename": "contourpy-1.4.0-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/50/a9/dab08786bb4d77ef9a046b3c1be923be4e73c5d07d91f5a54e8ea9b09e41/contourpy-1.4.0-cp312-cp312-win_amd64.whl",
+    "sha256": "6e697d94e69f499ff6bebb899cae97a58d5d14f0e1fe9568b43a0248d2f9af8c",
+    "size_bytes": 234083,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "contourpy-1.4.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://contourpy.readthedocs.io/en/latest/changelog.html",
+      "Documentation": "https://contourpy.readthedocs.io",
+      "Homepage": "https://github.com/contourpy/contourpy",
+      "Repository": "https://github.com/contourpy/contourpy"
+    },
+    "source_archives": [
+      {
+        "filename": "contourpy-1.4.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/83/5a/a55177dd22553a277388e8a1b3220e92de91bacb28356cdc73caa240121d/contourpy-1.4.0.tar.gz",
+        "digests": {
+          "blake2b_256": "835aa55177dd22553a277388e8a1b3220e92de91bacb28356cdc73caa240121d",
+          "md5": "e44efbc1575ba21c84e7e925130119d3",
+          "sha256": "20156f5a1ac4f8ce02656e39a61e82164a3d359796dc8026f75b062783d500e1"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/contourpy/1.4.0/json"
+  },
+  {
+    "name": "cryptography",
+    "version": "51.0.1",
+    "filename": "cryptography-51.0.1-cp311-abi3-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/18/83/bf4889a36372945397435ab22b9129de03c8c3c6ae5f511fdb160e97797f/cryptography-51.0.1-cp311-abi3-win_amd64.whl",
+    "sha256": "4cff43c6fde29acf0466adca952a9be5832e08fc4486d2e2bc500578b15c4854",
+    "size_bytes": 3968981,
+    "license_expression": "Apache-2.0 OR BSD-3-Clause",
+    "license_field": "Apache-2.0 OR BSD-3-Clause",
+    "license_files": [
+      "cryptography-51.0.1.dist-info/licenses/LICENSE",
+      "cryptography-51.0.1.dist-info/licenses/LICENSE.APACHE",
+      "cryptography-51.0.1.dist-info/licenses/LICENSE.BSD"
+    ],
+    "project_urls": {
+      "changelog": "https://cryptography.io/en/latest/changelog/",
+      "documentation": "https://cryptography.io/",
+      "homepage": "https://github.com/pyca/cryptography",
+      "issues": "https://github.com/pyca/cryptography/issues",
+      "source": "https://github.com/pyca/cryptography/"
+    },
+    "source_archives": [
+      {
+        "filename": "cryptography-51.0.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz",
+        "digests": {
+          "blake2b_256": "e5a73c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b",
+          "md5": "2f2e907cca1ef8a1d036a0f8ef982b8e",
+          "sha256": "1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/cryptography/51.0.1/json"
+  },
+  {
+    "name": "cycler",
+    "version": "0.12.1",
+    "filename": "cycler-0.12.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl",
+    "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+    "size_bytes": 8321,
+    "license_expression": null,
+    "license_field": "Copyright (c) 2015, matplotlib project\n        All rights reserved.\n        \n        Redistribution and use in source and binary forms, with or without\n        modification, are permitted provided that the following conditions are met:\n        \n        * Redistributions of source code must retain th",
+    "license_files": [
+      "cycler-0.12.1.dist-info/LICENSE"
+    ],
+    "project_urls": {
+      "homepage": "https://matplotlib.org/cycler/",
+      "repository": "https://github.com/matplotlib/cycler"
+    },
+    "source_archives": [
+      {
+        "filename": "cycler-0.12.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/a9/95/a3dbbb5028f35eafb79008e7522a75244477d2838f38cbb722248dabc2a8/cycler-0.12.1.tar.gz",
+        "digests": {
+          "blake2b_256": "a995a3dbbb5028f35eafb79008e7522a75244477d2838f38cbb722248dabc2a8",
+          "md5": "16905ad17e5724a6919f64d46c4e7143",
+          "sha256": "88bb128f02ba341da8ef447245a9e138fae777f6a23943da4540077d3601eb1c"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/cycler/0.12.1/json"
+  },
+  {
+    "name": "ezdxf",
+    "version": "1.4.5",
+    "filename": "ezdxf-1.4.5-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/15/70/20c5e40264bf395a0f605dc97c4971339d711867aee383f49f9d9da10e27/ezdxf-1.4.5-cp312-cp312-win_amd64.whl",
+    "sha256": "ff7e9fe0e7367e6f07c99b894d03e362c5e3b94dea0760f1f1ecb5bfd8cccb5d",
+    "size_bytes": 3053582,
+    "license_expression": null,
+    "license_field": "UNDECLARED",
+    "license_files": [
+      "ezdxf-1.4.5.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://ezdxf.mozman.at/notes/#/page/changelog",
+      "Documentation": "https://ezdxf.readthedocs.io",
+      "Download": "https://pypi.org/project/ezdxf",
+      "Forum": "https://github.com/mozman/ezdxf/discussions",
+      "Issues": "https://github.com/mozman/ezdxf/issues",
+      "Repository": "https://github.com/mozman/ezdxf",
+      "Website": "https://ezdxf.mozman.at"
+    },
+    "source_archives": [
+      {
+        "filename": "ezdxf-1.4.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/53/50/b7668adf1b6c244ad9c3cfdfeeb5925de0e76218eac33470752e38457a00/ezdxf-1.4.5.tar.gz",
+        "digests": {
+          "blake2b_256": "5350b7668adf1b6c244ad9c3cfdfeeb5925de0e76218eac33470752e38457a00",
+          "md5": "59ec6e79c61e1a76fbe85020f012d558",
+          "sha256": "a6c3bbc1a65ce764d97c5beafe6ae693d8ed14c6cdae366b50e1974a79d4a00a"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/ezdxf/1.4.5/json"
+  },
+  {
+    "name": "fonttools",
+    "version": "4.69.1",
+    "filename": "fonttools-4.69.1-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/37/a4/c64ac8a6259a43b00e1690898d25df897cc6ccdd61b3336c49048ed7e5bc/fonttools-4.69.1-cp312-cp312-win_amd64.whl",
+    "sha256": "fc373eed76df520e33cdc37709f0e86c2b519a54faa0e84e7d9f772ce88d063a",
+    "size_bytes": 2969315,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "fonttools-4.69.1.dist-info/licenses/LICENSE",
+      "fonttools-4.69.1.dist-info/licenses/LICENSE.external"
+    ],
+    "project_urls": {
+      "Homepage": "http://github.com/fonttools/fonttools"
+    },
+    "source_archives": [
+      {
+        "filename": "fonttools-4.69.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/06/7a/83dd380d74b56a57c3eafce90265035d8727469d05ca4d2942d14367a6c7/fonttools-4.69.1.tar.gz",
+        "digests": {
+          "blake2b_256": "067a83dd380d74b56a57c3eafce90265035d8727469d05ca4d2942d14367a6c7",
+          "md5": "48c7fc8b2eeb58741e35aa7de7cf6e3b",
+          "sha256": "d09a2ea8ed4c71ac52e789ba9313da3e26cee3f812400d7e8a8b3a38d0f98dfe"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/fonttools/4.69.1/json"
+  },
+  {
+    "name": "frozenlist",
+    "version": "1.8.0",
+    "filename": "frozenlist-1.8.0-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/b8/af/38e51a553dd66eb064cdf193841f16f077585d4d28394c2fa6235cb41765/frozenlist-1.8.0-cp312-cp312-win_amd64.whl",
+    "sha256": "34187385b08f866104f0c0617404c8eb08165ab1272e884abc89c112e9c00746",
+    "size_bytes": 44591,
+    "license_expression": null,
+    "license_field": "Apache-2.0",
+    "license_files": [
+      "frozenlist-1.8.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "CI: Github Actions": "https://github.com/aio-libs/frozenlist/actions",
+      "Chat: Matrix": "https://matrix.to/#/#aio-libs:matrix.org",
+      "Chat: Matrix Space": "https://matrix.to/#/#aio-libs-space:matrix.org",
+      "Code of Conduct": "https://github.com/aio-libs/.github/blob/master/CODE_OF_CONDUCT.md",
+      "Coverage: codecov": "https://codecov.io/github/aio-libs/frozenlist",
+      "Docs: Changelog": "https://github.com/aio-libs/frozenlist/blob/master/CHANGES.rst#changelog",
+      "Docs: RTD": "https://frozenlist.aio-libs.org",
+      "GitHub: issues": "https://github.com/aio-libs/frozenlist/issues",
+      "GitHub: repo": "https://github.com/aio-libs/frozenlist",
+      "Homepage": "https://github.com/aio-libs/frozenlist"
+    },
+    "source_archives": [
+      {
+        "filename": "frozenlist-1.8.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/2d/f5/c831fac6cc817d26fd54c7eaccd04ef7e0288806943f7cc5bbf69f3ac1f0/frozenlist-1.8.0.tar.gz",
+        "digests": {
+          "blake2b_256": "2df5c831fac6cc817d26fd54c7eaccd04ef7e0288806943f7cc5bbf69f3ac1f0",
+          "md5": "3d8350ebe62603b7be5f516292c7aa6c",
+          "sha256": "3ede829ed8d842f6cd48fc7081d7a41001a56f1f38603f9d49bf3020d59a31ad"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/frozenlist/1.8.0/json"
+  },
+  {
+    "name": "gmsh",
+    "version": "5.0.0",
+    "filename": "gmsh-5.0.0-py2.py3-none-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/05/fd/7206b41ca0b1d2e5b17ea5ce4b7a9071ccb5bc3d04221e01fb54a02f2198/gmsh-5.0.0-py2.py3-none-win_amd64.whl",
+    "sha256": "f1883d840c1bccfd23b15076d039f20d1ddc04789ff142e12120f6e29d1b0ff8",
+    "size_bytes": 47916102,
+    "license_expression": null,
+    "license_field": "AGPLv3+",
+    "license_files": [
+      "gmsh-5.0.0.data/data/share/doc/gmsh/CREDITS.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/MathEx_license.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/Netgen_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/discreteCADModeler_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/eigen_COPYING_APACHE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/eigen_COPYING_BSD.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/eigen_COPYING_MINPACK.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/eigen_COPYING_MPL2.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/gmm_COPYING.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/hxt_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/metis_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/mpeg_encode_COPYRIGHT.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/mt-metis_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/mt-metis_domlib_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/nii2mesh_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/tinyobjloader_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/tinyxml2_LICENSE.txt",
+      "gmsh-5.0.0.data/data/share/doc/gmsh/licenses/voro++_LICENSE.txt"
+    ],
+    "project_urls": {
+      "Homepage": "https://gmsh.info"
+    },
+    "source_archives": [],
+    "api": "https://pypi.org/pypi/gmsh/5.0.0/json"
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0",
+    "filename": "h11-0.16.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+    "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+    "size_bytes": 37515,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "h11-0.16.0.dist-info/licenses/LICENSE.txt"
+    ],
+    "project_urls": {
+      "Homepage": "https://github.com/python-hyper/h11"
+    },
+    "source_archives": [
+      {
+        "filename": "h11-0.16.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/01/ee/02a2c011bdab74c6fb3c75474d40b3052059d95df7e73351460c8588d963/h11-0.16.0.tar.gz",
+        "digests": {
+          "blake2b_256": "01ee02a2c011bdab74c6fb3c75474d40b3052059d95df7e73351460c8588d963",
+          "md5": "af51401a776fd654cfd98a197af9f21f",
+          "sha256": "4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/h11/0.16.0/json"
+  },
+  {
+    "name": "h5py",
+    "version": "3.16.0",
+    "filename": "h5py-3.16.0-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/03/c1/0976b235cf29ead553e22f2fb6385a8252b533715e00d0ae52ed7b900582/h5py-3.16.0-cp312-cp312-win_amd64.whl",
+    "sha256": "96b422019a1c8975c2d5dadcf61d4ba6f01c31f92bbde6e4649607885fe502d6",
+    "size_bytes": 3182868,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "h5py-3.16.0.dist-info/licenses/LICENSE",
+      "h5py-3.16.0.dist-info/licenses/licenses/license.txt",
+      "h5py-3.16.0.dist-info/licenses/lzf/LICENSE.txt"
+    ],
+    "project_urls": {
+      "Discussion forum": "https://forum.hdfgroup.org/c/hdf5/h5py",
+      "Documentation": "https://docs.h5py.org/en/stable/",
+      "Homepage": "https://www.h5py.org/",
+      "Release notes": "https://docs.h5py.org/en/stable/whatsnew/index.html",
+      "Source": "https://github.com/h5py/h5py"
+    },
+    "source_archives": [
+      {
+        "filename": "h5py-3.16.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/db/33/acd0ce6863b6c0d7735007df01815403f5589a21ff8c2e1ee2587a38f548/h5py-3.16.0.tar.gz",
+        "digests": {
+          "blake2b_256": "db33acd0ce6863b6c0d7735007df01815403f5589a21ff8c2e1ee2587a38f548",
+          "md5": "c4dfd49d4282fecd5eeff10f4cd388c7",
+          "sha256": "a0dbaad796840ccaa67a4c144a0d0c8080073c34c76d5a6941d6818678ef2738"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/h5py/3.16.0/json"
+  },
+  {
+    "name": "httpcore",
+    "version": "1.0.9",
+    "filename": "httpcore-1.0.9-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl",
+    "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55",
+    "size_bytes": 78784,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "httpcore-1.0.9.dist-info/licenses/LICENSE.md"
+    ],
+    "project_urls": {
+      "Documentation": "https://www.encode.io/httpcore",
+      "Homepage": "https://www.encode.io/httpcore/",
+      "Source": "https://github.com/encode/httpcore"
+    },
+    "source_archives": [
+      {
+        "filename": "httpcore-1.0.9.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/06/94/82699a10bca87a5556c9c59b5963f2d039dbd239f25bc2a63907a05a14cb/httpcore-1.0.9.tar.gz",
+        "digests": {
+          "blake2b_256": "069482699a10bca87a5556c9c59b5963f2d039dbd239f25bc2a63907a05a14cb",
+          "md5": "5157e7240632c2984cfda1f7ac54dfc7",
+          "sha256": "6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/httpcore/1.0.9/json"
+  },
+  {
+    "name": "httpx",
+    "version": "0.29.0",
+    "filename": "httpx-0.29.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/82/c6/dddba524648da23345e446e6413530474e19e44122dba752d34ae7c4ae57/httpx-0.29.0-py3-none-any.whl",
+    "sha256": "6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1",
+    "size_bytes": 73532,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "httpx-0.29.0.dist-info/licenses/LICENSE.md"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/encode/httpx/blob/master/CHANGELOG.md",
+      "Documentation": "https://www.python-httpx.org",
+      "Homepage": "https://github.com/encode/httpx",
+      "Source": "https://github.com/encode/httpx"
+    },
+    "source_archives": [
+      {
+        "filename": "httpx-0.29.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9a/d5/b4d2c4d397b7c0222635cd069098f232fb5cba31f6749e77b339e263b52c/httpx-0.29.0.tar.gz",
+        "digests": {
+          "blake2b_256": "9ad5b4d2c4d397b7c0222635cd069098f232fb5cba31f6749e77b339e263b52c",
+          "md5": "fd11dfa70c0a15bd1bb6a40af706cab0",
+          "sha256": "700928ee6c1f4213795e67c47eba8f8553639069fea89199f71d654e38edc593"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/httpx/0.29.0/json"
+  },
+  {
+    "name": "httpx-sse",
+    "version": "0.4.3",
+    "filename": "httpx_sse-0.4.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/d2/fd/6668e5aec43ab844de6fc74927e155a3b37bf40d7c3790e49fc0406b6578/httpx_sse-0.4.3-py3-none-any.whl",
+    "sha256": "0ac1c9fe3c0afad2e0ebb25a934a59f4c7823b60792691f779fad2c5568830fc",
+    "size_bytes": 8960,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "httpx_sse-0.4.3.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Homepage": "https://github.com/florimondmanca/httpx-sse"
+    },
+    "source_archives": [
+      {
+        "filename": "httpx_sse-0.4.3.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/0f/4c/751061ffa58615a32c31b2d82e8482be8dd4a89154f003147acee90f2be9/httpx_sse-0.4.3.tar.gz",
+        "digests": {
+          "blake2b_256": "0f4c751061ffa58615a32c31b2d82e8482be8dd4a89154f003147acee90f2be9",
+          "md5": "ec38c44149578e3b519a12c1b75b3558",
+          "sha256": "9b1ed0127459a66014aec3c56bebd93da3c1bc8bb6618c8082039a44889a755d"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/httpx-sse/0.4.3/json"
+  },
+  {
+    "name": "idna",
+    "version": "3.22",
+    "filename": "idna-3.22-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl",
+    "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+    "size_bytes": 70668,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "idna-3.22.dist-info/licenses/LICENSE.md"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/kjd/idna/blob/master/HISTORY.md",
+      "Issue tracker": "https://github.com/kjd/idna/issues",
+      "Source": "https://github.com/kjd/idna"
+    },
+    "source_archives": [
+      {
+        "filename": "idna-3.22.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/f4/93/83426e4c44739bb1a111a50d9bbb4a6153da9626b0a662a5abf646d95a02/idna-3.22.tar.gz",
+        "digests": {
+          "blake2b_256": "f49383426e4c44739bb1a111a50d9bbb4a6153da9626b0a662a5abf646d95a02",
+          "md5": "d9d60d55416916bb0d983709ebe54937",
+          "sha256": "136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/idna/3.22/json"
+  },
+  {
+    "name": "jsonschema",
+    "version": "4.26.0",
+    "filename": "jsonschema-4.26.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+    "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+    "size_bytes": 90630,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "jsonschema-4.26.0.dist-info/licenses/COPYING"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/python-jsonschema/jsonschema/blob/main/CHANGELOG.rst",
+      "Documentation": "https://python-jsonschema.readthedocs.io/",
+      "Funding": "https://github.com/sponsors/Julian",
+      "Homepage": "https://github.com/python-jsonschema/jsonschema",
+      "Issues": "https://github.com/python-jsonschema/jsonschema/issues/",
+      "Source": "https://github.com/python-jsonschema/jsonschema",
+      "Tidelift": "https://tidelift.com/subscription/pkg/pypi-jsonschema?utm_source=pypi-jsonschema&utm_medium=referral&utm_campaign=pypi-link"
+    },
+    "source_archives": [
+      {
+        "filename": "jsonschema-4.26.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz",
+        "digests": {
+          "blake2b_256": "b3fce067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047",
+          "md5": "3c1deb667257ae19924dede13332d906",
+          "sha256": "0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/jsonschema/4.26.0/json"
+  },
+  {
+    "name": "jsonschema-specifications",
+    "version": "2025.9.1",
+    "filename": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+    "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe",
+    "size_bytes": 18437,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING"
+    ],
+    "project_urls": {
+      "Documentation": "https://jsonschema-specifications.readthedocs.io/",
+      "Funding": "https://github.com/sponsors/Julian",
+      "Homepage": "https://github.com/python-jsonschema/jsonschema-specifications",
+      "Issues": "https://github.com/python-jsonschema/jsonschema-specifications/issues/",
+      "Source": "https://github.com/python-jsonschema/jsonschema-specifications",
+      "Tidelift": "https://tidelift.com/subscription/pkg/pypi-jsonschema-specifications?utm_source=pypi-jsonschema-specifications&utm_medium=referral&utm_campaign=pypi-link"
+    },
+    "source_archives": [
+      {
+        "filename": "jsonschema_specifications-2025.9.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b/jsonschema_specifications-2025.9.1.tar.gz",
+        "digests": {
+          "blake2b_256": "1974a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b",
+          "md5": "ef8e5a762c7ef39dcfb775c81336a690",
+          "sha256": "b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/jsonschema-specifications/2025.9.1/json"
+  },
+  {
+    "name": "kiwisolver",
+    "version": "1.5.1",
+    "filename": "kiwisolver-1.5.1-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/6e/7c/7b210498f9f92e1cd7855f260fa69ef056881087b199ee20c208f0e4189a/kiwisolver-1.5.1-cp312-cp312-win_amd64.whl",
+    "sha256": "06a6917674de9e0fe3f66f5430787f59a9f2ddb64af9b714eaec547e29ef5c19",
+    "size_bytes": 70748,
+    "license_expression": null,
+    "license_field": "=========================\r\n         The Kiwi licensing terms\r\n        =========================\r\n        Kiwi is licensed under the terms of the Modified BSD License (also known as\r\n        New or Revised BSD), as follows:\r\n        \r\n        Copyright (c) 2013-2026, Nucleic Development Team\r\n       ",
+    "license_files": [
+      "kiwisolver-1.5.1.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "changelog": "https://github.com/nucleic/kiwi/blob/main/releasenotes.rst",
+      "documentation": "https://kiwisolver.readthedocs.io/en/latest/",
+      "homepage": "https://github.com/nucleic/kiwi",
+      "repository": "https://github.com/nucleic/kiwi"
+    },
+    "source_archives": [
+      {
+        "filename": "kiwisolver-1.5.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/ba/07/bd78e6a8fae171ea041ef5bba3ed21a003522fa088834b069b1909981f30/kiwisolver-1.5.1.tar.gz",
+        "digests": {
+          "blake2b_256": "ba07bd78e6a8fae171ea041ef5bba3ed21a003522fa088834b069b1909981f30",
+          "md5": "d36514b0cd15dbbe94576202afe7a5cb",
+          "sha256": "f1303ef2eec81262a4b708c3e858afe58d7c75ad91c1c05266eda7673369859a"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/kiwisolver/1.5.1/json"
+  },
+  {
+    "name": "matplotlib",
+    "version": "3.11.2",
+    "filename": "matplotlib-3.11.2-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/04/93/0d239bde12b308262265c2d98909b2f0ecad2b5deeae96241642e822e9c7/matplotlib-3.11.2-cp312-cp312-win_amd64.whl",
+    "sha256": "c5c1c68ee401fc98271263410f0e5ce88285abacf7627132914e8adf3d70ff43",
+    "size_bytes": 9349409,
+    "license_expression": null,
+    "license_field": "License agreement for matplotlib versions 1.3.0 and later\n         =========================================================\n         \n         1. This LICENSE AGREEMENT is between the Matplotlib Development Team\n         (\"MDT\"), and the Individual or Organization (\"Licensee\") accessing and\n       ",
+    "license_files": [
+      "matplotlib-3.11.2.dist-info/LICENSE",
+      "matplotlib/mpl-data/fonts/ttf/LICENSE_DEJAVU",
+      "matplotlib/mpl-data/fonts/ttf/LICENSE_STIX"
+    ],
+    "project_urls": {
+      "Bug Tracker": "https://github.com/matplotlib/matplotlib/issues",
+      "Documentation": "https://matplotlib.org",
+      "Donate": "https://numfocus.org/donate-to-matplotlib",
+      "Download": "https://matplotlib.org/stable/install/index.html",
+      "Forum": "https://discourse.matplotlib.org/",
+      "Homepage": "https://matplotlib.org",
+      "Source Code": "https://github.com/matplotlib/matplotlib"
+    },
+    "source_archives": [
+      {
+        "filename": "matplotlib-3.11.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/e7/c8/9aa712a0afb882649424dd8de8ad9aa6235e796e84c6052e8f6dc1598d0d/matplotlib-3.11.2.tar.gz",
+        "digests": {
+          "blake2b_256": "e7c89aa712a0afb882649424dd8de8ad9aa6235e796e84c6052e8f6dc1598d0d",
+          "md5": "4ad8ab80a31da553e4a81679be71f089",
+          "sha256": "cec596316640f2b394b8f0daa0ea61a8eae82d017b620b9f202befb972a59ea4"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/matplotlib/3.11.2/json"
+  },
+  {
+    "name": "mcp",
+    "version": "1.29.0",
+    "filename": "mcp-1.29.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/01/c8/248b201f6d753d69fd5d6506011abbb35a946d9142b2ae311a948fd0be3d/mcp-1.29.0-py3-none-any.whl",
+    "sha256": "f5a075bb611f23d6f4d080c6a1699fa62772eebc562ba9e66b306ddde1c755f7",
+    "size_bytes": 223436,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "mcp-1.29.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Documentation": "https://py.sdk.modelcontextprotocol.io/v1/",
+      "Homepage": "https://modelcontextprotocol.io",
+      "Issues": "https://github.com/modelcontextprotocol/python-sdk/issues",
+      "Repository": "https://github.com/modelcontextprotocol/python-sdk"
+    },
+    "source_archives": [
+      {
+        "filename": "mcp-1.29.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/30/d3/f9acc21dfc886e4f78e2add1a47db46ce16884346afde53f8a064c02c891/mcp-1.29.0.tar.gz",
+        "digests": {
+          "blake2b_256": "30d3f9acc21dfc886e4f78e2add1a47db46ce16884346afde53f8a064c02c891",
+          "md5": "c2cd799458cee640e032abf2db4e5ee8",
+          "sha256": "52d01f334de1868cc3bb2d6604931126a67631f99a6c5d3b82ba47290315ec36"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/mcp/1.29.0/json"
+  },
+  {
+    "name": "more-itertools",
+    "version": "11.2.1",
+    "filename": "more_itertools-11.2.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/5d/57/3c4b1c6f2e0cc29ba023802458ea3d2a996f87085559e4a5f2192d549532/more_itertools-11.2.1-py3-none-any.whl",
+    "sha256": "35a7377edd1dd6608dcb2cdf534ded55ea32d49448875ad042cd3f879fb1ded0",
+    "size_bytes": 74405,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "more_itertools-11.2.1.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Documentation": "https://more-itertools.readthedocs.io/en/stable/",
+      "Homepage": "https://github.com/more-itertools/more-itertools"
+    },
+    "source_archives": [
+      {
+        "filename": "more_itertools-11.2.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/52/b8/c63995bebbb9ac9c059350e0fb8c82c2420c85aeca7d34e40aecf3df9281/more_itertools-11.2.1.tar.gz",
+        "digests": {
+          "blake2b_256": "52b8c63995bebbb9ac9c059350e0fb8c82c2420c85aeca7d34e40aecf3df9281",
+          "md5": "2809b18d39b6297235747ad4bbf95fd2",
+          "sha256": "cbf08fd0af284dc69718b9b76a8e6203df624d70209ea511e4219d350c856f63"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/more-itertools/11.2.1/json"
+  },
+  {
+    "name": "msgpack",
+    "version": "1.2.4",
+    "filename": "msgpack-1.2.4-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/81/c5/dd0e78eb04f9a0773a810d25ef2cd8f16bb941487567d0c63f814881133c/msgpack-1.2.4-cp312-cp312-win_amd64.whl",
+    "sha256": "6e38b123681df22373d545520f54bbeddc4706d9235a1161061f12bd6648497d",
+    "size_bytes": 77272,
+    "license_expression": "Apache-2.0",
+    "license_field": "Apache-2.0",
+    "license_files": [
+      "msgpack-1.2.4.dist-info/licenses/COPYING"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/msgpack/msgpack-python/blob/main/CHANGELOG.md",
+      "Documentation": "https://msgpack-python.readthedocs.io/",
+      "Homepage": "https://msgpack.org/",
+      "Repository": "https://github.com/msgpack/msgpack-python/",
+      "Tracker": "https://github.com/msgpack/msgpack-python/issues"
+    },
+    "source_archives": [
+      {
+        "filename": "msgpack-1.2.4.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/cc/52/1ec7ead2c7528bf3d1db73e886fa4df10f9e6f0eb7854a448b7090cfcef7/msgpack-1.2.4.tar.gz",
+        "digests": {
+          "blake2b_256": "cc521ec7ead2c7528bf3d1db73e886fa4df10f9e6f0eb7854a448b7090cfcef7",
+          "md5": "210cba728d84b9681f277a8ede152c7f",
+          "sha256": "475c44e12f2a5de766a8448783f149c9b33f3f49b88953c6cd739a77d93c732c"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/msgpack/1.2.4/json"
+  },
+  {
+    "name": "multidict",
+    "version": "7.3.0",
+    "filename": "multidict-7.3.0-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/7a/9f/4df73f92cde041027e20c2639c89e4b49d83282ee11cc39b9c56362d2eb6/multidict-7.3.0-cp312-cp312-win_amd64.whl",
+    "sha256": "cd2d5b45b50c198508925e8cde52a3ad8d88a236e868f36bb01774edebecd5b2",
+    "size_bytes": 98523,
+    "license_expression": "Apache-2.0",
+    "license_field": "Apache-2.0",
+    "license_files": [
+      "multidict-7.3.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "CI: GitHub": "https://github.com/aio-libs/multidict/actions",
+      "Chat: Matrix": "https://matrix.to/#/#aio-libs:matrix.org",
+      "Chat: Matrix Space": "https://matrix.to/#/#aio-libs-space:matrix.org",
+      "Code of Conduct": "https://github.com/aio-libs/.github/blob/master/CODE_OF_CONDUCT.md",
+      "Coverage: codecov": "https://codecov.io/github/aio-libs/multidict",
+      "Docs: Changelog": "https://multidict.aio-libs.org/en/latest/changes/",
+      "Docs: RTD": "https://multidict.aio-libs.org",
+      "GitHub: issues": "https://github.com/aio-libs/multidict/issues",
+      "GitHub: repo": "https://github.com/aio-libs/multidict",
+      "Homepage": "https://github.com/aio-libs/multidict"
+    },
+    "source_archives": [
+      {
+        "filename": "multidict-7.3.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/92/4d/3739e382b5af9b00f9a28e139931dcdb435e846627799766888ade5ffffa/multidict-7.3.0.tar.gz",
+        "digests": {
+          "blake2b_256": "924d3739e382b5af9b00f9a28e139931dcdb435e846627799766888ade5ffffa",
+          "md5": "13e77da56e465b2a091809d6bd8230cc",
+          "sha256": "585b872616cf8b13fb406ade703174f8adc7787e947e2819ce7558cb6e56ae1c"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/multidict/7.3.0/json"
+  },
+  {
+    "name": "multimethod",
+    "version": "1.12",
+    "filename": "multimethod-1.12-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/af/98/cff14d53a2f2f67d7fe8a4e235a383ee71aba6a1da12aeea24b325d0c72a/multimethod-1.12-py3-none-any.whl",
+    "sha256": "fd0c473c43558908d97cc06e4d68e8f69202f167db46f7b4e4058893e7dbdf60",
+    "size_bytes": 10646,
+    "license_expression": null,
+    "license_field": "Copyright 2022 Aric Coady\n        \n           Licensed under the Apache License, Version 2.0 (the \"License\");\n           you may not use this file except in compliance with the License.\n           You may obtain a copy of the License at\n        \n             http://www.apache.org/licenses/LICENSE-2.",
+    "license_files": [
+      "multimethod-1.12.dist-info/LICENSE.txt"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/coady/multimethod/blob/main/CHANGELOG.md",
+      "Documentation": "https://coady.github.io/multimethod",
+      "Homepage": "https://github.com/coady/multimethod",
+      "Issues": "https://github.com/coady/multimethod/issues"
+    },
+    "source_archives": [
+      {
+        "filename": "multimethod-1.12.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/ed/f3/930a6dc1d35b2ab65faffa2a75bbcc67f12d8227857188273783df4e5134/multimethod-1.12.tar.gz",
+        "digests": {
+          "blake2b_256": "edf3930a6dc1d35b2ab65faffa2a75bbcc67f12d8227857188273783df4e5134",
+          "md5": "0741e56a9257d5679bc4d33681ae1520",
+          "sha256": "8db8ef2a8d2a247e3570cc23317680892fdf903d84c8c1053667c8e8f7671a67"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/multimethod/1.12/json"
+  },
+  {
+    "name": "nlopt",
+    "version": "2.11.0",
+    "filename": "nlopt-2.11.0-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/ce/c4/c753b9251cbf34447c6ce41a119d345c8bd1f16c1af88840afb6e8bc3637/nlopt-2.11.0-cp312-cp312-win_amd64.whl",
+    "sha256": "ebccfc7161ecbf97a250c93c99e2ec0fb6cd2a02b87c063386f07ff420ec435e",
+    "size_bytes": 572623,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "nlopt-2.11.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Code": "https://github.com/DanielBok/nlopt-python",
+      "Documentation": "https://nlopt.readthedocs.io/en/latest/",
+      "Issue tracker": "https://github.com/DanielBok/nlopt-python/issues"
+    },
+    "source_archives": [],
+    "api": "https://pypi.org/pypi/nlopt/2.11.0/json"
+  },
+  {
+    "name": "numpy",
+    "version": "2.3.5",
+    "filename": "numpy-2.3.5-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/2d/57/8aeaf160312f7f489dea47ab61e430b5cb051f59a98ae68b7133ce8fa06a/numpy-2.3.5-cp312-cp312-win_amd64.whl",
+    "sha256": "86945f2ee6d10cdfd67bcb4069c1662dd711f7e2a4343db5cecec06b87cf31aa",
+    "size_bytes": 12782922,
+    "license_expression": null,
+    "license_field": "Copyright (c) 2005-2025, NumPy Developers.\n         All rights reserved.\n         \n         Redistribution and use in source and binary forms, with or without\n         modification, are permitted provided that the following conditions are\n         met:\n         \n             * Redistributions of sou",
+    "license_files": [
+      "numpy/ma/LICENSE",
+      "numpy/random/LICENSE.md",
+      "numpy/_core/include/numpy/random/LICENSE.txt",
+      "numpy-2.3.5.dist-info/LICENSE.txt"
+    ],
+    "project_urls": {
+      "documentation": "https://numpy.org/doc/",
+      "download": "https://pypi.org/project/numpy/#files",
+      "homepage": "https://numpy.org",
+      "release notes": "https://numpy.org/doc/stable/release",
+      "source": "https://github.com/numpy/numpy",
+      "tracker": "https://github.com/numpy/numpy/issues"
+    },
+    "source_archives": [
+      {
+        "filename": "numpy-2.3.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/76/65/21b3bc86aac7b8f2862db1e808f1ea22b028e30a225a34a5ede9bf8678f2/numpy-2.3.5.tar.gz",
+        "digests": {
+          "blake2b_256": "766521b3bc86aac7b8f2862db1e808f1ea22b028e30a225a34a5ede9bf8678f2",
+          "md5": "d80a4c755edbc181f302ed2113d50dcf",
+          "sha256": "784db1dcdab56bf0517743e746dfb0f885fc68d948aba86eeec2cba234bdf1c0"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/numpy/2.3.5/json"
+  },
+  {
+    "name": "packaging",
+    "version": "26.4",
+    "filename": "packaging-26.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+    "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "size_bytes": 140049,
+    "license_expression": "Apache-2.0 OR BSD-2-Clause",
+    "license_field": "Apache-2.0 OR BSD-2-Clause",
+    "license_files": [
+      "packaging-26.4.dist-info/licenses/LICENSE",
+      "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+      "packaging-26.4.dist-info/licenses/LICENSE.BSD"
+    ],
+    "project_urls": {
+      "Documentation": "https://packaging.pypa.io/",
+      "Source": "https://github.com/pypa/packaging"
+    },
+    "source_archives": [
+      {
+        "filename": "packaging-26.4.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz",
+        "digests": {
+          "blake2b_256": "c375ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b",
+          "md5": "88df38c3af84ee690290797ea28c701d",
+          "sha256": "c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/packaging/26.4/json"
+  },
+  {
+    "name": "path",
+    "version": "17.1.1",
+    "filename": "path-17.1.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/7c/50/11c9ee1ede64b45d687fd36eb8768dafc57afc78b4d83396920cfd69ed30/path-17.1.1-py3-none-any.whl",
+    "sha256": "ec7e136df29172e5030dd07e037d55f676bdb29d15bfa09b80da29d07d3b9303",
+    "size_bytes": 23936,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "path-17.1.1.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Source": "https://github.com/jaraco/path"
+    },
+    "source_archives": [
+      {
+        "filename": "path-17.1.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/dd/52/a7bdd5ef8488977d354b7915d1e75009bebbd04f73eff14e52372d5e9435/path-17.1.1.tar.gz",
+        "digests": {
+          "blake2b_256": "dd52a7bdd5ef8488977d354b7915d1e75009bebbd04f73eff14e52372d5e9435",
+          "md5": "c7ab103cb96b36758daeccd1ed52b587",
+          "sha256": "2dfcbfec8b4d960f3469c52acf133113c2a8bf12ac7b98d629fa91af87248d42"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/path/17.1.1/json"
+  },
+  {
+    "name": "pillow",
+    "version": "13.0.0",
+    "filename": "pillow-13.0.0-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/ff/cd/73a79ecdc822076002eb24b5e1e4a530b0bb5310fcb6d239abbec877110b/pillow-13.0.0-cp312-cp312-win_amd64.whl",
+    "sha256": "ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b",
+    "size_bytes": 7272166,
+    "license_expression": "MIT-CMU",
+    "license_field": "MIT-CMU",
+    "license_files": [
+      "pillow-13.0.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/python-pillow/Pillow/releases",
+      "Documentation": "https://pillow.readthedocs.io",
+      "Funding": "https://tidelift.com/lifter/search/pypi/pillow",
+      "Homepage": "https://python-pillow.org",
+      "Mastodon": "https://fosstodon.org/@pillow",
+      "Release notes": "https://pillow.readthedocs.io/en/stable/releasenotes/index.html",
+      "Security": "https://pillow.readthedocs.io/en/stable/handbook/security.html",
+      "Source": "https://github.com/python-pillow/Pillow"
+    },
+    "source_archives": [
+      {
+        "filename": "pillow-13.0.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz",
+        "digests": {
+          "blake2b_256": "cea49cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d",
+          "md5": "c774e5aef5897704ccd528d0781a9b37",
+          "sha256": "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pillow/13.0.0/json"
+  },
+  {
+    "name": "propcache",
+    "version": "0.5.4",
+    "filename": "propcache-0.5.4-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/58/7b/6e8ef26f6d510a7916064fec68d55fcbfbdf7eb01e377480d66a122152d8/propcache-0.5.4-cp312-cp312-win_amd64.whl",
+    "sha256": "98914de2c4d7f0f9f4a8c6ea4bf05841f4175796941e3ef7d47eb718f22311fb",
+    "size_bytes": 46190,
+    "license_expression": null,
+    "license_field": "Apache-2.0",
+    "license_files": [
+      "propcache-0.5.4.dist-info/licenses/LICENSE",
+      "propcache-0.5.4.dist-info/licenses/NOTICE"
+    ],
+    "project_urls": {
+      "CI: GitHub Workflows": "https://github.com/aio-libs/propcache/actions?query=branch:master",
+      "Chat: Matrix": "https://matrix.to/#/#aio-libs:matrix.org",
+      "Chat: Matrix Space": "https://matrix.to/#/#aio-libs-space:matrix.org",
+      "Code of Conduct": "https://github.com/aio-libs/.github/blob/master/CODE_OF_CONDUCT.md",
+      "Coverage: codecov": "https://codecov.io/github/aio-libs/propcache",
+      "Docs: Changelog": "https://propcache.readthedocs.io/en/latest/changes/",
+      "Docs: RTD": "https://propcache.readthedocs.io",
+      "GitHub: issues": "https://github.com/aio-libs/propcache/issues",
+      "GitHub: repo": "https://github.com/aio-libs/propcache",
+      "Homepage": "https://github.com/aio-libs/propcache"
+    },
+    "source_archives": [
+      {
+        "filename": "propcache-0.5.4.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/b3/9a/9fbf4e4ec0c2d7f1c32519fff782ef467859b8faa9fbc5331a96f6395d43/propcache-0.5.4.tar.gz",
+        "digests": {
+          "blake2b_256": "b39a9fbf4e4ec0c2d7f1c32519fff782ef467859b8faa9fbc5331a96f6395d43",
+          "md5": "a0ee7b9105e3b9a423278af3816c1751",
+          "sha256": "ff6b113f50bc066a698db5d944d2c6dc7507168dd3341e255a8892fd0715a558"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/propcache/0.5.4/json"
+  },
+  {
+    "name": "pycparser",
+    "version": "3.12",
+    "filename": "pycparser-3.12-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+    "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+    "size_bytes": 62600,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "pycparser-3.12.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Homepage": "https://github.com/eliben/pycparser"
+    },
+    "source_archives": [
+      {
+        "filename": "pycparser-3.12.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/cb/27/eeb9f307bf07060f3d9f9aa0fb8c15b01bdfded0a941e4b2719c7f94cacd/pycparser-3.12.tar.gz",
+        "digests": {
+          "blake2b_256": "cb27eeb9f307bf07060f3d9f9aa0fb8c15b01bdfded0a941e4b2719c7f94cacd",
+          "md5": "cc06f1510f0304ad53f6b1c70b847ea3",
+          "sha256": "f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pycparser/3.12/json"
+  },
+  {
+    "name": "pydantic",
+    "version": "2.14.4",
+    "filename": "pydantic-2.14.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl",
+    "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+    "size_bytes": 494865,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "pydantic-2.14.4.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://pydantic.dev/docs/validation/latest/get-started/changelog/",
+      "Documentation": "https://pydantic.dev/docs/validation/latest/get-started/",
+      "Funding": "https://github.com/sponsors/samuelcolvin",
+      "Homepage": "https://github.com/pydantic/pydantic",
+      "Source": "https://github.com/pydantic/pydantic"
+    },
+    "source_archives": [
+      {
+        "filename": "pydantic-2.14.4.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/8e/25/3ec212432a6031b65f043eaca9c820ddf87c0d0aa330023e64f79fcb5db6/pydantic-2.14.4.tar.gz",
+        "digests": {
+          "blake2b_256": "8e253ec212432a6031b65f043eaca9c820ddf87c0d0aa330023e64f79fcb5db6",
+          "md5": "2a932b1178f378bc4f9e0206ec8767ef",
+          "sha256": "7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pydantic/2.14.4/json"
+  },
+  {
+    "name": "pydantic-core",
+    "version": "2.50.5",
+    "filename": "pydantic_core-2.50.5-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/65/9d/666343e8bf3c1540f82e3a7bd1d3a844746e6827889c9b0a68561795e933/pydantic_core-2.50.5-cp312-cp312-win_amd64.whl",
+    "sha256": "baa107902f8e38011a5f79836d905eb6bfaac1d4b0bd09fc86509b711d0b09c8",
+    "size_bytes": 2269672,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "pydantic_core-2.50.5.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Funding": "https://github.com/sponsors/samuelcolvin",
+      "Homepage": "https://github.com/pydantic",
+      "Source": "https://github.com/pydantic/pydantic/tree/main/pydantic-core"
+    },
+    "source_archives": [
+      {
+        "filename": "pydantic_core-2.50.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/fb/63/0ceb815a7762576027ce388544c573d440574f95afb1302a2496b96db548/pydantic_core-2.50.5.tar.gz",
+        "digests": {
+          "blake2b_256": "fb630ceb815a7762576027ce388544c573d440574f95afb1302a2496b96db548",
+          "md5": "bf2ec7fed63a762968eed929c82513f1",
+          "sha256": "1e740886083ff95530d694e6a3f09ed914bcf92a496d16acd307c6c3484fc36d"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pydantic-core/2.50.5/json"
+  },
+  {
+    "name": "pydantic-settings",
+    "version": "2.16.4",
+    "filename": "pydantic_settings-2.16.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/d3/35/b4540541f66c9bd9508e44e1147af2032a43bed1f279a696c22dfa4e0e4e/pydantic_settings-2.16.4-py3-none-any.whl",
+    "sha256": "4847e7bee4579e8cc3c74beb22e462807270811e6aaadb4d07271a481e9daa75",
+    "size_bytes": 85055,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "pydantic_settings-2.16.4.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/pydantic/pydantic-settings/releases",
+      "Documentation": "https://docs.pydantic.dev/dev-v2/concepts/pydantic_settings/",
+      "Funding": "https://github.com/sponsors/samuelcolvin",
+      "Homepage": "https://github.com/pydantic/pydantic-settings",
+      "Source": "https://github.com/pydantic/pydantic-settings"
+    },
+    "source_archives": [
+      {
+        "filename": "pydantic_settings-2.16.4.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/5b/4f/bc9ffaa137ad0f0b0391632531e089cb0a6cfc879d7ef3185cfc00af60ab/pydantic_settings-2.16.4.tar.gz",
+        "digests": {
+          "blake2b_256": "5b4fbc9ffaa137ad0f0b0391632531e089cb0a6cfc879d7ef3185cfc00af60ab",
+          "md5": "592ea3b85bd77db9a7f91c8b0999e415",
+          "sha256": "673acf91cd87e608bdebb9fe45796ba643714357299f9484642d5601b145b508"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pydantic-settings/2.16.4/json"
+  },
+  {
+    "name": "pyjwt",
+    "version": "2.15.1",
+    "filename": "pyjwt-2.15.1-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl",
+    "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
+    "size_bytes": 33860,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "pyjwt-2.15.1.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Homepage": "https://github.com/jpadilla/pyjwt"
+    },
+    "source_archives": [
+      {
+        "filename": "pyjwt-2.15.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz",
+        "digests": {
+          "blake2b_256": "43ea5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9",
+          "md5": "c095da5019479aa8153266b1adc09d3c",
+          "sha256": "4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pyjwt/2.15.1/json"
+  },
+  {
+    "name": "pyparsing",
+    "version": "3.3.4",
+    "filename": "pyparsing-3.3.4-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/ec/8b/ce4d6756098c77d74e9a6d7c9c3f705d72c66f9e05f4af7a0305c6a2dbb3/pyparsing-3.3.4-py3-none-any.whl",
+    "sha256": "908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac",
+    "size_bytes": 124815,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "pyparsing-3.3.4.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Documentation": "https://pyparsing-docs.readthedocs.io/en/latest/",
+      "Homepage": "https://github.com/pyparsing/pyparsing/",
+      "Source": "https://github.com/pyparsing/pyparsing.git"
+    },
+    "source_archives": [
+      {
+        "filename": "pyparsing-3.3.4.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/c7/e0/19c8f1e51bdf2c0d288cf7a626aaec489fe1f523510b9a2844bbbc36b74e/pyparsing-3.3.4.tar.gz",
+        "digests": {
+          "blake2b_256": "c7e019c8f1e51bdf2c0d288cf7a626aaec489fe1f523510b9a2844bbbc36b74e",
+          "md5": "28cfd0aaaf4ca34c6ea88e4598c7eb52",
+          "sha256": "dc235457bb2f8ec8dd7c902195634c4287a65c7a8cd616570a530538299fc260"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pyparsing/3.3.4/json"
+  },
+  {
+    "name": "python-dateutil",
+    "version": "4.0.0",
+    "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl",
+    "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+    "size_bytes": 92853,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "python_dateutil-4.0.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Documentation": "https://dateutil.readthedocs.io/en/stable/",
+      "Homepage": "https://github.com/dateutil/dateutil",
+      "Source": "https://github.com/dateutil/dateutil"
+    },
+    "source_archives": [
+      {
+        "filename": "python_dateutil-4.0.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/18/39/b3927f3616f6223832f9b760e4208e8a7c7e1dea2b4d9ad7d32a5d214c3a/python_dateutil-4.0.0.tar.gz",
+        "digests": {
+          "blake2b_256": "1839b3927f3616f6223832f9b760e4208e8a7c7e1dea2b4d9ad7d32a5d214c3a",
+          "md5": "402c495072d1d3a34ad4bde93e773892",
+          "sha256": "d7295ff14fdc0f92f662100bfb6c551d160ca090f2939f1ec5b9794265c03f06"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/python-dateutil/4.0.0/json"
+  },
+  {
+    "name": "python-dotenv",
+    "version": "1.2.5",
+    "filename": "python_dotenv-1.2.5-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/d8/a4/fcf237989bf55cbec89815d0520bc804748ff216537b905b8bc1efa902b6/python_dotenv-1.2.5-py3-none-any.whl",
+    "sha256": "073c49d7fb901a4825ab4a42bb8c4b18e1a13b7b920344888a6f40dc1f9ae300",
+    "size_bytes": 25450,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "python_dotenv-1.2.5.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Source": "https://github.com/theskumar/python-dotenv"
+    },
+    "source_archives": [
+      {
+        "filename": "python_dotenv-1.2.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/82/6c/4ad2b1fd498588b670e69dede1e18e9e12674789105b7bf0e373abbd06f2/python_dotenv-1.2.5.tar.gz",
+        "digests": {
+          "blake2b_256": "826c4ad2b1fd498588b670e69dede1e18e9e12674789105b7bf0e373abbd06f2",
+          "md5": "18580ac750fc73e55fd9c65b69255c55",
+          "sha256": "1167a9181eac99aaee333b23145ef2c9c4f616bb079738aa7f4ccd2bbcaac245"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/python-dotenv/1.2.5/json"
+  },
+  {
+    "name": "python-multipart",
+    "version": "0.0.37",
+    "filename": "python_multipart-0.0.37-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/ba/0c/7cac656d268ae5b1c7626759d5481e1235656c6dfd21db32d0c8cdd9f066/python_multipart-0.0.37-py3-none-any.whl",
+    "sha256": "d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd",
+    "size_bytes": 33830,
+    "license_expression": "Apache-2.0",
+    "license_field": "Apache-2.0",
+    "license_files": [
+      "python_multipart-0.0.37.dist-info/licenses/LICENSE.txt"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/Kludex/python-multipart/releases",
+      "Documentation": "https://kludex.github.io/python-multipart/",
+      "Homepage": "https://github.com/Kludex/python-multipart",
+      "Source": "https://github.com/Kludex/python-multipart"
+    },
+    "source_archives": [
+      {
+        "filename": "python_multipart-0.0.37.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/fa/17/7e96d50b03f937bdd5702269da3c680d4fcd483f29d7caa6a38696332743/python_multipart-0.0.37.tar.gz",
+        "digests": {
+          "blake2b_256": "fa177e96d50b03f937bdd5702269da3c680d4fcd483f29d7caa6a38696332743",
+          "md5": "1c92d721e9fc991ff8ec56ed00b71db7",
+          "sha256": "fb853e2f2e160cd6139a296c638bb656ab78c5fd37ae07b73e50801b7d936808"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/python-multipart/0.0.37/json"
+  },
+  {
+    "name": "pywin32",
+    "version": "312",
+    "filename": "pywin32-312-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/03/d9/77040d3b43df3f3be32ea289433d660d2727f5ba327bc73be835127d9d60/pywin32-312-cp312-cp312-win_amd64.whl",
+    "sha256": "b457f6d628a47e8a7346ce22acb7e1a46a4a78b52e1d17e1af56871bd19a93bc",
+    "size_bytes": 6914841,
+    "license_expression": null,
+    "license_field": "PSF",
+    "license_files": [
+      "adodbapi/license.txt",
+      "pythonwin/License.txt",
+      "pythonwin/Scintilla-License.txt",
+      "pythonwin/pywin/idle/LICENSE.txt",
+      "pywin32-312.dist-info/licenses/adodbapi/license.txt",
+      "pywin32-312.dist-info/licenses/com/License.txt",
+      "pywin32-312.dist-info/licenses/com/win32comext/mapi/src/MAPIStubLibrary/LICENSE",
+      "pywin32-312.dist-info/licenses/pythonwin/License.txt",
+      "pywin32-312.dist-info/licenses/pythonwin/Scintilla/License.txt",
+      "pywin32-312.dist-info/licenses/pythonwin/pywin/idle/LICENSE.txt",
+      "pywin32-312.dist-info/licenses/win32/License.txt",
+      "win32/License.txt",
+      "win32com/License.txt",
+      "win32comext/License.txt",
+      "win32comext/mapi/MAPIStubLibrary-License.txt",
+      "win32comext/mapi/NOTICE.md"
+    ],
+    "project_urls": {
+      "Bugs": "https://github.com/mhammond/pywin32/issues",
+      "Changes": "https://github.com/mhammond/pywin32/blob/main/CHANGES.md",
+      "Docs": "https://mhammond.github.io/pywin32/",
+      "Homepage": "https://github.com/mhammond/pywin32",
+      "Mailing List": "https://mail.python.org/mailman/listinfo/python-win32",
+      "Support Requests": "https://github.com/mhammond/pywin32/discussions"
+    },
+    "source_archives": [],
+    "api": "https://pypi.org/pypi/pywin32/312/json"
+  },
+  {
+    "name": "pyyaml",
+    "version": "6.0.5",
+    "filename": "pyyaml-6.0.5-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/53/e8/1f393fa258c0f26d284e8d511b928106754871d2b62a1bb3365aaf220540/pyyaml-6.0.5-cp312-cp312-win_amd64.whl",
+    "sha256": "f570b8a68c24563f835c398a63114daabc93edac6d96500018bf944ebe6b3e17",
+    "size_bytes": 154977,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "pyyaml-6.0.5.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Bug Tracker": "https://github.com/yaml/pyyaml/issues",
+      "CI": "https://github.com/yaml/pyyaml/actions",
+      "Documentation": "https://pyyaml.org/wiki/PyYAMLDocumentation",
+      "Download": "https://pypi.org/project/PyYAML/",
+      "Homepage": "https://pyyaml.org/",
+      "Mailing lists": "http://lists.sourceforge.net/lists/listinfo/yaml-core",
+      "Source Code": "https://github.com/yaml/pyyaml"
+    },
+    "source_archives": [
+      {
+        "filename": "pyyaml-6.0.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/e8/84/61687654a726c5a28b92f74c70745ee9bf769167e0222135399fe183abbe/pyyaml-6.0.5.tar.gz",
+        "digests": {
+          "blake2b_256": "e88461687654a726c5a28b92f74c70745ee9bf769167e0222135399fe183abbe",
+          "md5": "2082224b40289ab30458dc43793c239a",
+          "sha256": "0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pyyaml/6.0.5/json"
+  },
+  {
+    "name": "referencing",
+    "version": "0.37.0",
+    "filename": "referencing-0.37.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+    "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+    "size_bytes": 26766,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "referencing-0.37.0.dist-info/licenses/COPYING"
+    ],
+    "project_urls": {
+      "Changelog": "https://referencing.readthedocs.io/en/stable/changes/",
+      "Documentation": "https://referencing.readthedocs.io/",
+      "Funding": "https://github.com/sponsors/Julian",
+      "Homepage": "https://github.com/python-jsonschema/referencing",
+      "Issues": "https://github.com/python-jsonschema/referencing/issues/",
+      "Source": "https://github.com/python-jsonschema/referencing",
+      "Tidelift": "https://tidelift.com/subscription/pkg/pypi-referencing?utm_source=pypi-referencing&utm_medium=referral&utm_campaign=pypi-link"
+    },
+    "source_archives": [
+      {
+        "filename": "referencing-0.37.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/22/f5/df4e9027acead3ecc63e50fe1e36aca1523e1719559c499951bb4b53188f/referencing-0.37.0.tar.gz",
+        "digests": {
+          "blake2b_256": "22f5df4e9027acead3ecc63e50fe1e36aca1523e1719559c499951bb4b53188f",
+          "md5": "bc9d24d5aec035c707b107cc2d43196b",
+          "sha256": "44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/referencing/0.37.0/json"
+  },
+  {
+    "name": "rpds-py",
+    "version": "2026.12.2",
+    "filename": "rpds_py-2026.12.2-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/26/84/5b8fe859d80ee7c3c6ff076edb0da6e44d2b2faa2b0607cfcdd8f5fa262a/rpds_py-2026.12.2-cp312-cp312-win_amd64.whl",
+    "sha256": "8615a9994ed5b5f15d9be720a98e531c7716dbe535f87307b81138caaf616664",
+    "size_bytes": 232860,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "rpds_py-2026.12.2.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Documentation": "https://rpds.readthedocs.io/",
+      "Funding": "https://github.com/sponsors/Julian",
+      "Homepage": "https://github.com/crate-py/rpds",
+      "Issues": "https://github.com/crate-py/rpds/issues/",
+      "Source": "https://github.com/crate-py/rpds",
+      "Tidelift": "https://tidelift.com/subscription/pkg/pypi-rpds-py?utm_source=pypi-rpds-py&utm_medium=referral&utm_campaign=pypi-link",
+      "Upstream": "https://github.com/orium/rpds"
+    },
+    "source_archives": [
+      {
+        "filename": "rpds_py-2026.12.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/df/04/a77c9b884034402146cfca306ee4d350f2d42551f21a4b8a31a51755f740/rpds_py-2026.12.2.tar.gz",
+        "digests": {
+          "blake2b_256": "df04a77c9b884034402146cfca306ee4d350f2d42551f21a4b8a31a51755f740",
+          "md5": "5f8e18f1c2e7025bef43a9c9f5cd6600",
+          "sha256": "25ef24f80492d603a231817ccbbb31c89807cc871b4cc092f326eb16d2682f81"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/rpds-py/2026.12.2/json"
+  },
+  {
+    "name": "runtype",
+    "version": "0.5.3",
+    "filename": "runtype-0.5.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/80/db/879902580d720925092c86eaab2ceee7493e2fadbb5b718f54289b04d277/runtype-0.5.3-py3-none-any.whl",
+    "sha256": "ea8cc6828217ebfda5c159dce969e832efd865a09d6ad1fc993f5bf5e1a627ee",
+    "size_bytes": 31944,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "runtype-0.5.3.dist-info/LICENSE"
+    ],
+    "project_urls": {
+      "Homepage": "https://github.com/erezsh/runtype",
+      "Repository": "https://github.com/erezsh/runtype"
+    },
+    "source_archives": [
+      {
+        "filename": "runtype-0.5.3.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/60/76/d8a0f754c834c3d71a0896b1d40a1938244aab4bb5b4bab0b21d21525694/runtype-0.5.3.tar.gz",
+        "digests": {
+          "blake2b_256": "6076d8a0f754c834c3d71a0896b1d40a1938244aab4bb5b4bab0b21d21525694",
+          "md5": "a7e5f86b7dddd40ca10c1c7ded5f78c4",
+          "sha256": "ccaec05c74f8d213342b9fc25e304560d114bc4d72ec117639cd1e7af9c5db1f"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/runtype/0.5.3/json"
+  },
+  {
+    "name": "sse-starlette",
+    "version": "5.0.0",
+    "filename": "sse_starlette-5.0.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/19/85/a2172fa76f52ed61a6d81b7a9e4762f4d0de4fc1bbcb01d3950d0dacea99/sse_starlette-5.0.0-py3-none-any.whl",
+    "sha256": "b661fdea3bca44a2f5e3c0bfdcdab74437ae2562351e65dd14322acbe27608fd",
+    "size_bytes": 26965,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "sse_starlette-5.0.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Homepage": "https://github.com/sysid/sse-starlette",
+      "Issues": "https://github.com/sysid/sse-starlette/issues",
+      "Repository": "https://github.com/sysid/sse-starlette",
+      "Source": "https://github.com/sysid/sse-starlette"
+    },
+    "source_archives": [
+      {
+        "filename": "sse_starlette-5.0.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/78/4b/365ff3ce41d855993c3d8df8e1f1961810464cc68716a322408f39777b92/sse_starlette-5.0.0.tar.gz",
+        "digests": {
+          "blake2b_256": "784b365ff3ce41d855993c3d8df8e1f1961810464cc68716a322408f39777b92",
+          "md5": "3cc37ad9375303f3958c1cbbfd1875c9",
+          "sha256": "de880ef8eb8e4385ef5eac4f45a6a017096635e50a18853d4b14cbf8de205695"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/sse-starlette/5.0.0/json"
+  },
+  {
+    "name": "starlette",
+    "version": "1.11.2",
+    "filename": "starlette-1.11.2-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/4f/c5/fe416a5a1e7666ad242bfe3fc875a3e0bc41636d0dbe55392ea6cabdda36/starlette-1.11.2-py3-none-any.whl",
+    "sha256": "90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1",
+    "size_bytes": 81601,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "starlette-1.11.2.dist-info/licenses/LICENSE.md"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/Kludex/starlette/releases",
+      "Documentation": "https://starlette.dev/",
+      "Funding": "https://github.com/sponsors/Kludex",
+      "Homepage": "https://github.com/Kludex/starlette",
+      "Source": "https://github.com/Kludex/starlette"
+    },
+    "source_archives": [
+      {
+        "filename": "starlette-1.11.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/91/87/250059077b15ef8892c054aa12a5cf4c7dc9e546c5d91bc07ccfb04c6e56/starlette-1.11.2.tar.gz",
+        "digests": {
+          "blake2b_256": "9187250059077b15ef8892c054aa12a5cf4c7dc9e546c5d91bc07ccfb04c6e56",
+          "md5": "2c539b8354ab6a26e2858c863c96cf31",
+          "sha256": "1b1fea89bb142be4c71d5f5570ad4f113a418c5909c5bb351a69a041a4cd89dc"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/starlette/1.11.2/json"
+  },
+  {
+    "name": "tomlkit",
+    "version": "0.15.3",
+    "filename": "tomlkit-0.15.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl",
+    "sha256": "a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1",
+    "size_bytes": 55467,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "tomlkit-0.15.3.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/python-poetry/tomlkit/blob/master/CHANGELOG.md",
+      "Homepage": "https://github.com/python-poetry/tomlkit",
+      "Repository": "https://github.com/python-poetry/tomlkit"
+    },
+    "source_archives": [
+      {
+        "filename": "tomlkit-0.15.3.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/c9/85/4a7c68111c057a6498f5bc721ef93b388b420bb31d7020759f18a5f0c2ec/tomlkit-0.15.3.tar.gz",
+        "digests": {
+          "blake2b_256": "c9854a7c68111c057a6498f5bc721ef93b388b420bb31d7020759f18a5f0c2ec",
+          "md5": "29b98ee9d32629824ecde9425ceac5ef",
+          "sha256": "b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/tomlkit/0.15.3/json"
+  },
+  {
+    "name": "trame",
+    "version": "4.0.0",
+    "filename": "trame-4.0.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/4c/a8/137edd4bd17081244dbafd3ebcb35612d791b605eaf9a0c57e47200abd24/trame-4.0.0-py3-none-any.whl",
+    "sha256": "e3c8a89f7a209fea7a595bd877301c851cd0db18cc7620f11b08d4d7966e5dcc",
+    "size_bytes": 27303,
+    "license_expression": null,
+    "license_field": "Apache License 2.0",
+    "license_files": [
+      "trame-4.0.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [
+      {
+        "filename": "trame-4.0.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/08/1e/d76411adb59829773619a788cce2f4a09645c44bed09f180079369096033/trame-4.0.0.tar.gz",
+        "digests": {
+          "blake2b_256": "081ed76411adb59829773619a788cce2f4a09645c44bed09f180079369096033",
+          "md5": "0a1651dff3029e77e08192297e7735c6",
+          "sha256": "148cdd10b4636539e375a898c16df139d7a03f3cf8a186cbd5a23c42d763a6b3"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/trame/4.0.0/json"
+  },
+  {
+    "name": "trame-client",
+    "version": "4.1.5",
+    "filename": "trame_client-4.1.5-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/46/55/6b9631a6f474e56fe9d8b28abdb2172437597d566de4428bdb3b61eeb2cd/trame_client-4.1.5-py3-none-any.whl",
+    "sha256": "b7c72572260f76071dbc8647b98b3464d273eae56740da74b7de0c8be980bd3b",
+    "size_bytes": 568621,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "trame_client-4.1.5.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [
+      {
+        "filename": "trame_client-4.1.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/00/f5/bbc1765601cc8651241345035ca2f4445b12afb682db053e760ea598d18b/trame_client-4.1.5.tar.gz",
+        "digests": {
+          "blake2b_256": "00f5bbc1765601cc8651241345035ca2f4445b12afb682db053e760ea598d18b",
+          "md5": "e3e6f8dd63b78690f68f7f1ec257ff5f",
+          "sha256": "b517758a2ee797922f6805d8482035bbd4d01c90db96b7ee86af8dbac66d8131"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/trame-client/4.1.5/json"
+  },
+  {
+    "name": "trame-common",
+    "version": "1.3.2",
+    "filename": "trame_common-1.3.2-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/7f/5a/fa413a730b263485284954d4bc4e68d27a95015a2a1748ef888c709f0baa/trame_common-1.3.2-py3-none-any.whl",
+    "sha256": "8459f68a35bf9e9c2e6533ff6c3074ed96647ab1af91400c6303650c5c38d321",
+    "size_bytes": 36750,
+    "license_expression": null,
+    "license_field": "UNDECLARED",
+    "license_files": [
+      "trame_common-1.3.2.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [
+      {
+        "filename": "trame_common-1.3.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/43/69/940d399ce4113d021a994d16a0045ac4e62b578f65df9af97aae2ba7e656/trame_common-1.3.2.tar.gz",
+        "digests": {
+          "blake2b_256": "4369940d399ce4113d021a994d16a0045ac4e62b578f65df9af97aae2ba7e656",
+          "md5": "d713813263d834f118de2ea332494b97",
+          "sha256": "f1a528204569d3a7996c6a3efeb4fe3893eb059e285e74fc9b0fc913ca92bddb"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/trame-common/1.3.2/json"
+  },
+  {
+    "name": "trame-components",
+    "version": "2.5.0",
+    "filename": "trame_components-2.5.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/02/e9/627ebbf56e00d80300940e8bbf54c6594f98fd214e3565b3abaa5450e0d4/trame_components-2.5.0-py3-none-any.whl",
+    "sha256": "897a6c0ebcc72d95a461bde28d2c2e37c4bc4922013ad07df3a65e64d4884672",
+    "size_bytes": 82345,
+    "license_expression": null,
+    "license_field": "Apache License 2.0",
+    "license_files": [
+      "trame_components/LICENSE",
+      "trame_components-2.5.0.dist-info/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [
+      {
+        "filename": "trame-components-2.5.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/82/47/d773f35615c22553a7547b4336af62e412548ec3607626fa3db128f30460/trame-components-2.5.0.tar.gz",
+        "digests": {
+          "blake2b_256": "8247d773f35615c22553a7547b4336af62e412548ec3607626fa3db128f30460",
+          "md5": "cfab14be81b2496885e5af55d08df098",
+          "sha256": "df7a1d387b98c5dd71699737804f5288957ca370eb1a60bbe40e89a1f9f62b12"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/trame-components/2.5.0/json"
+  },
+  {
+    "name": "trame-server",
+    "version": "4.2.0",
+    "filename": "trame_server-4.2.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/f9/64/1b3186066d0d0eb769eff7eab0f510b1166a97f18ea3f3f948908c4466f6/trame_server-4.2.0-py3-none-any.whl",
+    "sha256": "5529dc2f6da6c75fdfead39bf9f1ce65a8f326aa7410eb4cf02a93375f2ca912",
+    "size_bytes": 57843,
+    "license_expression": null,
+    "license_field": "Apache License 2.0",
+    "license_files": [
+      "trame_server-4.2.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [
+      {
+        "filename": "trame_server-4.2.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/04/fa/e05526bb256cdede7cd671c9421fc54834abc0b0a7ae8b78aa7888717205/trame_server-4.2.0.tar.gz",
+        "digests": {
+          "blake2b_256": "04fae05526bb256cdede7cd671c9421fc54834abc0b0a7ae8b78aa7888717205",
+          "md5": "d4d7210f48328b51b835a35ee8eebc5c",
+          "sha256": "9eb17770ec8f02da3ca8242dac2f443c6cd226f574a01fa8988d0a1ab8dd6777"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/trame-server/4.2.0/json"
+  },
+  {
+    "name": "trame-vtk",
+    "version": "2.11.17",
+    "filename": "trame_vtk-2.11.17-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/c8/f1/d9b1119bad9c3018b2cc801032447e0f5cf942859845a1eaf03aff9c0905/trame_vtk-2.11.17-py3-none-any.whl",
+    "sha256": "8fe2adbe3b6888ad41cb4311421fbd850cece75a801bf8b5f7af5bdc6473bee4",
+    "size_bytes": 851988,
+    "license_expression": null,
+    "license_field": "BSD License",
+    "license_files": [
+      "trame_vtk-2.11.17.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [
+      {
+        "filename": "trame_vtk-2.11.17.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/c2/53/17db0dbc4483533db6b6de079b24d2c7071faf0aa18a22f23874bb5b5f5b/trame_vtk-2.11.17.tar.gz",
+        "digests": {
+          "blake2b_256": "c25317db0dbc4483533db6b6de079b24d2c7071faf0aa18a22f23874bb5b5f5b",
+          "md5": "fe4af788837326e41d48f0ffff218293",
+          "sha256": "367ef96505f27d6a01c03cdc4a8fe3f8894998d2b6b623512ef07c1fe716caba"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/trame-vtk/2.11.17/json"
+  },
+  {
+    "name": "trame-vuetify",
+    "version": "3.3.0",
+    "filename": "trame_vuetify-3.3.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/db/77/a2479f57944ea1df8dd52cabdf00b1988dfc4c5b609f27573530fbc1cfc1/trame_vuetify-3.3.0-py3-none-any.whl",
+    "sha256": "3a68a8457a439c1f2d456bfa1004091116a4c9988503f594fd44e980222773f2",
+    "size_bytes": 6794266,
+    "license_expression": null,
+    "license_field": "MIT",
+    "license_files": [
+      "trame_vuetify-3.3.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [
+      {
+        "filename": "trame_vuetify-3.3.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/35/5a/fd1403999499a7f8376abb63393b4e00fb2db42d19b180ff6e045ae920bf/trame_vuetify-3.3.0.tar.gz",
+        "digests": {
+          "blake2b_256": "355afd1403999499a7f8376abb63393b4e00fb2db42d19b180ff6e045ae920bf",
+          "md5": "699a2048d20383445a05229efbc3ee54",
+          "sha256": "cdef8316d7e7100a6a35aa6d76dd03263956041b534578ba9218f316ffc7d9f9"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/trame-vuetify/3.3.0/json"
+  },
+  {
+    "name": "typing-extensions",
+    "version": "4.16.0",
+    "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "size_bytes": 45571,
+    "license_expression": "PSF-2.0",
+    "license_field": "PSF-2.0",
+    "license_files": [
+      "typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Bug Tracker": "https://github.com/python/typing_extensions/issues",
+      "Changes": "https://github.com/python/typing_extensions/blob/main/CHANGELOG.md",
+      "Documentation": "https://typing-extensions.readthedocs.io/",
+      "Home": "https://github.com/python/typing_extensions",
+      "Q & A": "https://github.com/python/typing/discussions",
+      "Repository": "https://github.com/python/typing_extensions"
+    },
+    "source_archives": [
+      {
+        "filename": "typing_extensions-4.16.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz",
+        "digests": {
+          "blake2b_256": "f6cc6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6",
+          "md5": "7758284b826ec6ca6b722e7891bbd10d",
+          "sha256": "dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/typing-extensions/4.16.0/json"
+  },
+  {
+    "name": "typing-inspection",
+    "version": "0.4.5",
+    "filename": "typing_inspection-0.4.5-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+    "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+    "size_bytes": 14874,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "typing_inspection-0.4.5.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/pydantic/typing-inspection/blob/main/HISTORY.md",
+      "Documentation": "https://pydantic.github.io/typing-inspection/dev/",
+      "Homepage": "https://github.com/pydantic/typing-inspection",
+      "Source": "https://github.com/pydantic/typing-inspection"
+    },
+    "source_archives": [
+      {
+        "filename": "typing_inspection-0.4.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz",
+        "digests": {
+          "blake2b_256": "ff500195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af",
+          "md5": "17283fba012873d79df87ee889caeb9d",
+          "sha256": "7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/typing-inspection/0.4.5/json"
+  },
+  {
+    "name": "tzdata",
+    "version": "2026.6",
+    "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl",
+    "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+    "size_bytes": 348210,
+    "license_expression": null,
+    "license_field": "Apache-2.0",
+    "license_files": [
+      "tzdata-2026.6.dist-info/licenses/LICENSE",
+      "tzdata-2026.6.dist-info/licenses/licenses/LICENSE_APACHE"
+    ],
+    "project_urls": {
+      "Bug Reports": "https://github.com/python/tzdata/issues",
+      "Documentation": "https://tzdata.python.org",
+      "Homepage": "https://github.com/python/tzdata",
+      "Source": "https://github.com/python/tzdata"
+    },
+    "source_archives": [
+      {
+        "filename": "tzdata-2026.6.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/7a/29/6a1391d31cd00ff9e927215a224a880e1e84e826b64ba80a499e51c074d8/tzdata-2026.6.tar.gz",
+        "digests": {
+          "blake2b_256": "7a296a1391d31cd00ff9e927215a224a880e1e84e826b64ba80a499e51c074d8",
+          "md5": "cae9d274697deecfba4a047ec0eb65f3",
+          "sha256": "85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/tzdata/2026.6/json"
+  },
+  {
+    "name": "uvicorn",
+    "version": "0.58.0",
+    "filename": "uvicorn-0.58.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl",
+    "sha256": "438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e",
+    "size_bytes": 89603,
+    "license_expression": "BSD-3-Clause",
+    "license_field": "BSD-3-Clause",
+    "license_files": [
+      "uvicorn-0.58.0.dist-info/licenses/LICENSE.md"
+    ],
+    "project_urls": {
+      "Changelog": "https://github.com/Kludex/uvicorn/releases",
+      "Funding": "https://github.com/sponsors/Kludex",
+      "Homepage": "https://uvicorn.dev/",
+      "Source": "https://github.com/Kludex/uvicorn"
+    },
+    "source_archives": [
+      {
+        "filename": "uvicorn-0.58.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/2c/8f/89bff6f7703a2663a234374ee3ae9ec6b99815cb4cfbec2b9f78f781b749/uvicorn-0.58.0.tar.gz",
+        "digests": {
+          "blake2b_256": "2c8f89bff6f7703a2663a234374ee3ae9ec6b99815cb4cfbec2b9f78f781b749",
+          "md5": "5631c589563f05eb55b9cb28ca449adb",
+          "sha256": "fa388b2da85283ab6fe2d656cff2c5e067c510b10db907ef71b5903deca4c62f"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/uvicorn/0.58.0/json"
+  },
+  {
+    "name": "vtk",
+    "version": "9.3.1",
+    "filename": "vtk-9.3.1-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/b1/34/b9b6de4009be2fe90919c4943ae99ae3d465ada73061e928d4744683f915/vtk-9.3.1-cp312-cp312-win_amd64.whl",
+    "sha256": "685988e09070e06c8605886591698fd42d8225489509b6537a5046cd034cc93e",
+    "size_bytes": 52529544,
+    "license_expression": null,
+    "license_field": "BSD",
+    "license_files": [
+      "vtk-9.3.1.dist-info/LICENSE"
+    ],
+    "project_urls": {
+      "Download": "https://vtk.org/download/",
+      "Homepage": "https://vtk.org"
+    },
+    "source_archives": [],
+    "api": "https://pypi.org/pypi/vtk/9.3.1/json"
+  },
+  {
+    "name": "wslink",
+    "version": "2.7.0",
+    "filename": "wslink-2.7.0-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/c1/98/e1a95dbf60db036b86594edf43748f735e72231e3608415044eda53fd97c/wslink-2.7.0-py3-none-any.whl",
+    "sha256": "1161f0f903eb7857c27d6b29bd2f2d9671f79797651693151cfe82ee3332d646",
+    "size_bytes": 37844,
+    "license_expression": null,
+    "license_field": "UNDECLARED",
+    "license_files": [
+      "wslink-2.7.0.dist-info/licenses/LICENSE"
+    ],
+    "project_urls": null,
+    "source_archives": [
+      {
+        "filename": "wslink-2.7.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/ac/dd/154f76a454c76bae9407c997ae1edde3e941be96e66826019828ea0a3c3f/wslink-2.7.0.tar.gz",
+        "digests": {
+          "blake2b_256": "acdd154f76a454c76bae9407c997ae1edde3e941be96e66826019828ea0a3c3f",
+          "md5": "0302983941d1d18879d24d5b5631407e",
+          "sha256": "6de7468e1a729625545d0471c3ea939eff74086425b7583c9602b9889bce0ae6"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/wslink/2.7.0/json"
+  },
+  {
+    "name": "yarl",
+    "version": "1.25.1",
+    "filename": "yarl-1.25.1-cp312-cp312-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/bb/cc/51a7b4abf4ac593b8e7eb3794b28e5a35ae26eed8bc04787628d215af82f/yarl-1.25.1-cp312-cp312-win_amd64.whl",
+    "sha256": "7d575b54cb3863ef9bc290ea4b009999d55dc237326131e4853cf33e888fee03",
+    "size_bytes": 102593,
+    "license_expression": null,
+    "license_field": "Apache-2.0",
+    "license_files": [
+      "yarl-1.25.1.dist-info/licenses/LICENSE",
+      "yarl-1.25.1.dist-info/licenses/NOTICE"
+    ],
+    "project_urls": {
+      "CI: GitHub Workflows": "https://github.com/aio-libs/yarl/actions?query=branch:master",
+      "Chat: Matrix": "https://matrix.to/#/#aio-libs:matrix.org",
+      "Chat: Matrix Space": "https://matrix.to/#/#aio-libs-space:matrix.org",
+      "Code of Conduct": "https://github.com/aio-libs/.github/blob/master/CODE_OF_CONDUCT.md",
+      "Coverage: codecov": "https://codecov.io/github/aio-libs/yarl",
+      "Docs: Changelog": "https://yarl.aio-libs.org/en/latest/changes/",
+      "Docs: RTD": "https://yarl.aio-libs.org",
+      "GitHub: issues": "https://github.com/aio-libs/yarl/issues",
+      "GitHub: repo": "https://github.com/aio-libs/yarl",
+      "Homepage": "https://github.com/aio-libs/yarl"
+    },
+    "source_archives": [
+      {
+        "filename": "yarl-1.25.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/75/16/e8be8e2fb175bbf41a0680381a319f1199fae256588241a2ac8677eafb49/yarl-1.25.1.tar.gz",
+        "digests": {
+          "blake2b_256": "7516e8be8e2fb175bbf41a0680381a319f1199fae256588241a2ac8677eafb49",
+          "md5": "e79fd328e8d575b8c7a1766fc7fede31",
+          "sha256": "03dd38de09bc213e9a8b29761eec33ee1d5318dac0e49d8af36e4d27830e23a7"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/yarl/1.25.1/json"
+  },
+  {
+    "name": "pip",
+    "version": "26.3",
+    "filename": "pip-26.3-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl",
+    "sha256": "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13",
+    "size_bytes": 1950951,
+    "license_expression": "MIT",
+    "license_field": "MIT",
+    "license_files": [
+      "pip/_vendor/cachecontrol/LICENSE.txt",
+      "pip/_vendor/certifi/LICENSE",
+      "pip/_vendor/distlib/LICENSE.txt",
+      "pip/_vendor/distro/LICENSE",
+      "pip/_vendor/idna/LICENSE.md",
+      "pip/_vendor/msgpack/COPYING",
+      "pip/_vendor/packaging/LICENSE",
+      "pip/_vendor/packaging/LICENSE.APACHE",
+      "pip/_vendor/packaging/LICENSE.BSD",
+      "pip/_vendor/pkg_resources/LICENSE",
+      "pip/_vendor/platformdirs/LICENSE",
+      "pip/_vendor/pygments/LICENSE",
+      "pip/_vendor/pyproject_hooks/LICENSE",
+      "pip/_vendor/requests/LICENSE",
+      "pip/_vendor/resolvelib/LICENSE",
+      "pip/_vendor/rich/LICENSE",
+      "pip/_vendor/tomli/LICENSE",
+      "pip/_vendor/tomli_w/LICENSE",
+      "pip/_vendor/truststore/LICENSE",
+      "pip/_vendor/urllib3/LICENSE.txt",
+      "pip-26.3.dist-info/licenses/LICENSE.txt",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/certifi/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/distro/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/msgpack/COPYING",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/packaging/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/pygments/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/requests/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/rich/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/tomli/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/truststore/LICENSE",
+      "pip-26.3.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt"
+    ],
+    "project_urls": {
+      "Changelog": "https://pip.pypa.io/en/stable/news/",
+      "Documentation": "https://pip.pypa.io",
+      "Homepage": "https://pip.pypa.io/",
+      "Source": "https://github.com/pypa/pip"
+    },
+    "source_archives": [
+      {
+        "filename": "pip-26.3.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/53/c7/f8d9e2e0e7c1ed8a22a10eeb3b5bf7860bc07d8446c7a978a882c5c8214b/pip-26.3.tar.gz",
+        "digests": {
+          "blake2b_256": "53c7f8d9e2e0e7c1ed8a22a10eeb3b5bf7860bc07d8446c7a978a882c5c8214b",
+          "md5": "329592944207f872a94cb63da2b978f0",
+          "sha256": "6c36ae7da8695be67e3cd9f7d87919667ced53f57ce2ede75d89b5912ed2bc4c"
+        }
+      }
+    ],
+    "api": "https://pypi.org/pypi/pip/26.3/json"
+  }
+]

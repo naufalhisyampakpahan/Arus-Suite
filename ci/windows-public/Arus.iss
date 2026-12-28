@@ -1,5 +1,11 @@
 #define MyAppName "Arus Suite 2.50 Preview"
+#ifdef OfflineQA
+#define MyAppVersion "2.50.0-offline-qa"
+#define SetupFilename "Arus-Suite-2.50.0-Offline-QA-Windows-x64-Setup"
+#else
 #define MyAppVersion "2.50.0-preview.2"
+#define SetupFilename "Arus-Suite-2.50.0-Preview.2-Windows-x64-Online-Setup"
+#endif
 #define OwnerMarker "ARUS-SUITE-PUBLIC-SETUP-B8A5F68C-733A-4D4A-A1CA-E73641AA2500"
 [Setup]
 AppId={{B8A5F68C-733A-4D4A-A1CA-E73641AA2500}
@@ -15,7 +21,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\..\dist
-OutputBaseFilename=Arus-Suite-2.50.0-Preview.2-Windows-x64-Online-Setup
+OutputBaseFilename={#SetupFilename}
 SetupIconFile=..\..\build\windows-public\Arus.ico
 UninstallDisplayIcon={app}\Arus.exe
 WizardStyle=modern
@@ -24,7 +30,11 @@ SolidCompression=yes
 CloseApplications=no
 RestartApplications=no
 DisableWelcomePage=no
+#ifdef OfflineQA
+InfoBeforeFile=WelcomeOfflineQA.txt
+#else
 InfoBeforeFile=Welcome.txt
+#endif
 SetupLogging=yes
 SetupMutex=ArusSuitePublicSetup
 [Languages]
@@ -33,19 +43,27 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
 [Files]
 ; These files are extracted to Inno's private temporary setup directory only.
+Source: "..\..\build\windows-bootstrap\validate_runtime.py"; Flags: dontcopy
+#ifndef OfflineQA
 Source: "..\..\build\windows-bootstrap\ArusBootstrap.exe"; Flags: dontcopy
 Source: "..\..\build\windows-bootstrap\bootstrap_runtime.py"; Flags: dontcopy
-Source: "..\..\build\windows-bootstrap\validate_runtime.py"; Flags: dontcopy
 Source: "..\..\build\windows-bootstrap\setup-preflight.py"; Flags: dontcopy
 Source: "..\..\build\windows-bootstrap\requirements-lock.txt"; Flags: dontcopy
 Source: "..\..\build\windows-bootstrap\requirements-cad-lock.txt"; Flags: dontcopy
 Source: "..\..\build\windows-bootstrap\requirements-mcp.txt"; Flags: dontcopy
+#endif
 ; Record ownership first so interrupted copying can be repaired on the next run.
 Source: "..\..\build\windows-public\arus-install-owner.txt"; DestDir: "{app}"; Flags: ignoreversion
 ; Known runtime and solver are downloaded and verified BEFORE modifying the app directory.
+#ifdef OfflineQA
+; Verified prebuilt runtime is embedded; no network or command line during setup.
+Source: "..\..\build\windows-public\runtime\*"; DestDir: "{app}\runtime"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: NeedRuntime
+Source: "..\..\build\windows-public\.tools\*"; DestDir: "{app}\.tools"; Flags: ignoreversion recursesubdirs createallsubdirs; Check: NeedRuntime
+#else
 Source: "{tmp}\runtime\*"; DestDir: "{app}\runtime"; Flags: external ignoreversion recursesubdirs createallsubdirs; ExternalSize: 1_500_000_000; Check: NeedRuntime
 Source: "{tmp}\.tools\*"; DestDir: "{app}\.tools"; Flags: external ignoreversion recursesubdirs createallsubdirs; ExternalSize: 30_000_000; Check: NeedRuntime
-Source: "..\..\build\windows-public\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "arus-install-owner.txt"
+#endif
+Source: "..\..\build\windows-public\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "arus-install-owner.txt,\runtime\*,\.tools\*"
 [InstallDelete]
 ; Used only for a recognized owned directory after a complete replacement has been prepared.
 Type: filesandordirs; Name: "{app}\runtime"; Check: NeedRuntime
@@ -149,7 +167,9 @@ end;
 procedure InitializeWizard();
 begin
   ReplaceRuntime := True;
+#ifndef OfflineQA
   DownloadPage := CreateDownloadPage('Preparing Arus', 'Downloading hash-verified Python and package installer', nil);
+#endif
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -167,6 +187,7 @@ begin
   try
     if not Extracted then begin
       ExtractTemporaryFile('validate_runtime.py');
+#ifndef OfflineQA
       ExtractTemporaryFile('ArusBootstrap.exe');
       ExtractTemporaryFile('bootstrap_runtime.py');
       ExtractTemporaryFile('setup-preflight.py');
@@ -175,6 +196,7 @@ begin
       ExtractTemporaryFile('requirements-mcp.txt');
       if not ForceDirectories(AddBackslash(Temp) + 'arus') then RaiseException('Cannot prepare temporary source directory.');
       if not FileCopy(AddBackslash(Temp) + 'setup-preflight.py', AddBackslash(Temp) + 'arus\preflight.py', False) then RaiseException('Cannot prepare temporary runtime check.');
+#endif
       Extracted := True;
     end;
     if VerifyRuntime(Dir) then begin
@@ -183,6 +205,10 @@ begin
       exit;
     end;
     ReplaceRuntime := True;
+#ifdef OfflineQA
+    Log('Arus offline QA: verified runtime is embedded in this installer. No downloads.');
+    exit;
+#else
     if StageReady then exit;
     { Clean only this instance's temporary staging directories on a retry. }
     DelTree(AddBackslash(Temp) + 'runtime.pending', True, True, True);
@@ -201,6 +227,7 @@ begin
     if not VerifyRuntime(Temp) then RaiseException('Temporary runtime validation failed.');
     StageReady := True;
     Log('Arus lifecycle: completed temporary runtime before installing program.');
+#endif
   except
     Result := GetExceptionMessage + ' Existing program files and projects have not been changed. Retry setup.';
   end;
