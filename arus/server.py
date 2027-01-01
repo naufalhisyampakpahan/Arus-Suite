@@ -713,18 +713,38 @@ class Workbench:
                 atomic_write(folder/"multizone-meta.json",json.dumps(meta,indent=2))
                 self.project=Project.import_case(case,folder);self.project.label=Path(files[0]["name"]).stem;self.project.persist()
             elif action=="import":
-                key="project-"+uuid.uuid4().hex[:10];folder=self.root/key;folder.mkdir()
                 chosen=None;files=d.get("files",[])
                 if not 1<=len(files)<=20:raise ValueError("Choose 1–20 case or mesh files")
+                key="project-"+uuid.uuid4().hex[:10];folder=self.root/key;folder.mkdir()
                 if len(files)==1 and files[0]["name"].lower().endswith(".zip"):
-                    chosen=imported_zip(base64.b64decode(files[0]["data"],validate=True),folder)
-                    validate_case(chosen,folder);migrate_elbow_bundle(chosen);self.project=Project.import_case(chosen,folder);self.project.persist()
-                    meta_path=chosen.parent/"cad-meta.json"
-                    if meta_path.is_file() and (chosen.parent/"fluid.step").is_file() and (chosen.parent/"fluid.stl").is_file() and (chosen.parent/"fluid.msh").is_file():
-                        m=json.loads(meta_path.read_text(encoding="utf-8"));
-                        if not m.get("meshable"):dimensions(m["parameters"])
-                        if m.get("cad_valid"):atomic_write(folder/"cad-selection.json",json.dumps({"folder":str(chosen.parent.relative_to(folder))}))
-                    atomic_write(self.root/"last-project.json",json.dumps({"id":self.project.folder.name}));self.clear();self.read_cad_selection();return
+                    # Validate and persist only the new candidate; do not switch the
+                    # active project or clear its results until import succeeds.
+                    try:
+                        chosen=imported_zip(base64.b64decode(files[0]["data"],validate=True),folder)
+                        validate_case(chosen,folder)
+                        migrate_elbow_bundle(chosen)
+                        candidate=Project.import_case(chosen,folder)
+                        meta_path=chosen.parent/"cad-meta.json"
+                        if meta_path.is_file() and (chosen.parent/"fluid.step").is_file() and (chosen.parent/"fluid.stl").is_file() and (chosen.parent/"fluid.msh").is_file():
+                            try:
+                                m=json.loads(meta_path.read_text(encoding="utf-8"))
+                                if not isinstance(m,dict):raise ValueError("Expected a JSON object")
+                                if not m.get("meshable"):
+                                    if not isinstance(m.get("parameters"),dict):raise ValueError("Expected CAD parameters object")
+                                    dimensions(m["parameters"])
+                            except (OSError,ValueError,TypeError,KeyError) as exc:
+                                raise ValueError(f"Invalid CAD metadata in imported ZIP (cad-meta.json): {exc}") from exc
+                            if m.get("cad_valid"):atomic_write(folder/"cad-selection.json",json.dumps({"folder":str(chosen.parent.relative_to(folder))}))
+                        candidate.persist()
+                        atomic_write(self.root/"last-project.json",json.dumps({"id":candidate.folder.name}))
+                    except Exception as exc:
+                        # This directory was created exclusively for this attempt.
+                        # Never remove an existing project or replace its selection.
+                        try:shutil.rmtree(folder)
+                        except OSError as cleanup:
+                            raise ValueError(f"{exc}; could not remove incomplete ZIP import: {cleanup}") from exc
+                        raise
+                    self.project=candidate;self.clear();self.read_cad_selection();return
                 allowed={".toml",".msh",".su2",".cgns",".vtu",".vtkhdf",".vtk",".stl",".step",".stp",".csv"}
                 seen=set()
                 for spec in files:
